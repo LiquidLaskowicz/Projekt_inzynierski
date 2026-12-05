@@ -12,3 +12,4 @@
 *.fls
 *.synctex.gz
 main.pdf
+*-SAVE-ERROR
