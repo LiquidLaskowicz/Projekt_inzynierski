@@ -1,8 +1,62 @@
 %% ============================================================
-%% Wykaz ważniejszych oznaczeń i skrótów — do uzupełnienia
-%% (przykładowe tabele: zob. oryginalna formatka PG)
+%% Wykaz ważniejszych oznaczeń i skrótów
 %% ============================================================
 \chapter*{Wykaz ważniejszych oznaczeń i skrótów}
 \addcontentsline{toc}{chapter}{Wykaz ważniejszych oznaczeń i skrótów}
 
-% TODO
+\section*{Skróty i nazwy własne}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{11.4cm}@{}}
+  \toprule
+  Skrót & Znaczenie \\
+  \midrule
+  PL, PP, TL, TP & nogi robota: przednia lewa, przednia prawa, tylna lewa i tylna prawa; w oprogramowaniu mają numery 0, 1, 2 i 3 (kolejno PL, PP, TL, TP) \\
+  RPi & mikrokomputer Raspberry Pi 5, jednostka nadrzędna układu sterowania \\
+  Pico 0, Pico 1 & mikrokontrolery Raspberry Pi Pico sterujące serwomechanizmami: Pico 0 obsługuje przednią parę nóg (PL, PP), Pico 1 tylną (TL, TP) \\
+  IMU & jednostka inercyjna (ang.\ \textit{Inertial Measurement Unit}), w robocie układ GY-BMI160 \\
+  PWM & modulacja szerokości impulsów (ang.\ \textit{Pulse-Width Modulation}), sygnał sterujący serwomechanizmami \\
+  USB & magistrala szeregowa łącząca RPi z Pico \\
+  I$^2$C & dwuprzewodowa magistrala szeregowa (ang.\ \textit{Inter-Integrated Circuit}), do której podłączono IMU i enkodery \\
+  AS5600 & 12-bitowy magnetyczny enkoder położenia kątowego \\
+  TCA9548A & multiplekser magistrali I$^2$C, umożliwiający odczyt kilku enkoderów o tym samym adresie \\
+  SSH & protokół zdalnego dostępu do konsoli RPi (ang.\ \textit{Secure Shell}) \\
+  LiDAR & skaner laserowy (ang.\ \textit{Light Detection and Ranging}) \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Oznaczenia}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{11.4cm}@{}}
+  \toprule
+  Symbol & Znaczenie \\
+  \midrule
+  $A$ & długość członu napędzanego (uda) \\
+  $B$ & długość członu dolnego (łydki) \\
+  $C$ & rozstaw osi serwomechanizmów ud \\
+  $d_S$ & przesunięcie środka kuli stopy względem przegubu łydek \\
+  $R$ & promień kuli stopy \\
+  $O_L$, $O_R$ & osie napędów ud (lewego i prawego) w układzie lokalnym nogi \\
+  $E_L$, $E_R$ & przeguby kolanowe \\
+  $P$ & przegub łączący obie łydki, punkt zadawany w zadaniu płaskim \\
+  $r_L$, $r_R$ & odległości osi napędów ud od punktu $P$ \\
+  $d$ & odległość między przegubami kolanowymi $E_L$ i $E_R$ \\
+  $\alpha_L$, $\alpha_R$ & kąty napędów ud w mechanizmie płaskim \\
+  $\sigma_L$, $\sigma_R$ & kąty zadane serwomechanizmów ud w implementacji, liczone względem położenia domowego \\
+  $\gamma$ & kąt napędu biodrowego \\
+  $D$, $E$ & przesunięcia osi mechanizmu płaskiego względem osi biodra \\
+  $HXYZ$ & globalny układ odniesienia związany z osią napędu biodrowego \\
+  $Oxy$ & lokalny układ współrzędnych mechanizmu płaskiego, obracający się wraz z nogą \\
+  $\mathcal{W}_{2D}$ & zbiór dopuszczalnych położeń stopy w płaszczyźnie nogi \\
+  $\Phi$, $\Theta$ & kąty przechyłu (\textit{roll}) i pochylenia (\textit{pitch}) korpusu wyznaczane z IMU \\
+  $\xi_k$ & kąt estymowany przez filtr komplementarny w kroku $k$ \\
+  $\alpha_{\mathrm{f}}$ & współczynnik wagowy filtra komplementarnego \\
+  \bottomrule
+\end{tabular}
+\end{center}
