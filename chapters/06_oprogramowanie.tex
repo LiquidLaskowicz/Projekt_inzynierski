@@ -9,178 +9,302 @@ W poniższym rozdziale przedstawiono architekturę oprogramowania sterującego r
 \subsection{Architektura systemu i podział zadań}
 \label{subsec:architektura_sw}
 
-Oprogramowanie zostało napisane w języku C i rozdzielone jest pomiędzy poszczególne jednostki sterujące połączone poprzez magistralę szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU,  generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie w aplikacji Blynk na telefonie osobistym.
-Za odczyt i przetwarzanie danych z enkoderów oraz generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico.  Każde Pico obsługuje jedną parę nóg (para przednia i para tylnia).
-Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}
+Oprogramowanie zostało napisane w języku C i rozdzielone jest pomiędzy poszczególne jednostki sterujące połączone poprzez magistralę szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU, generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie w aplikacji Blynk na telefonie osobistym.
+
+Za odczyt danych z enkoderów oraz generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico. Każde Pico obsługuje jedną parę nóg (Pico 0 -- parę przednią, Pico 1 -- parę tylną), czyli sześć serwomechanizmów, i odpowiada również za przekaźniki załączające zasilanie tych nóg. Taki podział zadań zapewnia to, że generowanie sygnałów PWM nie zależy od obciążenia mikrokomputera nadrzędnego. Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{architektura.pdf}
-  \caption{Schemat blokowy architektury systemu sterowania}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    blok/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=4pt, fill=white},
+    glowny/.style={blok, thick, fill=gray!15},
+    wiz/.style={blok, double, double distance=1.2pt, fill=gray!8},
+    mag/.style={<->, >=Stealth, thick},
+    jed/.style={->, >=Stealth, thick},
+    pwm/.style={->, >=Stealth, thick, dashed},
+    ster/.style={->, >=Stealth, thick, dash dot},
+    etyk/.style={font=\footnotesize, midway, fill=white, inner sep=1.5pt}
+  ]
+  % górny rząd
+  \node[blok] (tel) {Telefon\\(aplikacja Blynk)};
+  \node[blok, right=7mm of tel] (blynk) {Chmura\\Blynk};
+  \node[wiz, right=7mm of blynk] (kam) {System wizyjny};
+  \node[blok, left=7mm of tel] (lap) {Komputer\\(SSH, telemetria)};
+
+  % Raspberry Pi
+  \node[glowny, below=16mm of blynk, minimum width=56mm, minimum height=22mm] (rpi)
+    {\textbf{Raspberry Pi 5}\\ jednostka nadrzędna \\[1pt]
+     \footnotesize sekwencer chodu, kinematyka,\\ \footnotesize sprawdzanie obszaru nóg};
+  \node[blok, right=10mm of rpi] (imu) {IMU GY-BMI160\\ \footnotesize I$^2$C};
+
+    % Pico
+  \node[glowny, below left=22mm and -4mm of rpi, minimum width=62mm] (p0) {\textbf{Pico 0}\\ przód (PL, PP)};
+  \node[glowny, below right=22mm and -4mm of rpi, minimum width=62mm] (p1) {\textbf{Pico 1}\\ tył (TL, TP)};
+
+  % serwa i przekaźniki
+  \node[blok, below=18mm of p0, xshift=-25mm, minimum width=30mm] (s0) {6 serwomechanizmów};
+  \node[blok, below=18mm of p0, xshift=24mm, minimum width=22mm] (r0) {Przekaźniki sterowanych\\ nóg};
+  \node[blok, below=18mm of p1, xshift=25mm, minimum width=30mm] (s1) {6 serwomechanizmów};
+  \node[blok, below=18mm of p1, xshift=-24mm, minimum width=22mm] (r1) {Przekaźniki sterowanych\\ nóg};
+
+  % połączenia
+  \draw[mag] (tel) -- (blynk);
+  \draw[mag] (blynk) -- node[etyk]{Wi-Fi} (rpi);
+  \draw[jed] (kam) -- node[etyk, pos=.5, xshift=15mm]{polecenia kierunku} (rpi);
+  \draw[mag] (lap) |- node[etyk, pos=.25]{Wi-Fi} (rpi.west);
+  \draw[jed] (imu) -- (rpi);
+  \draw[mag] (rpi.south) ++(-10mm,0) -- node[etyk, pos=.5, xshift=-8mm]{USB} (p0.north);
+  \draw[mag] (rpi.south) ++(10mm,0) -- node[etyk, pos=.5, xshift=8mm]{USB} (p1.north);
+  \draw[pwm] (p0.south) ++(-25mm,0) -- node[etyk]{PWM} (s0.north);
+  \draw[ster] (p0.south) ++(24mm,0) -- node[etyk]{załączanie} (r0.north);
+  \draw[pwm] (p1.south) ++(25mm,0) -- node[etyk]{PWM} (s1.north);
+  \draw[ster] (p1.south) ++(-24mm,0) -- node[etyk]{załączanie} (r1.north);
+  \end{tikzpicture}}
+  \caption{Schemat blokowy architektury systemu sterowania. Linie ciągłe oznaczają wymianę danych, przy czym grot wskazuje kierunek przepływu, linie przerywane --- sygnał PWM, a kreskowo-kropkowane --- sygnał załączania przekaźników. Podwójną ramką oznaczono system wizyjny, niebędący częścią głównej struktury programu.}
   \label{fig:schemat_systemu}
 \end{figure}
 
-\subsection{Protokół komunikacji i zabezpieczenia software'owe}
+\subsection{Protokół komunikacji i zabezpieczenia programowe}
 \label{subsec:protokol_komunikacji}
 
-Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki. Ramki, po odebraniu, są parsowane w zależnosci od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od S parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu float oznaczajacej zadany kąt ustawienia serwa.
+Raspberry Pi wymienia informacje z Pico poprzez uprzednio zdefiniowane ramki tekstowe. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwa. Każda poprawnie odebrana przez Pico ramka jest potwierdzana odesłaniem jej treści do Raspberry Pi, co zapewnia łatwą diagnostykę komunikacji.
 
-Zestawienie zaimplementowanych komend przedstawiono w tabeli~\ref{tab:protokol_komunikacji}.
+Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_komunikacji}.
 
 \begin{table}[htbp]
   \centering
   \small
   \caption{Struktura ramek komunikacyjnych pomiędzy Raspberry Pi a mikrokontrolerami Pico.}
   \label{tab:protokol_komunikacji}
-  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.7cm} @{}}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.2cm} @{}}
     \toprule
     Format ramki & Parametry & Funkcja \\
     \midrule
-    \texttt{S <kanał> <kąt>} & numer kanału PWM, zadany kąt docelowy & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu \\
+    \texttt{S <kanał> <kąt>} & numer kanału PWM (0--5), zadany kąt docelowy [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu (RPi $\to$ Pico) \\
     \addlinespace
-    \texttt{Z <noga> <stan>} & indeks kończyny, stan logiczny & Sterowanie zasilaniem / załączaniem wybranej kończyny \\
+    \texttt{Z <noga> <stan>} & numer nogi obsługiwanej przez dane Pico (0 lub 1), stan: 0 -- odcięte, 1 -- załączone & Sterowanie zasilaniem wybranej kończyny (RPi $\to$ Pico) \\
+    \addlinespace
+    \texttt{<t>,<zad>,<zm>,<raw>} & czas [$\mu$s], kąt zadany [$^\circ$], kąt zmierzony [$^\circ$], odczyt surowy enkodera & Telemetria wysyłana okresowo w trybie pomiarowym (Pico $\to$ RPi) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w oprogramowaniu mikrokontolerów wprowadzono pewne zabezpieczenia, z których część wylistowano poniżej.
+Przykładowo ramka \texttt{S 4 12.50} ustawia serwo na kanale 4 na kąt $12{,}5^\circ$, a ramka \texttt{Z 0 1} załącza zasilanie nogi o numerze 0 w parze obsługiwanej przez dane Pico. Przykładowa linia telemetrii ma postać \texttt{1523400,12.50,12.31,1487}.
+
+W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w oprogramowaniu mikrokontrolerów wprowadzono pewne zabezpieczenia, z których część wylistowano poniżej.
 
 \begin{itemize}
-    \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$, co eliminuje nagłe skoki momentu i szarpnięcia korpusu.
-    \item \textbf{Limity kątowe:} każda zadana pozycja jest weryfikowana względem zapisanych w programie dopuszczalnych granic ruchu przegubów.
+    \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$ (krok $0{,}6^\circ$ co $20\,\text{ms}$), w celu eliminacji nagłych skoków momentu i szarpnięć korpusu.
+    \item \textbf{Limity kątów:} każda zadana pozycja jest przycinana do dopuszczalnego zakresu ruchu przegubów.
+    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki; jego przepełnienie powoduje odrzucenie całej ramki.
+    \item \textbf{Zasilanie nóg:} po uruchomieniu przekaźniki wszystkich nóg są odcięte, a zasilanie załączane jest dopiero ramką \texttt{Z} wysłaną przez Raspberry Pi.
 \end{itemize}
 
-\subsection{Przetwarzanie danych z czujnika IMU}
+Oprócz zabezpieczeń na poziomie mikrokontrolerów Raspberry Pi sprawdza każdą zadaną pozycję stopy względem zmierzonego obszaru roboczego nogi zanim wyśle ją do Pico.
+
+\subsection{Czujniki}
+\label{subsec:czujniki}
+
+\subsubsection{Czujnik inercyjny IMU}
 \label{subsec:imu}
 
-Do pomiaru orientacji korpusu (roll pitch, yaw zbedny to nie dron) wykorzystano uklad inercyjny BMI160, który komunikuje się z Raspberry Pi poprzez magistralę szeregową I$^2$C. Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu serii próbek z żyroskopu w spoczynku roobota, aby ustalić offset zera wynikający z niedokładnego mocowania czujnika.
+Do pomiaru orientacji korpusu (kąty przechyłu \textit{roll} i pochylenia \textit{pitch}) wykorzystano układ inercyjny BMI160, który komunikuje się z Raspberry Pi poprzez magistralę szeregową I$^2$C. Kąt odchylenia (\textit{yaw}) nie jest mierzony, ponieważ nie jest on potrzebny do pooziomowania robota. Zakresy pomiarowe czujnika wynoszą $\pm 2\,g$ dla akcelerometru oraz $\pm 2000^\circ/\text{s}$ dla żyroskopu. Czujnik zamontowany jest w taki sposób, że dodatni \textit{roll} oznacza uniesioną lewą stronę korpusu, a dodatni \textit{pitch} nos skierowany w dół.
 
-Kąty uzyskuje się poprzez syntezę danych z żyroskopu i akcelerometru w formie filtru komplementarnego, opisanego zależnością:
+Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu 200 próbek z żyroskopu w spoczynku robota (ok. 1~s), aby ustalić offset zera wynikający z niedokładności montażu czujnika. Kąty początkowe wyznaczane są wyłącznie z akcelerometru, a następnie uzyskuje się je poprzez syntezę danych z żyroskopu i akcelerometru w formie filtru komplementarnego, opisanego zależnością:
 \begin{equation}
   \theta_k = \alpha \left( \theta_{k-1} + \omega_k \Delta t \right) + (1 - \alpha)\,\theta_{\text{acc}, k},
   \label{eq:filtr_komplementarny}
 \end{equation}
-gdzie $\theta_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną prędkością kątową z żyroskopu po usunięciu offsetu uzyskanego w procesie kalibracji, $\Delta t$ stanowi okres próbkowania, a $\theta_{\text{acc}, k}$ jest kątem wyznaczonym na podstawie wektora przyspieszenia z akcelerometru.
+gdzie $\theta_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną prędkością kątową z żyroskopu po usunięciu offsetu uzyskanego w procesie kalibracji, $\Delta t$ stanowi okres próbkowania, a $\theta_{\text{acc}, k}$ jest kątem wyznaczonym na podstawie wektora przyspieszenia z akcelerometru:
+\begin{equation}
+  \varphi_{\text{acc}} = \operatorname{atan2}\!\left(a_y,\, a_z\right), \qquad
+  \vartheta_{\text{acc}} = \operatorname{atan2}\!\left(-a_x,\, \sqrt{a_y^2 + a_z^2}\right),
+  \label{eq:kat_z_akcelerometru}
+\end{equation}
+gdzie $\varphi_{\text{acc}}$ jest kątem przechyłu, a $\vartheta_{\text{acc}}$ kątem pochylenia.
 
-% TUTAJ
-
-W układzie przyjęto współczynnik wagowy $\alpha = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, natomiast niewielki udział akcelerometru ($1-\alpha = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
+W układzie przyjęto współczynnik wagowy $\alpha = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, natomiast niewielki udział akcelerometru ($1-\alpha = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Przy okresie próbkowania ok.\ 50~ms odpowiada to stałej czasowej korekty rzędu 2,5~s. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=\textwidth]{filtr_komplementarny.pdf}
-  \caption{Schemat blokowy architektury systemu sterowania}
+  \begin{tikzpicture}[
+    font=\small,
+    blok/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=4pt, fill=white},
+    wej/.style={blok, fill=gray!15, thick},
+    sum/.style={draw, circle, minimum size=7mm, inner sep=0pt, fill=white},
+    sygn/.style={->, >=Stealth, thick},
+    etyk/.style={font=\footnotesize, inner sep=1.5pt}
+  ]
+  % tor żyroskopu
+  \node[wej] (gyr) {Żyroskop\\ \footnotesize $\omega$ (gx, gy)};
+  \node[blok, right=10mm of gyr] (dt) {$\times\,\Delta t$};
+  \node[sum, right=10mm of dt] (s1) {$+$};
+  \node[blok, right=10mm of s1] (a) {$\times\,\alpha$};
+  \node[sum, right=10mm of a] (s2) {$+$};
+  \node[wej, right=12mm of s2] (wyj) {Kąty\\ \footnotesize roll, pitch\\ \footnotesize $\theta_k$};
+  % tor akcelerometru
+  \node[wej, below=16mm of gyr] (acc) {Akcelerometr\\ \footnotesize (ax, ay, az)};
+  \node[blok, right=10mm of acc] (atan) {$\mathrm{atan2}$\\ \footnotesize z grawitacji};
+  \node[blok] (b) at (a |- atan) {$\times\,(1-\alpha)$};
+  % opóźnienie
+  \node[blok, above=11mm of a] (z) {$z^{-1}$\\ \footnotesize poprzedni kąt};
+
+  \draw[sygn] (gyr) -- (dt);
+  \draw[sygn] (dt) -- (s1);
+  \draw[sygn] (s1) -- (a);
+  \draw[sygn] (a) -- (s2);
+  \draw[sygn] (s2) -- (wyj);
+  \draw[sygn] (acc) -- (atan);
+  \draw[sygn] (atan) -- node[etyk, above]{$\theta_{acc}$} (b);
+  \draw[sygn] (b) -| (s2);
+  % sprzężenie zwrotne
+  \coordinate (odg) at ($(s2)!0.5!(wyj)$);
+  \fill (odg) circle (1pt);
+  \draw[thick] (odg) |- (z.east);
+  \draw[sygn] (z.west) -| (s1);
+  \end{tikzpicture}
+  \caption{Schemat blokowy filtru komplementarnego estymującego kąty przechyłu i pochylenia z prędkości kątowych żyroskopu i wektora przyspieszenia z akcelerometru.}
   \label{fig:filtr_imu}
 \end{figure}
 
-\subsection{Enkodery}
-\label{subsec:brak_enkoderow}
+\subsubsection{Enkodery magnetyczne i weryfikacja dokładności pozycjonowania serwomechanizmów}
+\label{subsec:enkodery}
 
-Tutaj napisać ze enkodery są wykorzystywane do prawidłowego pozycjonowania i jest taka mini pętla regulacji
-i ta sekcja enkoderów musi być razem z sekcją o imu jako po prostu czujniki
+Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego. Położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik reguluje je tak, aby odpowiadało szerokości impulsu PWM. Nadrzędny system sterowania nie wymaga więc dodatkowej pętli regulacji położenia.
 
-\section{Implementacja chodu statycznego czworonoga}
-\label{sec:implementacja_chodu}
+W celu sprawdzenia dokładności pozycjonowania sterownika serwomechanizmów użyto zewnętrznych enkoderów magnetycznych AS5600. Układ ma 12-bitową rozdzielczość (4096 wartości na obrót, czyli ok. $0{,}088^\circ$), a jego magnes osadzono na ruchomym elemencie nogi.
 
-\subsection{Kinematyka odwrotna kończyny}
+\opis{OPIS PROCEDURY POMIAROWEJ -- UZUPEŁNIĆ PO POMIARACH: które przeguby i jakie zadane kąty, ile powtórzeń każdego położenia, z którego kierunku dochodzono do położenia zadanego (z obu, aby wyznaczyć histerezę), czy robot był obciążony, jak definiowane są: dokładność (średnia różnica między kątem zadanym a zmierzonym), powtarzalność (odchylenie standardowe lub rozstęp wyników dla tego samego zadanego kąta) oraz histereza (różnica położeń po dojściu z przeciwnych kierunków).}
+
+Wyniki pomiarów zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Wyniki pomiarów dokładności i powtarzalności pozycjonowania serwomechanizmów na podstawie odczytów enkoderów.}
+  \label{tab:dokladnosc_serw}
+  \begin{tabular}{@{} l c c c c @{}}
+    \toprule
+    Przegub & Liczba pomiarów & Błąd średni [$^\circ$] & Powtarzalność [$^\circ$] & Histereza [$^\circ$] \\
+    \midrule
+    Biodro  & -- & -- & -- & -- \\
+    Udo     & -- & -- & -- & -- \\
+    Łydka   & -- & -- & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\opis{WNIOSKI Z POMIARÓW -- UZUPEŁNIĆ: największe zmierzone błędy w odniesieniu do dokładności wymaganej przy chodzie (jak taki błąd przekłada się na błąd położenia stopy dla ud 181~mm i łydki 263~mm), uzasadnienie, że przy tak małych błędach stałe zamontowanie enkoderów na robocie i zamykanie zewnętrznej pętli położenia nie jest potrzebne. Enkodery pozostały narzędziem pomiarowym, a w sterowaniu chodem nie biorą udziału.}
+\section{Kinematyka odwrotna i obszar roboczy nóg}
+\label{sec:kinematyka_implementacja}
+
+\subsection{Implementacja kinematyki odwrotnej}
 \label{subsec:ik_implementacja}
 
-Wyznaczenie kątów serwomechanizmów koniecznych do osiągnięcia żądanej pozycji stopy, realizowane jest jako wyznaczanie punktów przecięcia dwóch okręgów. Jeden z okręgów ma środek w osi obrotu serwa i ma promień o długości uda. Drugi okrąg ma początek zadanym położeniu stopy i ma promień o długości łydki. Wyznaczenie tego punktu dla obu ud i ustawienie ich na nie, spowoduje osiągnięcie żądanej pozycji stopy.
-Uzyskane okręgi przecianją się w dwóch punktach, więc algorytm sprawdza po której stronie prostej poprowadzonej pomiędzy stopą i serwem leży ten punkt i wybiera ten dalej od drugiego serwa.
+Model kinematyczny nogi i jego wyprowadzenie przedstawiono w podrozdziale~\ref{sec:kinematyka_odwrotna}. W oprogramowaniu zadanie to rozwiązano jako wyznaczanie punktów przecięcia dwóch okręgów. Zadana jest współrzędna stopy w płaszczyźnie nogi $(u,w)$, przy czym oś $u$ jest równoległa do prostej łączącej osie napędów ud, a oś $w$ skierowana jest w górę (stopa znajduje się poniżej napędów, czyli ma $w<0$). Osie napędów ud leżą w punktach $H_F=(C/2,0)$ oraz $H_B=(-C/2,0)$, gdzie $C$ jest rozstawem osi napędów. Długość uda oznaczono przez $A$, a długość łydki przez $B$ (wartości podano w tabeli~\ref{tab:wymiary_nogi}). Przegub łączący obie łydki oznaczono przez $J$.
 
-Wyznaczenie kątów zadanych dla obu serwomechanizmów pięcioboku przegubowego na podstawie docelowego położenia stopy realizowane jest geometrycznie jako zadanie znalezienia punktów przecięcia dwóch okręgów. Dla zadanej pozycji stopy oraz znanych długości ud i łydek układ równań daje w ogólności dwa rozwiązania matematyczne dla położenia stawu kolanowego. W algorytmie sterowania jednoznacznie wybierana jest konfiguracja zapewniająca wygięcie kolan na zewnątrz obrysu kończyny, co zapobiega kolizjom między członami oraz utrzymuje spójną geometrię w całym obszarze roboczym. Ilustrację przyjętego podejścia geometrycznego przedstawiono na rysunku~\ref{fig:kinematyka_okregi}.
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\textwidth]{kinematyka_okregi.pdf}
-  \caption{Schemat wyznaczania pozycji stopy w przestrzeni 2D}
-  \label{fig:kinematyka_okregi}
-\end{figure}
-
-Dla zadanego położenia stawu $J$ kolano $K_H$ ($H\in\{F,B\}$) leży na przecięciu okręgu
-o środku w osi serwa $H$ i promieniu $L_1$ oraz okręgu o środku w $J$ i promieniu $L_2$.
-Niech $d=\lVert J-H\rVert$. Rozwiązanie istnieje, gdy
-$\lvert L_2-L_1\rvert<d<L_1+L_2$. Wtedy
+Dla zadanego położenia przegubu $J$ kolano $K_H$ ($H\in\{F,B\}$) leży na przecięciu okręgu o środku w osi napędu $H$ i promieniu $A$ oraz okręgu o środku w $J$ i promieniu $B$ (rysunek~\ref{fig:kinematyka_okregi}). Niech $r=\lVert J-H\rVert$. Rozwiązanie istnieje, gdy
+$\lvert B-A\rvert<r<A+B$. Wtedy
 \begin{align}
-  l &= \frac{L_1^2-L_2^2+d^2}{2d}, \qquad
-  h = \sqrt{L_1^2-l^2}, \\
-  \mathbf{e} &= \frac{J-H}{d}, \qquad
-  P = H + l\,\mathbf{e}, \\
-  K_{1,2} &= P \pm h\,\mathbf{e}_{\perp}, \qquad
+  l &= \frac{A^2-B^2+r^2}{2r}, \qquad
+  q = \sqrt{A^2-l^2}, \\
+  \mathbf{e} &= \frac{J-H}{r}, \qquad
+  M = H + l\,\mathbf{e}, \\
+  K_{1,2} &= M \pm q\,\mathbf{e}_{\perp}, \qquad
   \mathbf{e}_{\perp}=(-e_w,\;e_u),
 \end{align}
-gdzie $P$ jest punktem przecięcia cięciwy łączącej oba punkty przecięcia z prostą $HJ$.
-Z dwóch punktów $K_{1,2}$ wybierane jest rozwiązanie o kolanie wygiętym na zewnątrz:
-dla uda $F$ punkt o większej współrzędnej $u$, a dla uda $B$ o mniejszej.
-Kąt uda wynika z położenia kolana względem osi serwa i położenia domowego:
+gdzie $M$ jest punktem przecięcia cięciwy łączącej oba punkty przecięcia okręgów z prostą $HJ$. Z dwóch punktów $K_{1,2}$ wybierane jest rozwiązanie o kolanie wygiętym na zewnątrz obrysu nogi, zgodnie z założeniem modelu: dla uda $F$ punkt o większej współrzędnej $u$, a dla uda $B$ o mniejszej. Zapewnia to jednoznaczność rozwiązania, zapobiega kolizjom między członami i utrzymuje spójną geometrię w całym obszarze roboczym. Kąt uda wynika z położenia kolana względem osi napędu i położenia domowego:
 \begin{equation}
   \theta_H = \operatorname{atan2}(K_w-H_w,\;K_u-H_u)-\theta_H^{\mathrm{dom}},
 \end{equation}
-zawiniętego do przedziału $(-\pi,\pi]$.
+zawiniętego do przedziału $(-\pi,\pi]$. Gdy żaden z punktów nie istnieje, czyli $r$ leży poza przedziałem dopuszczalnym, funkcja zgłasza brak rozwiązania, a sterownik traktuje zadane położenie jako nieosiągalne.
 
-Zadawane jest położenie stopy $S$, a nie stawu $J$. Stopa jest przesunięta względem $J$
-o wektor $\mathbf{s}$ zmieniający kierunek razem z łydką, dlatego $J$ wyznaczane jest iteracyjnie.
-Zaczynając od $J=S-\mathbf{s}$, w każdej iteracji liczone jest kolano $K_F$, kąt
-obrotu łydki $\delta=\operatorname{atan2}(J_w-K_{F,w},\,J_u-K_{F,u})-\varphi^{\mathrm{dom}}$,
-a następnie $J = S-\mathbf{R}(\delta)\,\mathbf{s}$, gdzie $\mathbf{R}(\delta)$ jest macierzą obrotu.
-Trzy iteracje wystarczają: dla kilku testowych położeń stopy wynik różnił się od rozwiązania
-po 30 iteracjach o mniej niż $0{,}2$~mm. Po ustaleniu $J$ liczone są kąty $\theta_F$ i $\theta_B$.
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=0.3mm,y=0.3mm,font=\small,
+    czlon/.style={very thick},
+    tlo/.style={thick, gray!60},
+    wyb/.style={circle, fill=black, inner sep=1.6pt},
+    odrz/.style={circle, draw=gray, fill=white, inner sep=1.6pt, thick},
+    okr/.style={dashed, gray},
+    et/.style={font=\footnotesize, inner sep=1.5pt}]
+  % tło: druga strona nogi (B)
+  \draw[tlo] (-26.5,0) -- (-161.05,-121.07) -- (0.5,-328.6);
+  \node[wyb, fill=gray!60] at (-26.5,0) {}; \node[et, gray, anchor=south east] at (-30,3) {$H_B$};
+  \node[wyb, fill=gray!60] at (-161.05,-121.07) {}; \node[et, gray, anchor=east] at (-167,-121) {$K_B$};
+  % łuki okręgów
+  \draw[okr] (26.5,0) ++(-155:181) arc[start angle=-155, end angle=-30, radius=181];
+  \draw[okr] (0.5,-328.6) ++(40:263) arc[start angle=40, end angle=130, radius=263];
+  % drugie rozwiązanie (odrzucone)
+  \draw[gray, thin, dashed] (26.5,0) -- (-125.75,-97.88) -- (0.5,-328.6);
+  \node[odrz] at (-125.75,-97.88) {};
+  \node[et, gray, anchor=north west, align=left, fill=white] at (-100,-112) {$K_F'$ (odrzucone)};
+  % wybrane rozwiązanie
+  \draw[czlon] (26.5,0) -- node[et, above, sloped, midway]{$A$} (161.46,-120.61) -- node[et, above, sloped, midway]{$B$} (0.5,-328.6);
+  \draw[thick, dashed] (0.5,-328.6) -- (0.5,-403.9);
+  \node[wyb] at (26.5,0) {}; \node[et, anchor=south west] at (30,3) {$H_F$};
+  \node[wyb] at (161.46,-120.61) {}; \node[et, anchor=west] at (168,-120) {$K_F$ (wybrane)};
+  \node[wyb] at (0.5,-328.6) {}; \node[et, anchor=north west] at (8,-322) {$J$};
+  \node[wyb, fill=white, draw=black, thick] at (0.5,-403.9) {}; \node[et, anchor=north west] at (8,-400) {stopa $S$};
+  % oznaczenia okręgów
+  \node[et, gray, anchor=west, align=left] at (192,-88) {okrąg o środku $H_F$,\\ promień $A$};
+  \node[et, gray, anchor=west, align=left] at (208,-170) {okrąg o środku $J$,\\ promień $B$};
+  % rozstaw
+  \draw[<->,>=Stealth] (-26.5,22) -- node[et, above]{$C$} (26.5,22);
+  \end{tikzpicture}
+  \caption{Wyznaczanie położenia kolana w płaszczyźnie nogi (linie przerywane przy $K_F'$ - drugie, odrzucone rozwiązanie).}
+  \label{fig:kinematyka_okregi}
+\end{figure}
+
+Zadawane jest położenie stopy $S$, a nie przegubu $J$. Środek kuli stopy jest przesunięty względem $J$ o stały wektor $\mathbf{s}$ o długości $d$ (tabela~\ref{tab:wymiary_nogi}), który obraca się razem z łydką, dlatego $J$ wyznaczane jest iteracyjnie. Zaczynając od $J=S-\mathbf{s}$, w każdej iteracji liczone jest kolano $K_F$, kąt obrotu łydki $\delta=\operatorname{atan2}(J_w-K_{F,w},\,J_u-K_{F,u})-\varphi^{\mathrm{dom}}$, a następnie $J = S-\mathbf{R}(\delta)\,\mathbf{s}$, gdzie $\mathbf{R}(\delta)$ jest macierzą obrotu. Trzy iteracje wystarczają: dla kilku testowych położeń stopy wynik różnił się od rozwiązania po 30 iteracjach o mniej niż $0{,}2$~mm. Po ustaleniu $J$ liczone są kąty $\theta_F$ i $\theta_B$.
 
 Kąty serw ud wynikają z kątów geometrycznych jako
 $\theta_{\mathrm{serwa}}=90^\circ+z\,\theta$, gdzie $z=\pm1$ zależy od strony robota (lewa/prawa).
-Kąt barku wynika z bocznego przesunięcia stopy względem barku: $\operatorname{atan}(\Delta/H)$,
-gdzie $H$ jest wysokością barku nad stopą, a znak odpowiada stronie nogi.
-
-
-
-
-
-
-
-
+Kąt biodra wynika z bocznego przesunięcia stopy względem biodra: $\operatorname{atan}(\Delta/H_{\mathrm{b}})$,
+gdzie $H_{\mathrm{b}}$ jest wysokością biodra nad stopą, a znak odpowiada stronie nogi.
 
 \subsection{Kalibracja i wyznaczanie rzeczywistego obszaru roboczego}
 \label{subsec:kalibracja_obszaru}
 
-Ze względu na luzy mechaniczne, tolerancje druku 3D oraz niewielkie odchyłki montażu orczyków na wieloklinach, rzeczywisty obszar osiągalny przez kończyny odbiegał od idealnego modelu kinematycznego. W celu bezpiecznego zaplanowania trajektorii chodu przeprowadzono procedurę kalibracji, w ramach której eksperymentalnie zmierzono dopuszczalne granice ruchu barku i ud dla każdej z nóg. Wyznaczone granice zapisano w plikach konfiguracyjnych , stanowiących bazę dla ograniczeń programowych w sterowniku głównym.
+Ze względu na luzy mechaniczne, tolerancje druku 3D oraz niewielkie odchyłki montażu orczyków, rzeczywisty obszar osiągalny przez kończyny odbiegał od idealnego modelu kinematycznego (zbiór $\mathcal{W}_{2D}$ z podrozdziału~\ref{sec:kinematyka_odwrotna}). W celu bezpiecznego zaplanowania trajektorii chodu przeprowadzono procedurę kalibracji, w ramach której dla każdej nogi eksperymentalnie wyznaczono:
+\begin{itemize}
+    \item położenie zerowe każdego serwomechanizmu oraz położenie, w którym dane udo jest ustawione pionowo w dół,
+    \item graniczne położenia każdego uda: skrajne zewnętrzne, wyznaczone ogranicznikiem mechanicznym, i skrajne wewnętrzne,
+    \item kąt przy stopie, przy którym łydki zaczynają się stykać lub rozwierają zbyt szeroko,
+    \item kierunek obrotu każdego serwomechanizmu względem przyjętej konwencji kątów (dodatni - przeciwny do sąsiedniego serwa z pary).
+\end{itemize}
+Na podstawie tych pomiarów i modelu obszaru osiągalnego przeprowadzano następnie ruch kontrolny po zakresie. Stopa z położenia zerowego jedzie bardzo wolno w kilku kierunkach ku granicy modelu, zatrzymując się po 50, 75, 90 i 100\% drogi, a operator potwierdza swobodny ruch albo zgłasza zahaczanie członów, które trzeba uwzględnić jako strefę zabronioną. Dopiero nogi z kompletną i ukończoną bez zahaczeń kalibracją mogą być sterowane we współrzędnych stopy. Wyznaczone granice, położenie zerowe i pozy stania zapisano w pliku konfiguracyjnym, stanowiącym bazę dla ograniczeń programowych w sterowniku głównym. Każda faza ruchu jest sprawdzana na całej drodze względem zmierzonego obszaru jeszcze przed wysłaniem do Pico, a ruch wychodzący poza obszar nie jest wykonywany.
 
 \opis{krótkie zestawienie wyników kalibracji: różnice między modelem idealnym a rzeczywistym zakresem ruchu poszczególnych kończyn oraz ewentualny wykres obszaru roboczego wygenerowany z plików JSON}
+
+\section{Symulacja w środowisku Webots}
+\label{sec:symulacja}
+
+Równolegle z pracami nad fizycznym egzemplarzem opracowano model symulacyjny czworonoga w środowisku Webots. Pozwoliło to na niezależne rozwijanie i testowanie algorytmu sterującego jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
+
+Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej, kolejności faz chodu statycznego oraz ogólnej logiki przełączania stanów sterownika bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie, w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach i wydrukach 3D, a także ograniczeń prądowych oraz ścinania orczyków pod obciążeniem. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację algorytmu przed testami na rzeczywistym robocie. Wybrane ujęcia z przeprowadzonych symulacji przedstawiono na rysunkach~\ref{fig:webots_1} oraz~\ref{fig:webots_2}.
+
+\foto{zrzut ekranu z Webots: widok całego modelu robota na płaskiej scenie}{Model czworonoga w środowisku symulacyjnym Webots}{fig:webots_1}
+
+\foto{zrzut ekranu z Webots: robot w trakcie fazy przenoszenia kończyny (chód statyczny)}{Weryfikacja sekwencji chodu statycznego w symulacji Webots}{fig:webots_2}
+
+\section{Algorytm chodu statycznego}
+\label{sec:implementacja_chodu}
 
 \subsection{Sekwencja chodu i wykorzystanie danych z IMU}
 \label{subsec:sekwencja_i_imu}
 
-W układzie sterowania zaimplementowano chód pełzający oparty na teoretycznie optymalnej sekwencji wyznaczonej w rozdziale~\ref{chap:teoria} % TODO: sprawdź etykietę rozdziału teoretycznego
-— przenoszenie kończyn odbywa się w kolejności o indeksach programowych $2 \to 0 \to 3 \to 1$ (co przy indeksowaniu od zera odpowiada dokładnie sekwencji $3 \to 1 \to 4 \to 2$ z rysunku~\ref{rys:sekwencja_robota}). Przed uniesieniem każdej kolejnej nogi sterownik realizuje fazę przesunięcia środka ciężkości korpusu nad trójkąt podparcia tworzony przez trzy pozostałe kończyny, a dopiero następnie wykonuje ruch stopy w powietrzu i jej ponowne opuszczenie. Schemat kolejnych faz kroku w rzucie z góry przedstawiono na rysunku~\ref{fig:fazy_chodu}.
+W układzie sterowania zaimplementowano chód pełzający oparty na sekwencji omówionej w podrozdziale~\ref{sec:stabilnosc_statyczna} -- przenoszenie kończyn odbywa się w kolejności o indeksach programowych $2 \to 0 \to 3 \to 1$ (co przy indeksowaniu od zera odpowiada dokładnie sekwencji $3 \to 1 \to 4 \to 2$ z rysunku~\ref{rys:sekwencja_robota}).
 
-\foto{rzut z góry przedstawiający 4 fazy kroku dla sekwencji $2 \to 0 \to 3 \to 1$: w każdej fazie zaznaczony zacieniowany trójkąt podparcia, podnoszona stopa oraz położenie rzutu środka ciężkości}{Kolejne fazy chodu statycznego wraz z trójkątami podparcia}{fig:fazy_chodu}
+\opis{SEKCJA ALGORYTMU -- DO NAPISANIA PO ZAKOŃCZENIU RUCHU. Plan: (1) zasada chodu bez znajomości środka ciężkości: zamiast przesuwać korpus nad trójkąt podparcia, robot pochyla się ku nodze po przekątnej (przy kącie ok.\ 4$^\circ$ dla nóg przednich i 8$^\circ$ dla tylnych) i dopiero wtedy unosi nogę; (2) pochylenie dochodzone stopniowo z regulacją IMU (zysk st./mm mierzony na robocie, dochodzenie od dołu, przerwanie przy przekroczeniu kąta); (3) uniesienie, przeniesienie o 30 mm, opuszczanie z wykrywaniem kontaktu stopy z podłożem na podstawie IMU; (4) poziomowanie korpusu po kroku; (5) odepchnięcie czterema stopami po drugiej nodze i powrót o zapas; (6) zabezpieczenia: progi IMU, sprawdzanie obszaru nóg przed ruchem, powrót do pozy stania; (7) tabela parametrów; (8) rysunki w TikZ: schemat jednego kroku i pętla regulacji; wykres roll/pitch z logu IMU z zaznaczonymi fazami}
 
-% TODO [PO PONIEDZIAŁKOWYCH TESTACH MVP]: Zostaw WYŁĄCZNIE ten wariant akapitu, który faktycznie działa na robocie, i usuń pozostałe!
-% --- WARIANT A (tylko pomiar i rejestracja): ---
-Dane z czujnika IMU są na bieżąco odczytywane i rejestrowane podczas ruchu w celu oceny stabilności chodu oraz weryfikacji rzeczywistych przechyłów korpusu.
-% --- WARIANT B (pomiar + zatrzymanie progowe): ---
-% Dane z czujnika IMU wykorzystano jako mechanizm nadzoru bezpieczeństwa: po przekroczeniu dopuszczalnego progu przechyłu (roll/pitch = [DO UZUPEŁNIENIA]$^\circ$) sterownik przerywa cykl chodu i zatrzymuje robota, zapobiegając przewróceniu konstrukcji.
-% --- WARIANT C (aktywne poziomowanie w staniu): ---
-% Dane z czujnika IMU wykorzystano do prostego poziomowania korpusu w pozycji statycznej (stania), polegającego na korekcji wysokości stóp w oparciu o odczytany błąd kątów przechyłu i pochylenia.
-
-Przebieg zarejestrowanych kątów przechyłu (\textit{roll}) oraz pochylenia (\textit{pitch}) korpusu podczas realizacji cyklu chodu przedstawiono na rysunku~\ref{fig:wykres_imu_chod}.
-
-\foto{wykres czasowy kątów roll i pitch z logów IMU podczas realizacji kilku kroków robota}{Przebieg kątów przechyłu i pochylenia korpusu zarejestrowany podczas chodu statycznego}{fig:wykres_imu_chod}
+\section{Integracja modułu manipulatora}
+\label{sec:manipulator_sw}
 
 % TODO [DECYZJA O ZAKRESIE PRACY Z PROMOTOREM I TYMONEM]:
 % Nie zostawiaj pustego nagłówka sekcji! Wybierz jedną z opcji:
 % Opcja 1 (część Tymona): Zostaw sekcję i wstaw odwołanie do rozdziału/sekcji Tymona opisującej ramię i wizję.
 % Opcja 2 (poza zakresem prototypu): Usuń całą sekcję poniżej, a integrację ramienia i wizji opisz w podsumowaniu pracy jako kierunek dalszego rozwoju (i dopasuj wstęp/zakres).
-\section{Integracja modułu manipulatora}
-\label{sec:manipulator_sw}
 \opis{UZUPEŁNIĆ PO USTALENIU Z PROMOTOREM I TYMONEM: albo krótkie odesłanie do sekcji opisującej sterowanie ramieniem i wizją, albo usunąć tę sekcję i przenieść temat do kierunków dalszego rozwoju w podsumowaniu}
-
-\section{Symulacja w środowisku Webots}
-\label{sec:symulacja}
-
-Równolegle z pracami mechanicznymi i montażem prototypu opracowano model symulacyjny czworonoga w środowisku Webots. Pozwoliło to na niezależne rozwijanie i testowanie kodu sterującego w języku C jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
-
-Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej, kolejności faz chodu statycznego oraz ogólnej logiki przełączania stanów sterownika bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie — w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach i wydrukach 3D, a także ograniczeń prądowych oraz ścinania orczyków pod obciążeniem. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację algorytmu przed testami na rzeczywistym robocie. Wybrane ujęcia z przeprowadzonych symulacji przedstawiono na rysunkach~\ref{fig:webots_1} oraz~\ref{fig:webots_2}.
-
-\foto{zrzut ekranu z Webots: widok całego modelu robota na płaskiej scenie}{Model czworonoga w środowisku symulacyjnym Webots}{fig:webots_1}
-
-\foto{zrzut ekranu z Webots: robot w trakcie fazy przenoszenia kończyny (chód statyczny)}{Weryfikacja sekwencji chodu statycznego w symulacji Webots}{fig:webots_2}
