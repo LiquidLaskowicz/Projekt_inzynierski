@@ -1,0 +1,184 @@
+\chapter{Kinematyka i stabilność nogi i chodu}
+\section{Kinematyka odwrotna nogi}
+\label{sec:kinematyka_odwrotna}
+Sterowanie ruchem robota kroczącego wymaga przeliczenia zadanej trajektorii stopy na położenia kątowe napędów. Model kinematyczny opisuje te zależności na podstawie geometrii członów i sposobu ich połączenia. 
+
+Kinematyka prosta (ang. \textit{forward kinematics}) definiuje odwzorowanie z przestrzeni konfiguracyjnej robota (przestrzeni współrzędnych złączowych) do przestrzeni zadaniowej (kartezjańskiej), określając położenie stopy na podstawie aktualnych kątów obrotu napędów \cite{craig1993}. Z punktu widzenia sterowania ruchem kluczowe jest jednak zadanie odwrotne. 
+
+Kinematyka odwrotna (ang. \textit{inverse kinematics}) pozwala wyznaczyć wektor współrzędnych złączowych, realizujący zadaną trajektorię stopy w przestrzeni operacyjnej. Ze względu na zastosowanie mechanizmu o zamkniętym łańcuchu kinematycznym (struktura równoległa), rozwiązanie tego zadania wymaga dodatkowo spełnienia nieliniowych równań więzów  \cite{tchon2000}.
+
+\subsection{Założenia modelu i układy współrzędnych}
+Nogę opisano jako płaski mechanizm pięcioczłonowy napędzany przez dwa serwomechanizmy oraz obracany w przestrzeni przez trzeci napęd w stawie biodrowym. Założono, że wszystkie człony są idealnie sztywne, a przeguby bezluzowe. Rozwiązanie kinematyki odwrotnej rozdzielono na wyznaczenie obrotu płaszczyzny nogi i rozwiązanie zadania płaskiego w jej lokalnym układzie współrzędnych.
+
+Początek globalnego układu odniesienia $HXYZ$ umieszczono na osi  napędu biodrowego, a oś $X$ skierowano wzdłuż tej osi. Oś $Y$ jest skierowana w dół. Oś $Z$ dopełnia układ $HXYZ$ do układu prawoskrętnego. Położenie stopy w tym układzie oznaczono przez $P=(X,Y,Z)$. Lokalny układ $Oxy$ obraca się wraz z nogą; jego początek znajduje się w połowie rozstawu osi dwóch napędów. Oś $x$ jest równoległa do $X$, natomiast oś $y$ jest skierowana od podstawy w stronę dolnej części nogi.
+
+W położeniu zerowym  napędu biodrowego osie $y$ i $Y$ są zgodne, a położenie początku lokalnego układu wynosi $O_0=(0,D,-E)$. Parametry $D$ i $E$ opisują przesunięcia wynikające z mocowania mechanizmu. Kąt $\gamma$ jest dodatni przy obrocie od dodatniej osi $Y$ w kierunku ujemnej osi $Z$. Zerowe kierunki ramion dwóch pozostałych napędów są skierowane poziomo na zewnątrz mechanizmu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=72mm, trim={0mm 0mm 0mm 0mm}, clip]{zdjecia/schemat_przestrzenny_pop.pdf}
+  \caption{Układ przestrzenny nogi w położeniu $\gamma=0$. Rysunek wykonano bez zachowania skali.}
+  \label{fig:spatial}
+\end{figure}
+
+W obliczeniach przyjęto konfigurację z kolanami skierowanymi na zewnątrz. Po wyznaczeniu kątów napędów sprawdzano również kąty wewnętrzne w obu kolanach i przy stopie. Przyjęte progi ograniczają stopień złożenia członów. Model pomija ugięcia, luzy i obciążenia napędów oraz nie sprawdza kolizji na podstawie przestrzennych kształtów elementów.
+
+\subsection{Wyznaczenie kąta napędu biodrowego}
+Dla lokalnego położenia stopy $(x,y)$ wprowadzono $s=D+y$. Obrót całego mechanizmu wraz z przesunięciem mocowania daje zależności:
+\begin{equation}\label{eq:transform}
+\begin{bmatrix}X\\Y\\Z\end{bmatrix}
+=\begin{bmatrix}1&0&0\\0&\cos\gamma&\sin\gamma\\0&-\sin\gamma&\cos\gamma\end{bmatrix}
+\begin{bmatrix}x\\D+y\\-E\end{bmatrix},
+\qquad
+\begin{aligned}X&=x,\\Y&=s\cos\gamma-E\sin\gamma,\\Z&=-s\sin\gamma-E\cos\gamma.\end{aligned}
+\end{equation}
+W rzucie na płaszczyznę $YZ$ odległość stopy od osi obrotu wynosi $\rho=\sqrt{Y^2+Z^2}$. Ponieważ $\rho^2=s^2+E^2$, dla rozpatrywanej gałęzi $s=D+y>0$ otrzymano:
+\begin{equation}\label{eq:local}
+ s=\sqrt{Y^2+Z^2-E^2},\qquad x=X,\qquad y=s-D.
+\end{equation}
+Kąty pomocnicze $\theta$ i $\delta$ wyznaczono zgodnie z rysunkiem~\ref{fig:yz}:
+\begin{equation}\label{eq:gamma}
+ \theta=\atanTwo(-Z,Y),\qquad \delta=\atanTwo(E,s),\qquad
+ \gamma=\theta-\delta.
+\end{equation}
+Funkcja $\atanTwo$ uwzględnia znaki obu argumentów, co pozwala na jednoznaczne określenie ćwiartki kąta i rozwiązuje typowy dla zadania kinematyki odwrotnej problem wielokrotnych rozwiązań trygonometrycznych \cite{craig1993}. Spośród wartości równoważnych $\gamma+2k\pi$, gdzie $k\in\mathbb{Z}$, należy wybrać wartość należącą do dopuszczalnego zakresu napędu i zachowującą ciągłość zadawanej trajektorii.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=80mm, trim={0mm 0mm 0mm 0mm}, clip]{zdjecia/schemat_YZ.pdf}
+  \caption{Rzut na płaszczyznę $YZ$ z odcinkami pomocniczymi. Symbol $\perp$ oznacza rzut punktu, a $T$ jest punktem konstrukcyjnym trójkąta o bokach $s$, $E$ i $\rho$.}
+  \label{fig:yz}
+\end{figure}
+
+Warunek $y>0$, przy $D\geq0$, wymaga $Y^2+Z^2>D^2+E^2$. Po jego sprawdzeniu współrzędne $(x,y)$ wykorzystuje się w rozwiązaniu zadania płaskiego opisanym w kolejnym podrozdziale.
+
+\subsection{Kinematyka odwrotna mechanizmu płaskiego}
+W lokalnym układzie osie napędów znajdują się w punktach $O_L=(-C/2,0)$ oraz $O_R=(C/2,0)$. Długość członów napędzanych oznaczono przez $A$, a dolnych przez $B$. Punkty $E_L$ i $E_R$ oznaczają przeguby kolanowe. Indeksy $L$ i $R$ odnoszą się odpowiednio do lewej i prawej strony mechanizmu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[height=68mm, trim={0mm 0mm 0mm 8mm}, clip]{zdjecia/schemat_lokalny.pdf}
+  \caption{Geometria lokalnego mechanizmu z kątami napędów i odcinkami pomocniczymi. Położenia zerowe napędów są skierowane na zewnątrz.}
+  \label{fig:schemat}
+\end{figure}
+
+Odległości osi napędów od zadanego punktu $P$ wyznaczono z zależności geometrycznych:
+\begin{equation}\label{eq:r}
+ r_L=\sqrt{\left(x+\frac{C}{2}\right)^2+y^2},\qquad
+ r_R=\sqrt{\left(x-\frac{C}{2}\right)^2+y^2}.
+\end{equation}
+Kąty $\varphi_L$ i $\varphi_R$ mierzono od poziomych półprostych skierowanych do środka podstawy. Wyznaczono je za pomocą funkcji $\atanTwo$, uwzględniającej znaki obu argumentów:
+\begin{equation}\label{eq:phi}
+ \varphi_L=\atanTwo\!\left(y,x+\frac{C}{2}\right),\qquad
+ \varphi_R=\atanTwo\!\left(y,\frac{C}{2}-x\right).
+\end{equation}
+Z twierdzenia cosinusów dla trójkątów o bokach $A$, $B$ i $r_L$ lub $r_R$ otrzymano:
+\begin{equation}\label{eq:beta}
+ \beta_L=\arccos\!\left(\frac{A^2+r_L^2-B^2}{2Ar_L}\right),\qquad
+ \beta_R=\arccos\!\left(\frac{A^2+r_R^2-B^2}{2Ar_R}\right).
+\end{equation}
+Dla przyjętej konfiguracji mechanizmu kąty napędów wynoszą:
+\begin{equation}\label{eq:alpha}
+ \alpha_L=\pi-\varphi_L-\beta_L,\qquad
+ \alpha_R=\pi-\varphi_R-\beta_R.
+\end{equation}
+Znak minus przy $\beta_L$ oraz $\beta_R$ wynika z przyjętej konfiguracji z kolanami skierowanymi na zewnątrz.
+
+\subsection{Ograniczenia obszaru osiągalnego}
+Współrzędne przegubów kolanowych $E_L=(x_L,y_L)$ i $E_R=(x_R,y_R)$ wyznaczono na podstawie kątów napędów:
+\begin{equation}\label{eq:elbows}
+\begin{aligned}
+ x_L&=-\frac{C}{2}-A\cos\alpha_L, & y_L&=A\sin\alpha_L,\\
+ x_R&= \frac{C}{2}+A\cos\alpha_R, & y_R&=A\sin\alpha_R.
+\end{aligned}
+\end{equation}
+Przyjęto wielkości pomocnicze:
+\begin{equation}
+ \Delta x=x_R-x_L,\qquad \Delta y=y_R-y_L,\qquad
+ d=\sqrt{(\Delta x)^2+(\Delta y)^2}.
+\end{equation}
+Odległość ze znakiem od stopy do prostej przechodzącej przez kolano określono jako:
+\begin{equation}\label{eq:h}
+ h=\frac{\sgn(\Delta x)\left[\Delta x(y-y_L)-\Delta y(x-x_L)\right]}{d}.
+\end{equation}
+
+Dla przyjętej orientacji osi $y$ wartość $h > 0$ oznacza położenie stopy poniżej prostej kolan, $h = 0$ – dokładnie na prostej, a $h < 0$ – powyżej niej. W analizowanym mechanizmie pięcioczłonowym oba człony dolne mają równą długość $B$, w związku z czym trójkąt $E_L E_R P$ jest zawsze równoramienny.
+
+Warunek $h>h_{\min}$ wybiera konfiguracje, w których stopa znajduje się po dolnej stronie prostej kolan w odległości większej od przyjętego progu. Dla równych członów dolnych zachodzi $h^2=B^2-d^2/4$. Ponieważ $d\leq C+2A$, dla wymiarów z tabeli~\ref{tab:parametry} otrzymuje się $|h|\geq\sqrt{B^2-(C/2+A)^2}\approx 163\mm$. Na dolnej gałęzi rozwiązania próg $25\mm$ jest więc spełniony już z geometrii. W implementacji odrzuca się także przypadki, w których kierunek ,,poniżej'' jest nieokreślony.
+
+Położenie stopy sprawdzano dodatkowo pod kątem dopuszczalnego złożenia przegubów. Przez $\kappa_i=\angle O_iE_iP$ oznaczono kąt wewnętrzny w kolanie strony $i\in\{L,R\}$, a przez $\psi=\angle E_LPE_R$ kąt między członami dolnymi przy stopie. Z twierdzenia cosinusów dla trójkątów $O_iE_iP$ oraz $E_LPE_R$ otrzymano
+\begin{equation}
+ \kappa_i=\arccos\!\left(\frac{A^2+B^2-r_i^2}{2AB}\right),
+ \qquad
+ \psi=\arccos\!\left(1-\frac{d^2}{2B^2}\right).
+\end{equation}
+W modelu przyjęto minimalny kąt $65^\circ$ dla każdego kolana i $40^\circ$ przy stopie. W pobliżu podstawy mała odległość $r_i$ oznacza silne złożenie danego kolana. Z kolei przy zbliżeniu kolan do siebie maleją odległość $d$ i kąt $\psi$.
+
+Obszar dopuszczalnych położeń stopy opisano zbiorem:
+\begin{equation}\label{eq:workspace}
+\mathcal{W}_{2D}=\left\{(x,y)\in\mathbb{R}^2\;\middle|\;
+\begin{aligned}
+ &y>0,\\
+ &r_L>0,\quad |A-B|\leq r_L\leq A+B,\\
+ &r_R>0,\quad |A-B|\leq r_R\leq A+B,\\
+ &\alpha_{L,\min}\leq\alpha_L(x,y)\leq\alpha_{L,\max},\\
+ &\alpha_{R,\min}\leq\alpha_R(x,y)\leq\alpha_{R,\max},\\
+ &d>0,\quad |\Delta x|>0,\quad h>h_{\min},\\
+ &\kappa_L,\kappa_R\geq65^\circ,\quad\psi\geq40^\circ
+\end{aligned}\right\}.
+\end{equation}
+
+Warunki dotyczące kolan, w tym $h>h_{\min}$, sprawdza się w układzie lokalnym $Oxy$, który obraca się wraz z nogą. Określenie ,,poniżej'' odnosi się do lokalnej osi $y$, a nie do nieruchomej osi $Y$.
+
+Po uwzględnieniu ograniczenia $\gamma_{\min}\leq\gamma\leq\gamma_{\max}$ przestrzenny obszar osiągalny ma postać:
+\begin{equation}\label{eq:w3}
+\mathcal{W}_{3D}=\left\{\mathcal{T}_\gamma(x,y)\;\middle|\;
+(x,y)\in\mathcal{W}_{2D},\quad
+\gamma\in[\gamma_{\min},\gamma_{\max}]\right\},
+\end{equation}
+gdzie $\mathcal{T}_\gamma$ jest przekształceniem określonym równaniem~\eqref{eq:transform}. Zbiór ten stanowi geometryczny zakres ruchu; sam w sobie nie gwarantuje uniknięcia wszystkich osobliwości ani bezkolizyjnego ruchu konstrukcji.
+
+\subsection{Parametry i wizualizacja obszaru osiągalnego}
+Do obliczeń przyjęto parametry zestawione w tabeli~\ref{tab:parametry}. Limity odnoszą się do kątów geometrycznych zdefiniowanych na schematach. Przeliczenie ich na sygnały sterujące serwomechanizmami wymaga uwzględnienia kierunków obrotu i kalibracji położeń zerowych.
+
+\begin{table}[H]
+  \centering
+  \caption{Parametry modelu nogi.}
+  \label{tab:parametry}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Wielkość & Symbol & Wartość \\
+    \midrule
+    Długość członu napędzanego & $A$ & $180\mm$ \\
+    Długość członu dolnego & $B$ & $263\mm$ \\
+    Rozstaw osi napędów & $C$ & $52{,}5\mm$ \\
+    Przesunięcie w kierunku $Y$ przy $\gamma=0$ & $D$ & $35\mm$ \\
+    Moduł przesunięcia w kierunku $Z$ & $E$ & $25\mm$ \\
+    Minimalny odstęp od prostej kolan & $h_{\min}$ & $25\mm$ \\
+    Zakresy obu napędów mechanizmu płaskiego & $\alpha_L,\alpha_R$ & $[10^\circ,170^\circ]$ \\
+    Minimalny kąt w każdym kolanie & $\kappa_{\min}$ & $65^\circ$ \\
+    Minimalny kąt przy stopie & $\psi_{\min}$ & $40^\circ$ \\
+    Zakres biodra w symulacji & $\gamma$ & $[-15^\circ,15^\circ]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Zakres kąta biodrowego przyjęto demonstracyjnie do symulacji przestrzennej. Mapa z rysunku~\ref{fig:workspace} przedstawia położenia stopy w płaszczyźnie lokalnej i jest niezależna od wartości $\gamma$. Obliczenia wykonano na siatce o kroku $2\mm$. Każdy punkt oznaczono kolorem odpowiadającym pierwszemu niespełnionemu warunkowi. Białe tło oznacza punkty poza rozpatrywanym zasięgiem geometrycznym, szare -- przekroczenie zakresu co najmniej jednego napędu, a pomarańczowe -- niespełnienie warunku położenia względem prostej kolan. Czerwony kolor oznacza konfiguracje spełniające wcześniejsze warunki, w których co najmniej jeden kąt wewnętrzny jest zbyt mały. Punkty niebieskie spełniają wszystkie warunki modelu.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{zdjecia/obszarosigalnosci_pop_zmechanicz.png}
+  \caption{Lokalny obszar osiągalny stopy. Przykładowa konfiguracja odpowiada punktowi $P=(0;\,300)\mm$.}
+  \label{fig:workspace}
+\end{figure}
+
+Na podstawie powyższych rozważań algorytm wyznaczania kinematyki odwrotnej realizowany jest w następujących krokach:
+\begin{enumerate}
+    \item Sprawdzenie warunku zasięgu przestrzennego (odległości od osi obrotu).
+    \item Wyznaczenie kąta napędu biodrowego $\gamma$ na podstawie rzutu na płaszczyznę $YZ$ (równanie \ref{eq:gamma}).
+    \item Transformacja zadanych współrzędnych globalnych $(X,Y,Z)$ do lokalnego układu płaskiego $Oxy$.
+    \item Wyznaczenie kątów $\alpha_L$ oraz $\alpha_R$ z wykorzystaniem twierdzenia cosinusów dla zadanego położenia $(x,y)$.
+    \item Sprawdzenie zakresów napędów, minimalnych kątów w kolanach i przy stopie oraz warunku $h > h_{\min}$.
+\end{enumerate}
+W przypadku niespełnienia któregokolwiek z warunków (np. punkt leży poza zbiorem $\mathcal{W}_{3D}$), algorytm zgłasza błąd nieosiągalności, a układ sterowania może zastosować rzutowanie zadanego punktu na brzeg obszaru roboczego (tzw. \textit{trajectory clipping}) lub zatrzymać ruch.

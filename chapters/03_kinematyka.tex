@@ -1,0 +1,344 @@
+\input{rozdzialy/kinematyka_odwrotna}
+
+
+
+
+\section{Stabilność statyczna chodu}
+\label{sec:stabilnosc_statyczna}
+\subsection{Stabilność statyczna i wielokąt podparcia}
+\label{subsec:stabilnosc_i_wielokat}
+
+Jednym z kluczowych zagadnień dotyczących robotów kroczących jest analiza stabilności. Stabilność może być analizowana pod kątem statycznym lub dynamicznym, a wybór metody determinowany jest prędkością, z jaką robot się porusza. Dla dostatecznie niskiej prędkości można ograniczyć się do stabilności statycznej, co pozwala pominąć zagadnienia związane z przemianami energii w układzie i zawęzić analizę ruchu do kwestii geometrycznych~\cite{raibert1986}. % [Raibert 1986, rozdz. 1, s. 11 (PDF)]
+
+Robot jest statycznie stabilny w danej chwili, jeśli po zatrzymaniu kończyn w danych położeniach i wyzerowaniu prędkości robota żadna noga nie traci kontaktu z podłożem~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 3]
+Podstawowym pojęciem w analizie statycznej robotów kroczących jest wielokąt podparcia. Definiuje się go jako minimalną wypukłą otoczkę punktów styku wszystkich podpartych kończyn z podłożem, zrzutowaną na poziomą płaszczyznę podparcia~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 2]
+Przykład takiego rzutowania przedstawiono na rysunku~\ref{rys:wielokat_podparcia}.
+
+% --- Rysunek A (wielokąt podparcia i rzut środka ciężkości) ---
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[>=Stealth, font=\small]
+
+    % === CZĘŚĆ (a): Rzutowanie 3D na płaszczyznę podparcia ===
+    \begin{scope}[shift={(0,0)}]
+      \node[font=\footnotesize\bfseries] at (2.4, 4.3) {(a) Rzutowanie na płaszczyznę};
+
+      % Płaszczyzna podparcia (równoległobok)
+      \fill[gray!10] (0,0) -- (4.0,0) -- (5.0,1.6) -- (1.0,1.6) -- cycle;
+      \draw[gray!70, thin] (0,0) -- (4.0,0) -- (5.0,1.6) -- (1.0,1.6) -- cycle;
+      \node[below=2pt, font=\scriptsize, gray!80!black] at (2.0, 0) {Płaszczyzna podparcia};
+
+      % Punkty styku na płaszczyźnie
+      \coordinate (P3) at (1.5, 1.35);
+      \coordinate (P1) at (4.0, 1.35);
+      \coordinate (P4) at (0.85, 0.45);
+      \coordinate (P2_air) at (3.55, 0.90); % stopa 2 uniesiona w powietrzu
+
+      % Wielokąt podparcia (zacieniowany trójkąt)
+      \fill[blue!15, opacity=0.8] (P3) -- (P1) -- (P4) -- cycle;
+      \draw[blue!70!black, thick] (P3) -- (P1) -- (P4) -- cycle;
+
+      % Korpus robota (uproszczony prostopadłościan w górze)
+      \coordinate (B3) at (1.6, 3.1);
+      \coordinate (B1) at (3.8, 3.1);
+      \coordinate (B4) at (1.0, 2.4);
+      \coordinate (B2) at (3.3, 2.4);
+      \fill[gray!30, draw=black, thick] (B4) -- (B2) -- (B1) -- (B3) -- cycle;
+
+      % Kończyny (3 podparte, 1 uniesiona)
+      \draw[thick] (B3) -- (P3);
+      \draw[thick] (B1) -- (P1);
+      \draw[thick] (B4) -- (P4);
+      \draw[thick, dashed] (B2) -- (P2_air);
+
+      % Punkty stóp
+      \fill[black] (P3) circle (2pt) node[left=2pt, font=\scriptsize] {3};
+      \fill[black] (P1) circle (2pt) node[right=2pt, font=\scriptsize] {1};
+      \fill[black] (P4) circle (2pt) node[left=2pt, font=\scriptsize] {4};
+      \draw[black, fill=white, thick] (P2_air) circle (2pt)
+        node[right=3pt, font=\scriptsize] {2 (w ruchu)};
+
+      % Środek ciężkości CG i jego rzut CG'
+      \coordinate (CG) at (2.15, 2.8);
+      \coordinate (CGp) at (2.15, 1.1);
+      \draw[red!80!black, densely dashed, thick, ->] (CG) -- (CGp);
+
+      \fill[red!80!black] (CG) circle (2.5pt)
+        node[above=1pt, font=\scriptsize\bfseries] {$\text{CG}$};
+      \fill[red!80!black] (CGp) circle (2.5pt)
+        node[right=2pt, font=\scriptsize\bfseries] {$\text{CG}'$};
+    \end{scope}
+
+    % === CZĘŚĆ (b): Widok z góry i margines stabilności ===
+    \begin{scope}[shift={(7.2, 0.2)}]
+      \node[font=\footnotesize\bfseries] at (2.4, 4.1) {(b) Wielokąt i margines stabilności};
+
+      % Strzałka kierunku ruchu
+      \draw[->, very thick, gray!70!black] (0.7, 3.45) -- (4.1, 3.45)
+        node[midway, above=1pt, font=\scriptsize\bfseries] {KIERUNEK RUCHU};
+
+      % Współrzędne stóp w rzucie z góry
+      \coordinate (T3) at (0.4, 2.8);
+      \coordinate (T1) at (4.4, 2.8);
+      \coordinate (T4) at (0.4, 0.2);
+      \coordinate (T2) at (4.4, 0.2);
+
+      % Wielokąt podparcia (trójkąt 3-1-4)
+      \fill[blue!12] (T3) -- (T1) -- (T4) -- cycle;
+      \draw[blue!75!black, very thick] (T3) -- (T1) -- (T4) -- cycle;
+
+      % Zarys korpusu (przerywany)
+      \draw[gray, dashed] (T4) rectangle (T1);
+
+      % Rzut środka ciężkości CG'
+      \coordinate (C) at (1.80, 1.85);
+
+      % Punkt na przekątnej (T4-T1) wzdłuż kierunku ruchu (y = 1.85)
+      \coordinate (Plon) at (2.94, 1.85);
+
+      % Rzut prostopadły CG' na przekątną T4-T1 (margines wielokierunkowy)
+      \coordinate (Pperp) at ($(T4)!(C)!(T1)$);
+
+      % Margines wzdłużny
+      \draw[<->, thick, red!80!black] (C) -- (Plon)
+        node[midway, above=2pt, font=\scriptsize\bfseries] {wzdłużny};
+
+      % Margines wielokierunkowy z odnośnikiem poza strzałkę
+      \draw[<->, thick, orange!85!black] (C) -- (Pperp);
+      \draw[orange!85!black, thin] ($(C)!0.5!(Pperp)$) -- (2.60, 1.33)
+        node[right=1pt, font=\scriptsize\bfseries, fill=white, inner sep=1pt] {wielokierunkowy};
+
+      % Punkt CG'
+      \fill[red!80!black] (C) circle (2.5pt)
+        node[above left=1pt, font=\scriptsize\bfseries] {$\text{CG}'$};
+
+      % Rysowanie stóp
+      \fill[black] (T3) circle (3pt) node[above left=1pt, font=\scriptsize] {3 (LT)};
+      \fill[black] (T1) circle (3pt) node[above right=1pt, font=\scriptsize] {1 (LP)};
+      \fill[black] (T4) circle (3pt) node[below left=1pt, font=\scriptsize] {4 (PT)};
+      \draw[black, fill=white, thick, densely dashed] (T2) circle (3pt)
+        node[below=2pt, font=\scriptsize] {2 (PP -- uniesiona)};
+    \end{scope}
+
+  \end{tikzpicture}
+  \caption{Wielokąt podparcia oraz rzut środka ciężkości na płaszczyznę podparcia: (a)~rzutowanie pionowe w przestrzeni, (b)~interpretacja geometryczna wzdłużnego i wielokierunkowego marginesu stabilności. Opracowano na podstawie~\cite{mcghee1968}.}
+  \label{rys:wielokat_podparcia}
+\end{figure}
+
+Robot jest stabilny statycznie wtedy i tylko wtedy, gdy rzut jego środka ciężkości na płaszczyznę podparcia znajduje się ściśle wewnątrz wielokąta podparcia~\cite{mcghee1968}. % [McGhee i Frank 1968, Tw. 1]
+Warunek ten dotyczy modelu idealnego, który zakłada: ciało sztywne, pozbawione masy kończyny oraz punktowy styk z podłożem~\cite{mcghee1968}.
+
+\subsection{Margines stabilności}
+\label{subsec:margines_stabilnosci}
+
+Do określenia zapasu stabilności stosuje się margines stabilności, definiowany jako najmniejsza odległość między rzutem środka ciężkości na płaszczyznę podparcia a krawędzią wielokąta podparcia~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 4]
+Aby robot był stabilny, wartość ta musi być dodatnia. Margines stabilności może być wielokierunkowy lub wzdłużny, czyli rozpatrywany wyłącznie równolegle do kierunku ruchu przód–tył~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 10]
+Teoretyczną wartość marginesu wyraża się w funkcji współczynnika wypełnienia cyklu $\beta$, definiowanego jako ułamek czasu pełnego cyklu chodu, w którym pojedyncza kończyna pozostaje w kontakcie z podłożem~\cite{mcghee1968}. Teoretyczne wartości marginesu wzdłużnego, które zestawiono w tabeli~\ref{tab:marginesy_stabilnosci}, mają postać bezwymiarową~\cite{mcghee1968}. % [McGhee i Frank 1968, Tab. I]
+Rzeczywisty margines jest iloczynem wartości bezwymiarowej z tabeli oraz kroku cyklu $\lambda$, będącego odległością, o jaką robot przemieszcza się w czasie jednego pełnego cyklu~\cite{mcghee1968}.
+
+\subsection{Chody czworonożne}
+\label{subsec:chody_czworonozne}
+
+Dla robota czworonożnego istnieje dokładnie 5040 teoretycznie możliwych chodów nieosobliwych, czyli takich, w których żadne dwie nogi nie są odrywane ani stawiane w tym samym momencie~\cite{mcghee1968}. Spośród tych chodów jedynie 6 można zakwalifikować jako chód pełzający (ang. \textit{creeping gait}), w którym co najmniej 3 z 4 nóg stoją jednocześnie na podłożu~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 5 i Tw. 3]
+Przyjmuje się, że omawiane chody są regularne, więc wszystkie nogi mają taki sam współczynnik wypełnienia cyklu $\beta$~\cite{mcghee1968}. W przedziale $\frac{3}{4}<\beta<1$ chodem optymalnym -- czyli zapewniającym największy wzdłużny margines stabilności spośród wszystkich chodów regularnych -- jest chód pełzający 1423~\cite{mcghee1968}. % [McGhee i Frank 1968, Tw. 7]
+Jego bezwymiarowy margines wzdłużny wynosi $\beta-\frac{3}{4}$, a więc chód ten jest stabilny dla każdego współczynnika wypełnienia z przedziału $\frac{3}{4}<\beta<1$~\cite{mcghee1968}. % [McGhee i Frank 1968, Tab. I]
+Istnieją jeszcze dwa chody pełzające: 1342 oraz 1243, które są stabilne dla $\frac{5}{6}<\beta<1$, jednak zapewniają mniejszy zapas stabilności, a wymóg wyższego współczynnika $\beta$ pozostawia krótszy czas na fazę przenoszenia nogi w powietrzu, co wymusza większą prędkość ruchu kończyn. Pozostałe trzy chody przedstawione na rysunku~\ref{rys:chody_pelzajace} (1234, 1324 oraz 1432) mają wzdłużny margines stabilności równy $\beta-1$, więc są niestabilne dla każdego $\beta<1$~\cite{mcghee1968}. % [McGhee i Frank 1968, Tab. I]
+
+% --- Rysunek C (sześć chodów pełzających, wyróżniony 1423) ---
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    >=Stealth,
+    foot/.style={circle, draw=black, fill=black, inner sep=1.5pt},
+    openfoot/.style={circle, draw=black, thick, fill=white, inner sep=1.8pt},
+    gaitarrow/.style={->, thick, shorten <=2pt, shorten >=2pt}
+  ]
+
+    % === Część górna: Oznaczenia stóp i kierunek ruchu ===
+    \begin{scope}[shift={(3.2, 2.7)}]
+      \node[openfoot, label={[font=\footnotesize]above:lewa tylna}] (L3) at (0, 0.6) {};
+      \node[left=2pt of L3, font=\small\bfseries] {3};
+
+      \node[openfoot, label={[font=\footnotesize]above:lewa przednia}] (L1) at (2.4, 0.6) {};
+      \node[right=2pt of L1, font=\small\bfseries] {1};
+
+      \node[openfoot, label={[font=\footnotesize]below:prawa tylna}] (L4) at (0, -0.6) {};
+      \node[left=2pt of L4, font=\small\bfseries] {4};
+
+      \node[openfoot, label={[font=\footnotesize]below:prawa przednia}] (L2) at (2.4, -0.6) {};
+      \node[right=2pt of L2, font=\small\bfseries] {2};
+
+      \draw[->, line width=1.5pt] (1.6, 0) -- (4.2, 0)
+        node[right, font=\small\bfseries] {KIERUNEK RUCHU};
+    \end{scope}
+
+    % === Rząd 1, Kolumna 1: 1243 (stabilny) ===
+    \begin{scope}[shift={(0, 0)}]
+      \node[foot, label=left:\textbf{3}] (n3) at (-0.9, 0.55) {};
+      \node[foot, label=right:\textbf{1}] (n1) at (0.9, 0.55) {};
+      \node[foot, label=left:\textbf{4}] (n4) at (-0.9, -0.55) {};
+      \node[foot, label=right:\textbf{2}] (n2) at (0.9, -0.55) {};
+      \draw[gaitarrow] (n3) -- (n1);
+      \draw[gaitarrow] (n1) -- (n2);
+      \draw[gaitarrow] (n2) -- (n4);
+      \draw[gaitarrow] (n4) -- (n3);
+      \node[font=\small\bfseries] at (0, -1.15) {1243};
+      \node[font=\footnotesize] at (0, -1.55) {(stabilny)};
+    \end{scope}
+
+    % === Rząd 1, Kolumna 2: Crawl - 1423 (stabilny) - WYRÓŻNIONY ===
+    \begin{scope}[shift={(4.8, 0)}]
+      \draw[dashed, rounded corners=5pt] (-1.75, -1.9) rectangle (1.75, 1.05);
+      \node[foot, label=left:\textbf{3}] (n3) at (-0.9, 0.55) {};
+      \node[foot, label=right:\textbf{1}] (n1) at (0.9, 0.55) {};
+      \node[foot, label=left:\textbf{4}] (n4) at (-0.9, -0.55) {};
+      \node[foot, label=right:\textbf{2}] (n2) at (0.9, -0.55) {};
+      \draw[gaitarrow, very thick] (n3) -- (n1);
+      \draw[gaitarrow, very thick] (n1) -- (n4);
+      \draw[gaitarrow, very thick] (n4) -- (n2);
+      \draw[gaitarrow, very thick] (n2) -- (n3);
+      \node[font=\small\bfseries] at (0, -1.15) {Crawl -- 1423};
+      \node[font=\footnotesize\bfseries] at (0, -1.55) {(stabilny)};
+    \end{scope}
+
+    % === Rząd 1, Kolumna 3: 1234 (niestabilny) ===
+    \begin{scope}[shift={(9.6, 0)}]
+      \node[foot, label=left:\textbf{3}] (n3) at (-0.9, 0.55) {};
+      \node[foot, label=right:\textbf{1}] (n1) at (0.9, 0.55) {};
+      \node[foot, label=left:\textbf{4}] (n4) at (-0.9, -0.55) {};
+      \node[foot, label=right:\textbf{2}] (n2) at (0.9, -0.55) {};
+      \draw[gaitarrow] (n1) -- (n2);
+      \draw[gaitarrow] (n2) -- (n3);
+      \draw[gaitarrow] (n3) -- (n4);
+      \draw[gaitarrow] (n4) -- (n1);
+      \node[font=\small\bfseries] at (0, -1.15) {1234};
+      \node[font=\footnotesize] at (0, -1.55) {(niestabilny)};
+    \end{scope}
+
+    % === Rząd 2, Kolumna 1: 1342 (stabilny) ===
+    \begin{scope}[shift={(0, -3.2)}]
+      \node[foot, label=left:\textbf{3}] (n3) at (-0.9, 0.55) {};
+      \node[foot, label=right:\textbf{1}] (n1) at (0.9, 0.55) {};
+      \node[foot, label=left:\textbf{4}] (n4) at (-0.9, -0.55) {};
+      \node[foot, label=right:\textbf{2}] (n2) at (0.9, -0.55) {};
+      \draw[gaitarrow] (n1) -- (n3);
+      \draw[gaitarrow] (n3) -- (n4);
+      \draw[gaitarrow] (n4) -- (n2);
+      \draw[gaitarrow] (n2) -- (n1);
+      \node[font=\small\bfseries] at (0, -1.15) {1342};
+      \node[font=\footnotesize] at (0, -1.55) {(stabilny)};
+    \end{scope}
+
+    % === Rząd 2, Kolumna 2: 1324 (niestabilny) ===
+    \begin{scope}[shift={(4.8, -3.2)}]
+      \node[foot, label=left:\textbf{3}] (n3) at (-0.9, 0.55) {};
+      \node[foot, label=right:\textbf{1}] (n1) at (0.9, 0.55) {};
+      \node[foot, label=left:\textbf{4}] (n4) at (-0.9, -0.55) {};
+      \node[foot, label=right:\textbf{2}] (n2) at (0.9, -0.55) {};
+      \draw[gaitarrow] (n1) -- (n3);
+      \draw[gaitarrow] (n3) -- (n2);
+      \draw[gaitarrow] (n2) -- (n4);
+      \draw[gaitarrow] (n4) -- (n1);
+      \node[font=\small\bfseries] at (0, -1.15) {1324};
+      \node[font=\footnotesize] at (0, -1.55) {(niestabilny)};
+    \end{scope}
+
+    % === Rząd 2, Kolumna 3: 1432 (niestabilny) ===
+    \begin{scope}[shift={(9.6, -3.2)}]
+      \node[foot, label=left:\textbf{3}] (n3) at (-0.9, 0.55) {};
+      \node[foot, label=right:\textbf{1}] (n1) at (0.9, 0.55) {};
+      \node[foot, label=left:\textbf{4}] (n4) at (-0.9, -0.55) {};
+      \node[foot, label=right:\textbf{2}] (n2) at (0.9, -0.55) {};
+      \draw[gaitarrow] (n1) -- (n4);
+      \draw[gaitarrow] (n4) -- (n3);
+      \draw[gaitarrow] (n3) -- (n2);
+      \draw[gaitarrow] (n2) -- (n1);
+      \node[font=\small\bfseries] at (0, -1.15) {1432};
+      \node[font=\footnotesize] at (0, -1.55) {(niestabilny)};
+    \end{scope}
+
+  \end{tikzpicture}
+  \caption{Sześć nieosobliwych chodów pełzających czworonoga wraz z oznaczeniem kończyn i wyróżnioną sekwencją \textit{Crawl} -- 1423. Opracowano na podstawie~\cite{mcghee1968}.}
+  \label{rys:chody_pelzajace}
+\end{figure}
+
+% --- Tabela z Tab. I (McGhee i Frank) ---
+\begin{table}[htbp]
+  \centering
+  \caption{Porównanie właściwości stabilności czworonożnych chodów pełzających. Opracowano na podstawie~\cite{mcghee1968}.}
+  \label{tab:marginesy_stabilnosci}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Chód & Wzdłużny margines stabilności & Stabilny dla \\
+    \midrule
+    1423             & $\beta-\frac{3}{4}$                & $\frac{3}{4}<\beta<1$ \\
+    1342, 1243       & $\frac{3}{2}\beta-\frac{5}{4}$     & $\frac{5}{6}<\beta<1$ \\
+    1432, 1324, 1234 & $\beta-1$                          & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Wnioski dla projektowanego robota}
+\label{subsec:wnioski_stabilnosc}
+
+Projektowany robot posiada 4~kończyny oraz realizuje chód pełzający 1423
+przy współczynniku wypełnienia $\beta=0{,}84$. Przy $\beta=0{,}84$ warunek
+$\beta > \frac{3}{4}$ jest spełniony, a teoretyczny wzdłużny margines
+stabilności w~idealnym modelu wynosi maksymalnie
+$\left(\beta - \frac{3}{4}\right)\lambda = 0{,}09\lambda$, czyli 9\%
+przemieszczenia korpusu w~jednym cyklu. Wartość ta jest osiągana przy
+optymalnym przesunięciu faz nóg oraz pozycjach stawiania stóp wyznaczonych
+w~\cite{mcghee1968}.
+
+% --- Rysunek D (schemat kolejności nóg robota 3->1->4->2) ---
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    >=Stealth,
+    legnode/.style={circle, draw=black, very thick, fill=white, minimum size=1.1cm, font=\Large\bfseries},
+    steparrow/.style={->, line width=1.4pt, blue!75!black, shorten <=3pt, shorten >=3pt}
+  ]
+
+    % Strzałka kierunku ruchu
+    \draw[->, line width=3pt, gray!70!black] (-2.8, 2.3) -- (2.8, 2.3)
+      node[midway, above=3pt, font=\normalsize\bfseries, black] {KIERUNEK RUCHU};
+
+    % Węzły nóg
+    \node[legnode, fill=blue!10] (N3) at (-2.2, 1.0) {3};
+    \node[left=4pt of N3, align=right, font=\small] {Lewy\\tył};
+
+    \node[legnode] (N1) at (2.2, 1.0) {1};
+    \node[right=4pt of N1, align=left, font=\small] {Lewy\\przód};
+
+    \node[legnode] (N4) at (-2.2, -1.2) {4};
+    \node[left=4pt of N4, align=right, font=\small] {Prawy\\tył};
+
+    \node[legnode] (N2) at (2.2, -1.2) {2};
+    \node[right=4pt of N2, align=left, font=\small] {Prawy\\przód};
+
+    % Strzałki sekwencji 3 -> 1 -> 4 -> 2 -> 3
+    \draw[steparrow] (N3) -- (N1)
+      node[midway, above, font=\small\bfseries, black] {Krok 1 ($3 \to 1$)};
+
+    \draw[steparrow] (N1) -- (N4)
+      node[pos=0.28, above left=1pt, font=\small\bfseries, black] {Krok 2};
+
+    \draw[steparrow] (N4) -- (N2)
+      node[midway, below, font=\small\bfseries, black] {Krok 3 ($4 \to 2$)};
+
+    \draw[steparrow] (N2) -- (N3)
+      node[pos=0.28, below left=1pt, font=\small\bfseries, black] {Krok 4};
+
+  \end{tikzpicture}
+  \caption{Sekwencja przenoszenia kończyn ($3\to1\to4\to2$) przyjęta w układzie sterowania robota (węzeł 3 oznacza stopę rozpoczynającą cykl).}
+  \label{rys:sekwencja_robota}
+\end{figure}
+
+
+
+
+% Szkielet rozdziału: miejsca na brakujący tekst, tabele i zdjęcia.
+% \opis{...} = instrukcja, co uzupełnić.   \foto{...} = ramka na zdjęcie/rysunek.
+\providecommand{\opis}[1]{\par\medskip\noindent\textbf{[TU: #1]}\par\medskip}
+\providecommand{\foto}[3]{\begin{figure}[htbp]\centering\fbox{\parbox{0.85\textwidth}{\centering\vspace{2.5cm}\textbf{[#1]}\vspace{2.5cm}}}\caption{#2}\label{#3}\end{figure}}
+

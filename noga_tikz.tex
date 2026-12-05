@@ -1,0 +1,82 @@
+% Schemat nogi (plaski mechanizm pieciobokowy) - wklej do \begin{figure}...\end{figure}
+% Wymaga: \usepackage{tikz}  \usetikzlibrary{arrows.meta,calc,patterns}
+\begin{tikzpicture}[x=0.02cm, y=0.02cm, >=Stealth,
+    udo/.style={line width=2.4pt, blue!70!black},
+    lydka/.style={line width=1.6pt, black},
+    os/.style={circle, draw=black, fill=white, line width=1pt, inner sep=0pt, minimum size=3.2mm},
+    wym/.style={<->, line width=0.6pt, gray!70!black},
+    pom/.style={dashed, line width=0.6pt, gray!70!black},
+    kolyska/.style={fill=gray!25, draw=gray!60, line width=0.8pt, rounded corners=2pt},
+    wsk/.style={->, line width=0.6pt, gray!70!black},
+    et/.style={circle, draw=orange!80!black, fill=orange!10, text=orange!50!black, font=\bfseries\small, inner sep=0pt, minimum size=5mm},
+    str/.style={->, orange!80!black, line width=0.8pt}]
+
+  % --- parametry [mm] i poza przedstawiona na rysunku ---
+  \pgfmathsetmacro{\A}{180.2}      % dlugosc uda
+  \pgfmathsetmacro{\B}{263.0}      % dlugosc lydki
+  \pgfmathsetmacro{\C}{52.5}       % rozstaw osi serw ud
+  \pgfmathsetmacro{\d}{75.3}       % przesuniecie srodka kuli od przegubu lydek
+  \pgfmathsetmacro{\R}{20.0}       % promien kuli stopy
+  \pgfmathsetmacro{\al}{42}        % alfa_F = alfa_T w przedstawionej pozie [st.]
+
+  \pgfmathsetmacro{\xk}{\C/2 + \A*cos(\al)}      % kolano: wspolrzedna x (od srodka)
+  \pgfmathsetmacro{\yk}{\A*sin(\al)}             % kolano: glebokosc
+  \pgfmathsetmacro{\yj}{\yk + 100*sqrt((\B/100)^2 - (\xk/100)^2)}   % przegub lydek: glebokosc (skalowane, by uniknac przepelnienia pgf)
+
+  % --- podloze ---
+  \pgfmathsetmacro{\yg}{\yj + \d + \R}
+  \draw[line width=0.8pt] (-230,-\yg) -- (230,-\yg);
+  \fill[pattern=north east lines, pattern color=gray] (-230,-\yg) rectangle (230,-\yg-14);
+
+  % --- wspolna kolyska serw ud (rysowana pod udami) ---
+  \draw[kolyska] (-\C/2-32,-18) rectangle (\C/2+32,6);
+
+  % --- uda (F po prawej, T po lewej) ---
+  \draw[udo] (\C/2,0) -- (\xk,-\yk);
+  \draw[udo] (-\C/2,0) -- (-\xk,-\yk);
+
+  % --- lydki; lydka F niesie lacznik stopy ---
+  \draw[lydka] (\xk,-\yk) -- (0,-\yj);
+  \draw[lydka] (-\xk,-\yk) -- (0,-\yj);
+
+  % --- lacznik stopy i kula ---
+  \draw[line width=1.6pt, black] (0,-\yj) -- (0,-\yj-\d);
+  \draw[line width=1.2pt, fill=gray!15] (0,-\yj-\d) circle (\R);
+  \fill (0,-\yj-\d) circle (1.6);
+
+  % --- osie obrotu i przeguby ---
+  \node[os] at (\C/2,0) {};
+  \node[os] at (-\C/2,0) {};
+  \node[os] at (\xk,-\yk) {};
+  \node[os] at (-\xk,-\yk) {};
+  \node[os] at (0,-\yj) {};
+
+  % --- poziome linie odniesienia dla katow ---
+  \draw[pom] (\C/2,0) -- ++(75,0);
+  \draw[pom] (-\C/2,0) -- ++(-75,0);
+
+  % --- wymiary ---
+  \draw[wym] (-\C/2,22) -- (\C/2,22);
+  \node[above] at (0,22) {$C$};
+
+  \node[blue!70!black] at ({\C/2+0.5*\A*cos(\al)+13},{-0.5*\A*sin(\al)+13}) {$A$};
+  \node[right] at ({0.5*\xk+4},{-\yk-0.5*(\yj-\yk)}) {$B$};
+
+  \draw[wym] (36,-\yj) -- (36,-\yj-\d);
+  \node[right, font=\small] at (38,{-\yj-0.5*\d}) {$d$};
+  % promien kuli: wewnatrz kuli
+  \draw[->, line width=0.7pt, gray!60!black] (0,-\yj-\d) -- ++(\R,0);
+  \node[font=\scriptsize] at ({0.5*\R},{-\yj-\d-9}) {$R$};
+
+
+  % --- oznaczenia czesci opisanych w tekscie: S - serwa ud, K - kolyska, J - wspolny przegub ---
+  % (A - udo i B - lydka sa oznaczone przy elementach powyzej)
+  \node at (-72,48) (oS1) {$S_T$};
+  \draw[wsk] (oS1) -- (-\C/2-5,5);
+  \node at (72,48) (oS2) {$S_F$};
+  \draw[wsk] (oS2) -- (\C/2+5,5);
+  \node at (0,-48) (oK) {$K$};
+  \draw[wsk] (oK) -- (0,-19);
+  \node at (-42,{-\yj+24}) (oJ) {$J$};
+  \draw[wsk] (oJ) -- (-5,{-\yj+3});
+\end{tikzpicture}

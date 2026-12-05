@@ -1,0 +1,539 @@
+% Plik rozdziału w UTF-8. W dokumencie głównym: \input{rozdzialy/lidar}
+% Rozdział korzysta z pakietów amsmath i graphicx. Wpisy z bibliografia_lidar.bib
+% można dołączyć do bibliografii pracy. Pliki ilustracji znajdują się w zdjecia/.
+% Polecenie \input zakłada kompilację z katalogu głównego projektu.
+
+% Wgraj plik o nazwie wyświetlanej w ramce do katalogu zdjecia/.
+% Zawartość ramki jest wtedy automatycznie zastępowana ilustracją.
+\newcommand{\lidarIlustracja}[2]{%
+  \IfFileExists{zdjecia/#1}{%
+    \includegraphics[width=\linewidth,height=#2,keepaspectratio]{zdjecia/#1}%
+  }{%
+    \fbox{\parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \centering\small Miejsce na ilustrację\par
+      \texttt{\detokenize{#1}}}}%
+  }%
+}
+
+% Wspólny kadr dla zapisów Webots o rozdzielczości 960 × 720 przy 150 dpi.
+\newcommand{\lidarMapaWebots}[1]{%
+  \includegraphics[width=\linewidth,trim=54bp 5bp 86bp 16bp,clip]{zdjecia/#1}%
+}
+
+% Blok rysunku lub tabeli z numerowanym podpisem w bieżącym miejscu.
+\makeatletter
+\newenvironment{lidarBlok}[1]{%
+  \par\addvspace{\medskipamount}%
+  \noindent\begin{minipage}{\linewidth}%
+  \def\@captype{#1}%
+}{%
+  \end{minipage}\par\addvspace{\medskipamount}%
+}
+\makeatother
+
+\chapter{Projekt systemu wizyjnego robota kroczącego z wykorzystaniem LiDAR-u 2D}
+\label{chap:lidar}
+
+Aby wyznaczyć trasę do celu, robot kroczący potrzebuje informacji
+o~swoim położeniu i~o~wolnej przestrzeni w~otoczeniu. W~opracowanym
+systemie wizyjnym źródłem tych informacji są pomiary ze skanera
+laserowego LiDAR (\emph{Light Detection and Ranging}). Program
+dopasowuje kolejne skany do tworzonej mapy 2D, dzięki czemu
+szacuje położenie i~orientację robota oraz uzupełnia mapę
+o~nowo zaobserwowane fragmenty otoczenia.
+
+
+\section{Założenia i architektura systemu}
+\label{sec:lidar-zalozenia}
+
+Przyjęto, że robot porusza się po płaskim podłożu,
+a~jego stan dla potrzeb nawigacji opisuje wektor
+$\boldsymbol{q}=(x,y,\psi)^\mathsf{T}$. Zmienne $x$ i~$y$ oznaczają
+współrzędne środka robota w~układzie mapy, a~$\psi$ jest kątem
+orientacji w~płaszczyźnie poziomej. Początek układu mapy odpowiada
+położeniu robota podczas inicjalizacji. W~tym samym układzie
+określa się położenie celu.
+
+W~docelowej architekturze komputer Raspberry Pi~5 odbiera skany,
+aktualizuje mapę i~na jej podstawie wyznacza następny manewr
+(rys.~\ref{fig:lidar-arch}).
+W~symulacji źródłem skanów jest model czujnika LDS-01 platformy
+TurtleBot3.
+
+
+\begin{lidarBlok}{figure}
+  \centering
+  \setlength{\fboxsep}{5pt}
+  \fbox{\parbox[c][16mm][c]{0.22\linewidth}{\centering\small
+    \textbf{LDROBOT D500}\\
+    skan odległości}}
+  \(\ \longrightarrow\ \)
+  \fbox{\parbox[c][16mm][c]{0.29\linewidth}{\centering\small
+    \textbf{Raspberry Pi 5}\\
+    lokalizacja, mapa i~trasa}}
+  \(\ \longrightarrow\ \)
+  \fbox{\parbox[c][16mm][c]{0.24\linewidth}{\centering\small
+    \textbf{Polecenie ruchu}\\
+    obrót lub przemieszczenie}}
+  \caption{Przepływ danych i~poleceń w~systemie wizyjnym.}
+  \label{fig:lidar-arch}
+\end{lidarBlok}
+
+
+\section{Dobór i integracja skanera laserowego}
+\label{sec:lidar-sprzet}
+
+Zestaw D500 zastosowany w~projekcie robota zawiera skaner STL-19P
+wykonujący pomiary w~pełnym zakresie azymutu. Czujnik wykorzystuje metodę bezpośredniego pomiaru
+czasu przelotu impulsu świetlnego (\emph{direct Time of Flight},
+dToF). Odległość od powierzchni odbijającej wynosi w~przybliżeniu
+\begin{equation}
+  r = \frac{c\,\Delta t}{2},
+  \label{eq:lidar-tof}
+\end{equation}
+gdzie $c$ oznacza prędkość światła w~powietrzu, a~$\Delta t$ czas
+przelotu impulsu do powierzchni i~z~powrotem. Mechanizm obrotowy
+przypisuje kolejnym pomiarom kierunki w~płaszczyźnie skanowania.
+Dane katalogowe skanera STL-19P podano w~karcie katalogowej~\cite{ldrobot-stl19p}.
+
+
+Miejsce montażu skanera wyznaczono na górze korpusu
+(rys.~\ref{fig:lidar-montaz}). Takie położenie ogranicza
+przesłanianie wiązki przez elementy konstrukcji. Czujnik łączy się
+z~Raspberry Pi~5 przez adapter USB--UART zestawu i~koncentrator USB.
+
+
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.78\linewidth}
+    \centering
+    \lidarIlustracja{lidar_montaz.jpg}{48mm}
+  \end{minipage}
+  \caption{Położenie skanera D500 na górze korpusu robota kroczącego.}
+  \label{fig:lidar-montaz}
+\end{lidarBlok}
+
+\section{Akwizycja i przetwarzanie skanów}
+\label{sec:lidar-akwizycja}
+
+Sterownik symulacyjny napisano w~Pythonie z~użyciem interfejsu Webots.
+Model skanera LDS-01 udostępniał w~badanej konfiguracji tablicę 360
+odległości wyrażonych w~metrach
+\cite{cyberbotics-lidar,robotis-lds01}. Po odrzuceniu wartości
+nieskończonych i~nieokreślonych odległość $r_i$ przeliczano na
+punkt $\boldsymbol{p}^{\mathrm{L}}_i$ w~układzie skanera za pomocą
+zależności
+\begin{equation}
+  \boldsymbol{p}^{\mathrm{L}}_i =
+  \begin{bmatrix}
+    r_i\cos\theta_i \\
+    r_i\sin\theta_i
+  \end{bmatrix},
+  \qquad \theta_i = (180-i)\frac{\pi}{180},
+  \quad i=0,\ldots,359 .
+  \label{eq:lidar-polar}
+\end{equation}
+Zależność kąta od indeksu dotyczy skanera w~symulacji.
+W~próbie z~D500 ramki UART odbierano przez adapter USB--UART
+\cite{ldrobot-stl19p,waveshare-d500}. Program sprawdzał sumę kontrolną
+CRC-8 ramki, a~kąty pomiarów wyznaczał przez interpolację pomiędzy
+kątem początkowym i~końcowym ramki. Przejście kąta przez zero
+wyznaczało granicę pełnego obrotu. Kąty podane przez skaner rosną
+zgodnie z~ruchem wskazówek zegara. W~układzie obliczeniowym przyjęto
+zwrot przeciwny, a~odległości w~milimetrach przeliczano na metry.
+
+
+W~postaci ogólnej punkt w~układzie mapy $\mathrm{M}$ otrzymuje się
+z~punktu w~układzie skanera $\mathrm{L}$ według
+\begin{equation}
+  \boldsymbol{p}^{\mathrm{M}}_i =
+  \begin{bmatrix} x \\ y \end{bmatrix}
+  + R(\psi)\left(\boldsymbol{t}_{\mathrm{BL}}
+       + R(\psi_{\mathrm{BL}})\boldsymbol{p}^{\mathrm{L}}_i\right),
+  \qquad
+  R(\alpha)=
+  \begin{bmatrix}
+    \cos\alpha & -\sin\alpha \\
+    \sin\alpha & \cos\alpha
+  \end{bmatrix}.
+  \label{eq:lidar-transform}
+\end{equation}
+Wektor $\boldsymbol{t}_{\mathrm{BL}}$ określa położenie skanera
+w~układzie korpusu $\mathrm{B}$, a~$\psi_{\mathrm{BL}}$ jego obrót.
+W~sterowniku Webots osie skanera i~korpusu pokrywały się kierunkowo,
+a~przesunięcie przyjęto jako $\boldsymbol{t}_{\mathrm{BL}} =
+(-0{,}03~\mathrm{m},\,0)^\mathsf{T}$.
+% środka skanowania względem początku
+% układu korpusu i kąt od osi przodu korpusu do kierunku zerowego skanera.
+% Przy przyjętej konwencji +x oznacza przód, +y lewą stronę, a dodatni kąt
+% oznacza obrót przeciwnie do ruchu wskazówek zegara widziany z góry.
+W~robocie kroczącym przesunięcie środka skanowania względem
+układu korpusu wynosi
+$\boldsymbol{t}_{\mathrm{BL}}=(\ldots~\mathrm{m},\,\ldots~\mathrm{m})^\mathsf{T}$,
+a~kąt montażu $\psi_{\mathrm{BL}}=\ldots^\circ$.
+
+Moduł lokalizacji i~mapowania uzyskuje pozę robota ze skanów
+LiDAR-u. Odometrię kół w~Webots wykorzystano do diagnostyki
+i~rysowania śladu robota na mapie.
+Na rysunku~\ref{fig:lidar-skany} zestawiono dwa skany z~tej samej
+próby, wykonane przed ruchem oraz po zatrzymaniu robota w~kolejnym
+położeniu. Współrzędne punktów w~obu skanach podano względem czujnika.
+
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{skan1.3_1.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{skan1.3_2.png}
+  \end{minipage}
+  \caption{Punkty skanu w~układzie LiDAR-u na początku próby (po lewej)
+    i~po zmianie położenia robota (po prawej).}
+  \label{fig:lidar-skany}
+\end{lidarBlok}
+
+\section{Lokalizacja robota i aktualizacja mapy}
+\label{sec:lidar-mapa}
+
+SLAM (\emph{Simultaneous Localization and Mapping}) polega na
+jednoczesnym szacowaniu położenia robota i~budowaniu mapy otoczenia
+\cite{durrant-whyte-bailey-2006}. W~projekcie mapę aktualizuje się
+przyrostowo. Bieżące położenie wyznacza się poprzez dopasowanie skanu
+do mapy dla dyskretnych hipotez pozycji i~orientacji
+\cite{olson-2009}.
+
+
+\subsection{Reprezentacja otoczenia}
+
+Otoczenie opisano za pomocą siatki zajętości~\cite{elfes-1989},
+dzielącej płaszczyznę na kwadratowe komórki o~boku $0{,}05~\mathrm{m}$.
+Środek siatki odpowiada początkowi układu mapy. Komórki przyjmują stany
+$-1$, $0$ lub $1$, oznaczające odpowiednio pole nieznane, wolne
+lub zajęte. Klasyfikacja wynika ze znaku całkowitoliczbowej oceny
+$z_c$ przechowywanej dla komórki $c$. Ocena zerowa oznacza stan
+nieznany, również wtedy, gdy wcześniejsze obserwacje dały
+sprzeczne wskazania.
+%wydaje mi się że jest tu troche za szczegółowo wymiary samych macięzy np uważam za nie potrzebne i jedynie zostawić informacje oi wielkosci komórki bardziej w tym kierunku
+% [Odpowiedź] Skalę siatki określa teraz bok komórki. Opis stanów
+% pozostaje potrzebny do wyjaśnienia aktualizacji mapy.
+
+Dla każdego poprawnego odbicia wyznacza się komórkę końcową oraz
+komórki na odcinku od skanera do miejsca odbicia. Koniec odcinka
+stanowi obserwację zajętości, a~jego pozostała część dostarcza
+przesłanki o~wolnej przestrzeni. Ocenę po aktualizacji ogranicza
+się do przedziału $[-6,6]$ zgodnie z~regułą
+\begin{equation}
+  z_c' =
+  \begin{cases}
+    \min(6,z_c+3), & \text{komórka końcowa odbicia},\\
+    \max(-6,z_c-1), & \text{komórka na odcinku przed odbiciem},\\
+    z_c, & \text{brak obserwacji w danym skanie}.
+  \end{cases}
+  \label{eq:lidar-mapa}
+\end{equation}
+W~jednym skanie każdą komórkę aktualizuje się jednokrotnie,
+z~pierwszeństwem obserwacji zajętości. Pierwszy poprawny skan
+inicjalizuje mapę. Kolejne skany nanosi się przy włączonym
+mapowaniu po zaakceptowaniu pozycji i~orientacji. Na
+rysunku~\ref{fig:lidar-mapy} widać, jak pomiary z~kolejnych położeń
+uzupełniły obrys areny i~część obszarów zasłoniętych w~pierwszym
+skanie.
+
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{mapa1.4_1.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{mapa1.4_2.png}
+  \end{minipage}
+  \caption{Mapa zajętości po inicjalizacji (po lewej)
+    i~po dołączeniu skanów z~kolejnych położeń (po prawej).}
+  \label{fig:lidar-mapy}
+\end{lidarBlok}
+
+\subsection{Dopasowanie skanu do mapy}
+
+W~sterowniku symulacyjnym każdy kandydat $\boldsymbol{q}$ określa
+położenie punktów skanu po transformacji~\eqref{eq:lidar-transform}.
+Jako miarę zgodności
+przyjęto udział końców wiązek trafiających w~komórki już oznaczone
+jako zajęte:
+\begin{equation}
+  S(\boldsymbol{q}) =
+    \frac{1}{N}\sum_{i=1}^{N}
+       \mathbf{1}\bigl\{m(c_i(\boldsymbol{q}))=1\bigr\}.
+  \label{eq:lidar-score}
+\end{equation}
+Liczba $N$ oznacza liczbę poprawnych odczytów w~skanie,
+$c_i(\boldsymbol{q})$ jest komórką końca wiązki, $m(c)$ stanem
+komórki, a~$\mathbf{1}$ funkcją wskaźnikową. Punkt poza mapą ma
+wkład zerowy.
+
+Poszukiwanie rozpoczyna się od ostatniej estymaty LiDAR-u.
+Dla każdej współrzędnej sprawdza się poprawki
+$0$, $\pm0{,}05$ i~$\pm0{,}10~\mathrm{m}$, a~dla kąta zakres
+$\pm3^\circ$ z~krokiem $0{,}5^\circ$. Jeśli zgodność jest niższa
+niż $60\,\%$ lub poprawka kąta znajduje się w~odległości do
+$1^\circ$ od granicy zakresu, wyszukiwanie powtarza się dla
+$\pm30^\circ$. Jeśli wynik nadal nie spełnia warunków przyjęcia
+pełnej pozy, sprawdza się zakres $360^\circ$ z~krokiem $2^\circ$,
+a~okolice trzech najlepiej ocenionych, rozdzielonych kątowo hipotez
+doprecyzowuje się z~krokiem $0{,}5^\circ$.
+
+Akceptacja pozycji wymaga zgodności co najmniej $60\,\%$,
+przewagi co najmniej jednego punktu procentowego nad najlepszą
+hipotezą o~innej pozycji. W~zakresach $\pm3^\circ$ i~$\pm30^\circ$
+poprawka kąta musi też leżeć dalej niż $1^\circ$ od granicy zakresu.
+Korekta orientacji wymaga tej
+samej przewagi nad rozwiązaniem, którego kąt różni się o~więcej
+niż $1^\circ$. Sterownik zapisuje status \texttt{XY+KAT},
+\texttt{TYLKO XY} lub \texttt{ODRZUT}. Wartość $S$ opisuje zgodność
+z~bieżącą mapą.
+
+\section{Planowanie i realizacja trasy}
+\label{sec:lidar-planowanie}
+
+Mapę planowania tworzy się z~siatki zajętości przez dodanie
+marginesu wokół przeszkód i~obszarów nieznanych. W~symulacji
+zastosowano promień $0{,}15~\mathrm{m}$, a~wariant z~zapasem
+jednej komórki zwiększa go do $0{,}20~\mathrm{m}$.
+Izolowane pojedyncze luki otoczone komórkami wolnymi wypełnia
+się na potrzeby planowania. Na rysunku~\ref{fig:lidar-mapa-wczesna}
+zestawiono mapę zajętości i~wyznaczoną z~niej mapę przejezdności.
+Margines zwęża białe przejścia dostępne dla planera.
+
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_lokalna1.5.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_planowania1.5.png}
+  \end{minipage}
+  \caption{Mapa zajętości (po lewej) oraz mapa przejezdności
+    z~marginesem $0{,}15~\mathrm{m}$ i~wyznaczoną trasą (po prawej).}
+  \label{fig:lidar-mapa-wczesna}
+\end{lidarBlok}
+
+Jeśli odcinek od bieżącej pozycji do celu jest wolny, można
+przyjąć go jako trasę. Dla pozostałych przypadków użyto algorytmu
+A$^\star$~\cite{hart-nilsson-raphael-1968}. Planer rozpatruje
+ośmiu sąsiadów komórki. Koszt kroku wzdłuż osi wynosi $1$,
+a~po przekątnej $\sqrt{2}$. Ruch po przekątnej jest dopuszczany,
+gdy obie przyległe komórki osiowe są wolne. Dla różnic indeksów
+$\Delta i$ i~$\Delta j$ między komórką $n$ a~celem zastosowano
+heurystykę oktalną
+\begin{equation}
+  h(n) = \max(|\Delta i|,|\Delta j|)
+    + (\sqrt{2}-1)\min(|\Delta i|,|\Delta j|).
+  \label{eq:lidar-astar}
+\end{equation}
+Algorytm porządkuje kolejne komórki według $f(n)=g(n)+h(n)$,
+gdzie $g(n)$ oznacza koszt drogi od startu. Z~uzyskanej ścieżki
+usuwano punkty pośrednie, jeżeli odcinek łączący pozostałe punkty
+przebiegał w~całości przez komórki dopuszczone do ruchu.
+
+\subsection{Dojazd do celu w częściowo rozpoznanym otoczeniu}
+
+Gdy wyznaczenie trasy do celu było niemożliwe z~powodu braku
+obserwacji, sterownik szukał osiągalnej wolnej komórki sąsiadującej
+z~obszarem nieznanym. Jest to wariant eksploracji z~wykorzystaniem
+granicy między obszarem wolnym i~nieznanym (\emph{frontier})
+\cite{yamauchi-1997}. Kandydatów oceniano na podstawie ich odległości
+od celu i~liczby kroków potrzebnych do dojazdu. Z~wybranego punktu
+obserwacji wykonywano kolejny skan i~ponawiano próbę wyznaczenia
+trasy do celu.
+
+Przejazd ma postać cyklu ruch--postój--skan. W~symulacji przyjęto
+$0{,}25~\mathrm{s}$ postoju przed skanem i~$0{,}06~\mathrm{m}$
+tolerancji celu. Po skanie sprawdza się przejezdność aktualnego
+odcinka. Zatwierdzenie ruchu wymaga statusu \texttt{XY+KAT},
+a~do zakończenia przejazdu wystarcza pozycja w~tolerancji celu
+z~zaakceptowanymi współrzędnymi.
+
+\section{Uruchomienie i weryfikacja w Webots}
+\label{sec:lidar-wyniki}
+
+Próby w~Webots objęły lokalizację podczas jazdy i~obrotu,
+przeplanowanie trasy po wykryciu blokady oraz dojazd do celu
+zasłoniętego w~pozycji startowej. W~każdej próbie porównywano
+pozę z~LiDAR-u z~pozą modelu odczytaną przez interfejs
+Supervisor~\cite{cyberbotics-supervisor}. Obie pozy wyrażono
+w~układzie mapy wyznaczonym przy pierwszym skanie.
+
+\subsection{Sprawdzenie lokalizacji}
+
+Robot przejechał około $30~\mathrm{cm}$ w~linii prostej, a~następnie
+obrócił się w~miejscu o~około $55^\circ$. Skany wykonywano na
+postojach. Mapy z~kolejnych etapów przedstawiono na
+rysunku~\ref{fig:lidar-jazda-obrot}.
+
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.32\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_1.6_start.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_1.6_po_prostej.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_1.6_po_obrocie.png}
+  \end{minipage}
+  \caption{Mapa zajętości na początku próby (po lewej), po jeździe
+    prostej (w środku) i~po obrocie robota (po prawej).}
+  \label{fig:lidar-jazda-obrot}
+\end{lidarBlok}
+
+
+\subsection{Przejazd z ponownym planowaniem trasy}
+
+Po wyznaczeniu trasy na jej pierwszym odcinku ustawiono dodatkową
+przeszkodę. Skan wykonany przed ruszeniem zarejestrował odbicia
+od nowego obiektu. Po aktualizacji mapy sterownik ponownie
+sprawdził pierwszy odcinek i~wykrył, że przecina on obszar wyłączony
+z~ruchu przez przeszkodę i~jej margines. Algorytm A$^\star$ wyznaczył
+wówczas objazd do tego samego celu. Na rysunku~\ref{fig:lidar-przeplanowanie}
+pokazano pierwotny plan i~mapę po przejeździe, a~na
+rysunku~\ref{fig:lidar-przejazd} porównano trajektorie.
+% Źródło: sesja_gythfnky. Prawy panel: przejazd_001_J/mapa_lokalna_151.png.
+% Po przeplanowaniu: 2,58 m przy marginesie 0,20 m. Pierwotna trasa: 2,40 m.
+% Końcowa odległość od celu: LiDAR 5,0 cm, Webots 8,35 cm.
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_planowania_test_2_poczatkowa.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_lokalna_test2_po_przejechaniu.png}
+  \end{minipage}
+  \caption{Pierwotny plan (po lewej) oraz mapa po wykonaniu objazdu
+    ze śladem robota z~odometrii kół (po prawej).}
+  \label{fig:lidar-przeplanowanie}
+\end{lidarBlok}
+
+\begin{lidarBlok}{figure}
+  \centering
+  \lidarIlustracja{trajektoria_webots.pdf}{65mm}
+  \caption{Trajektoria z~LiDAR-u i~trajektoria referencyjna z~Webots
+    podczas objazdu przeszkody.}
+  \label{fig:lidar-przejazd}
+\end{lidarBlok}
+
+\subsection{Przejazd z rozpoznawaniem obszaru za przeszkodą}
+
+Cel znajdował się za przeszkodą, w~obszarze niewidocznym
+ze startu. Sterownik wybrał osiągalny punkt obserwacji na granicy
+wolnej i~nieznanej przestrzeni. W~drodze do niego robot sprawdzał
+przejezdność kolejnych odcinków po aktualizacji mapy i~skorygował
+trasę, gdy jeden z~nich okazał się zablokowany. Z~punktu obserwacji
+LiDAR zarejestrował wcześniej zasłonięty fragment otoczenia.
+Na uzupełnionej mapie sterownik znalazł już wolny odcinek prowadzący
+bezpośrednio do celu (rys.~\ref{fig:lidar-eksploracja}).
+
+% Źródło: sesja_xm98wu48, przejazd_001_E. Plan do punktu obserwacji
+% zapisano po skanie 001, plan do celu po skanie 144, mapę końcową po skanie 188.
+% Cel: (1,50 m, -2,00 m). Punkt obserwacji: (0,80 m, -2,10 m).
+% Końcowa odległość od celu: LiDAR 5,0 cm, Webots 8,05 cm.
+\begin{lidarBlok}{figure}
+  \centering
+  \begin{minipage}{0.32\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_eksploracji_test3_obserwacja.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_eksploracji_test3_cel.png}
+  \end{minipage}\hfill
+  \begin{minipage}{0.32\linewidth}
+    \centering
+    \lidarMapaWebots{mapa_lokalna_test3_cel.png}
+  \end{minipage}
+  \caption{Plan do punktu obserwacji (po lewej), plan do celu
+    (w środku) i~mapa po przejeździe ze śladem odometrii kół
+    (po prawej).}
+  \label{fig:lidar-eksploracja}
+\end{lidarBlok}
+
+\begin{lidarBlok}{table}
+  \subsection*{Podsumowanie prób}
+
+  W~obu próbach nawigacyjnych robot zatrzymał się około
+  $8~\mathrm{cm}$ od celu według pozy referencyjnej Webots.
+  Estymata LiDAR-u wskazywała wtedy $5~\mathrm{cm}$.
+
+  W~tabeli~\ref{tab:lidar-lokalizacja} zestawiono wyniki wszystkich
+  trzech prób. Dla jazdy prostej i~obrotu wybrano po jednym skanie
+  po każdym ruchu, a~dla prób nawigacyjnych uwzględniono całe przejazdy.
+  RMSE, czyli pierwiastek ze średniego błędu kwadratowego, obliczono
+  oddzielnie dla położenia i~orientacji ze skanów, w~których
+  zaakceptowano ocenianą składową pozy.
+
+% Źródła tabeli: poza_webots.csv z sesja_3s93_b_1, przejazd_001_reczny.
+% Jazda: 001, 002, 005--015. Obrót: 020--030.
+% Objazd: poza_webots.csv z sesja_gythfnky, przejazd_001_J, skany 001--151.
+% Eksploracja: poza_webots.csv z sesja_xm98wu48, przejazd_001_E, skany 001--188.
+% RMSE położenia: XY+KAT oraz TYLKO XY. RMSE orientacji: XY+KAT.
+  \centering
+  \small
+  \caption{Błędy lokalizacji względem pozy referencyjnej modelu w~Webots.}
+  \label{tab:lidar-lokalizacja}
+  \begin{tabular}{@{}clrrrr@{}}
+    \hline
+    \noalign{\vskip 2pt}
+    Próba & Przebieg &
+      \shortstack{Liczba\\skanów} &
+      \shortstack{Liczba\\odrzuceń} &
+      \shortstack{RMSE położenia\\{[cm]}} &
+      \shortstack{RMSE orientacji\\{[$^\circ$]}} \\
+    \hline
+    1 & Jazda prosta & 13 & 0 & $1{,}42$ & $0{,}55$ \\
+      & Obrót w~miejscu & 11 & 0 & $0{,}66$ & $0{,}61$ \\
+    2 & Objazd przeszkody & 151 & 5 & $3{,}47$ & $0{,}93$ \\
+    3 & Dojazd z~eksploracją & 188 & 37 & $3{,}48$ & $0{,}99$ \\
+    \hline
+  \end{tabular}
+\end{lidarBlok}
+
+
+\section{Weryfikacja stanowiskowa z czujnikiem LDROBOT D500}
+\label{sec:lidar-weryfikacja-d500}
+
+Czujnik D500 podłączono do komputera przez adapter USB--UART.
+Między skanami ręcznie zmieniano położenie i~orientację czujnika.
+Skan rejestrowano po zatrzymaniu czujnika w~danym położeniu.
+Z~21 przyjętych skanów powstała mapa pomieszczenia.
+Na rysunku~\ref{fig:lidar-d500-mapy} widać, jak kolejne pomiary
+uzupełniły obrys i~odsłoniły wcześniej nieznane obszary.
+
+\begin{lidarBlok}{figure}
+  \centering
+  \lidarIlustracja{d500_mapa_porownanie.pdf}{82mm}
+  \caption{Mapa zajętości po pierwszym i~ostatnim przyjętym skanie.}
+  \label{fig:lidar-d500-mapy}
+\end{lidarBlok}
+
+Po dostosowaniu programu do D500 podejście wypróbowane
+w~Webots pozwoliło dopasować skany z~fizycznego czujnika
+i~utworzyć z~nich mapę rzeczywistego pomieszczenia.
+
+
+\section{Zastosowanie na robocie kroczącym}
+
+Niezależność lokalizacji i~mapowania od odometrii kół pozwala użyć
+tego modułu na różnych platformach wyposażonych w~LiDAR 2D. Dla danej
+konstrukcji określa się położenie skanera względem korpusu oraz margines
+planowania odpowiadający obrysowi robota. Polecenia ruchu wykonuje
+sterownik odpowiedni dla danej platformy. W~robocie kroczącym
+pełny skan jest pobierany podczas postoju.

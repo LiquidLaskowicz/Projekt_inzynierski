@@ -1,0 +1,92 @@
+%% ============================================================
+%% Praca dyplomowa inżynierska: Robot kroczący z ramieniem
+%% manipulacyjnym i systemem wizyjnym
+%% Formatka: WETI PG, wersja 3.0 (25.11.2025)
+%% Kompilator: LuaLaTeX + biber (bibliografia)
+%% Kompilacja lokalna wymaga --shell-escape (pakiet minted z formatki),
+%% np. lualatex -shell-escape main.tex
+%% ============================================================
+\documentclass{_formatting}
+
+%% bibliografia: pozycje literatury w formacie BibTeX
+\addbibresource{_bibliography.bib}
+
+%% -------------------- Pakiety i makra pracy -----------------
+%% (przeniesione z dotychczasowej preambuły; inputenc, fontenc, babel,
+%% geometry i hyperref usunięto, bo zapewnia je klasa _formatting)
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, patterns}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{subcaption}
+\graphicspath{{zdjecia/}}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+
+\DeclareMathOperator{\atanTwo}{atan2}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\mm}{\,\mathrm{mm}}
+\newcommand{\rysPCB}[3]{\begin{figure}[htbp]\centering
+  \includegraphics[width=\linewidth,height=.41\textheight,keepaspectratio]{#1}
+  \caption{#2}\label{#3}\end{figure}}
+
+\newcommand{\panel}[3]{\begin{figure}[!htbp]\centering
+\IfFileExists{zdjecia/#1}{\includegraphics[width=.96\linewidth,height=#3,keepaspectratio]{#1}}{\fbox{\parbox[c][48mm][c]{.85\linewidth}{\centering Miejsce na zdjęcie}}}
+\caption{#2}\end{figure}}
+
+%% Makra-zaślepki używane w tekście, a wcześniej niezdefiniowane:
+%% \foto{opis rysunku do zrobienia}{podpis}{etykieta} – ramka w miejscu rysunku
+%% \opis{notatka}                                    – notatka do uzupełnienia
+\newcommand{\foto}[3]{\begin{figure}[htbp]\centering
+  \fbox{\parbox[c][40mm][c]{.85\linewidth}{\centering\itshape #1}}
+  \caption{#2}\label{#3}\end{figure}}
+\newcommand{\opis}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\itshape #1}}\par}
+
+%% -------------------- Start dokumentu -----------------------
+\begin{document}
+%% strony wstępne: strona tytułowa (z Moja PG), oświadczenie, streszczenia, wykaz symboli
+\includepdf{pages/1_title.pdf}
+\includepdf{pages/2_statement.pdf} % TODO: podmienić na oświadczenie pobrane z Moja PG
+\include{pages/3_abstract_PL}
+\include{pages/4_abstract_ENG}
+\include{pages/5_symbols}
+
+%% -------------------- Spis treści ---------------------------
+\renewcommand{\contentsname}{Spis treści}
+\tableofcontents{}\label{page:Table_of_contents}
+\addcontentsline{toc}{chapter}{Spis treści}
+
+%% -------------------- Rozdziały główne ----------------------
+\include{chapters/01_wstep}
+\include{chapters/02_podstawy}
+\include{chapters/03_kinematyka}
+\include{chapters/04_mechanika}
+\include{chapters/05_elektronika}
+\include{chapters/06_oprogramowanie}
+\include{chapters/07_system_wizyjny}
+\include{chapters/08_badania}
+\include{chapters/09_podsumowanie}
+
+%% -------------------- Bibliografia --------------------------
+\printbibliography\label{page:Bibliography}
+\addcontentsline{toc}{chapter}{Wykaz literatury}
+
+%% -------------------- Wykaz rysunków ------------------------
+\renewcommand{\listfigurename}{Wykaz rysunków}
+\listoffigures
+\addcontentsline{toc}{chapter}{Wykaz rysunków}
+
+%% -------------------- Wykaz tabel ---------------------------
+\renewcommand{\listtablename}{Wykaz tabel}
+\listoftables
+\addcontentsline{toc}{chapter}{Wykaz tabel}
+
+%% -------------------- Dodatki -------------------------------
+%% ustawienia formatowania dla dodatków (musi być przed \appendix)
+\include{appendices/_formatting}
+%% Dodatki: odkomentować \appendix i dodać pliki, gdy będą potrzebne
+% \appendix
+% \include{appendices/A_appendix}
+
+\end{document}

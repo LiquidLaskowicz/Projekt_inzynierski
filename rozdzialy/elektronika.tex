@@ -1,0 +1,136 @@
+\chapter{Projekt układu zasilania i elektroniki sterującej}
+\label{chap:elektronika}
+ Realizacja obliczonej konfiguracji nogi wymaga doprowadzenia do każdego serwomechanizmu sygnału sterującego oraz zasilania o wydajności dostosowanej do obciążenia przegubu. W rozdziale opisano drogę energii od akumulatora do napędów, projekt przetwornicy pojedynczego serwa, obwody sterowania oraz uruchomienie wykonanych płytek.
+
+\section{Wymagania i architektura układu}
+Układ napędowy obejmuje dwanaście serwomechanizmów DS3240, po trzy na każdą nogę. W projekcie przyjęto napięcie zasilania napędów równe 6~V. Obciążenie poszczególnych osi zmienia się w trakcie kroku. Podczas przenoszenia stopy serwomechanizmy zmieniają położenie członów, a napędy nóg podporowych utrzymują pozycję pod obciążeniem wynikającym z ciężaru robota. Brak zmiany kąta zadanego nie przesądza więc o wartości prądu pobieranego przez serwo.
+
+Źródłem energii dla napędów jest akumulator 4S o napięciu nominalnym 14,8~V. Zasila on cztery jednakowe płytki nóg. Na każdej z nich znajdują się trzy przetwornice 6~V, po jednej na serwomechanizm. Z tego samego akumulatora zasilane są koncentrator USB i obwody sterowania przekaźnikami. W docelowej konfiguracji skaner D500 ma być podłączony do zasilanego koncentratora przez adapter USB zestawu. Jeden przewód USB zapewni zasilanie i połączenie z komputerem pokładowym. Raspberry Pi~5 pobiera energię z osobnego powerbanku. Pozwala to uruchomić komputer przed załączeniem napędów i utrzymać jego zasilanie po ich wyłączeniu.
+
+Schemat na rysunku~\ref{fig:el-arch} przedstawia jeden z dwóch powtarzalnych modułów sterowania. W każdym module Raspberry Pi Pico~2~W generuje sześć sygnałów PWM i odczytuje sześć enkoderów przypisanych do dwóch nóg. Raspberry Pi~5 komunikuje się z modułami Pico przez koncentrator USB i współpracuje ze skanerem laserowym oraz modułem inercyjnym.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{Schemat_caly_energoelektornika.png}
+\caption{Schemat blokowy zasilania i sterowania robota kroczącego.}\label{fig:el-arch}
+\end{figure}
+
+\section{Rozdział energii i zabezpieczenia}
+Od akumulatora do punktu rozdziału zasilanie doprowadzono przewodem o przekroju 4~mm$^2$, zabezpieczonym bezpiecznikiem MAXI 20~A. Z tego punktu wyprowadzono pięć gałęzi o przekroju przewodów 1~mm$^2$. Cztery zasilają płytki nóg przez dwustykowe złącza JST-VH o rastrze 3,96~mm (B2P-VH na płytce, VHR-2N na przewodzie), a piąta zasila płytkę rozdzielania zasilania przez złącze XT60. W wiązce sterującej również zastosowano przewody o przekroju 1~mm$^2$, z wyjątkiem cieńszych przewodów prowadzących od złączy JST na płytce Pico do enkoderów. Sygnały PWM dla serwomechanizmów wyprowadzono bezpośrednio z listwy pinowej (goldpin) na płytce Pico.
+
+Dla prądów wyjściowych $I_1$, $I_2$ i $I_3$ moc elektryczna przekazywana napędom jednej nogi wynosi
+\begin{equation}
+ P_{\mathrm{serw}}=U_{\mathrm{wy}}(I_1+I_2+I_3).
+\end{equation}
+Jeżeli sprawności przetwornic są zbliżone i wynoszą w rozpatrywanym punkcie pracy $\eta$, prąd wejściowy samej sekcji przetwarzania można oszacować z zależności
+\begin{equation}
+ I_{\mathrm{we}}\approx\frac{P_{\mathrm{serw}}}{U_{\mathrm{we}}\eta}.
+ \label{eq:el-iwe}
+\end{equation}
+Karta DS3240 podaje dla 5~V prąd spoczynkowy 4~mA i prąd zablokowania wału 3,1~A. Przy 6,8~V wartości te wynoszą odpowiednio 5~mA i 3,9~A~\cite{ds3240}. Dla stosowanego w robocie napięcia 6~V oszacowano oba prądy przez interpolację liniową między tymi punktami. Dla zablokowanego wału uzyskano $3{,}1+(3{,}9-3{,}1)(6-5)/(6{,}8-5)\approx 3{,}54$~A. Analogiczne obliczenie dla spoczynku daje 4,56~mA. Wyniki dla całego zespołu napędów zestawiono w tabeli~\ref{tab:bilans}. Spoczynek katalogowy dotyczy serwa bez obciążenia wymagającego podtrzymania pozycji. Podczas postoju na nogach robot może pobierać znacznie większy prąd.
+
+\begin{table}[htbp]\centering
+\caption{Szacowane obciążenie wyjść 6~V. W każdym wierszu wszystkie rozpatrywane serwa znajdują się w tym samym stanie.}\label{tab:bilans}
+\begin{tabular}{lrrrr}\hline
+ & \multicolumn{2}{c}{Spoczynek} & \multicolumn{2}{c}{Zablokowany wał}\\
+Zespół & $I$ [mA] & $P$ [W] & $I$ [A] & $P$ [W]\\\hline
+Jedno serwo & 4,56 & 0,027 & 3,54 & 21,3\\
+Jedna noga & 13,7 & 0,082 & 10,63 & 63,8\\
+Cztery nogi & 54,7 & 0,328 & 42,53 & 255,2\\\hline
+\end{tabular}\end{table}
+
+Przy napięciu akumulatora 14,8~V i założonej do obliczeń sprawności przetwornic $\eta=0{,}90$ jednoczesne zablokowanie trzech serw jednej nogi odpowiada około 4,79~A na wejściu jej płytki. Dla czterech nóg otrzymuje się 19,16~A. Przy 14~V ta sama moc wymaga już około 20,25~A. Są to wartości dla samych napędów w hipotetycznym stanie zablokowania wszystkich osi.
+
+Bilans mocy całego robota obejmuje dwa niezależne źródła:
+\begin{align}
+P_{\mathrm{4S}} &= \sum_{k=1}^{4} P_{\mathrm{we,nap},k}
+                     + P_{\mathrm{pom,4S}},\\
+P_{\mathrm{robot}} &= P_{\mathrm{4S}} + P_{\mathrm{PB}}.
+\end{align}
+Składnik $P_{\mathrm{pom,4S}}$ obejmuje obciążenie akumulatora przez skaner, koncentrator USB, oba Pico z enkoderami, obwody cewek oraz straty w ich torach zasilania. $P_{\mathrm{PB}}$ oznacza moc na wyjściu powerbanku zasilającego Raspberry Pi~5 wraz z przyłączonym IMU. Dla rozpatrywanego przypadku zablokowania wszystkich osi bilans wynosi zatem około $283{,}6~\mathrm{W}+P_{\mathrm{pom,4S}}+P_{\mathrm{PB}}$. Dla samej aktywnej płytki Raspberry Pi~5 producent podaje typowy pobór 0,8~A, co przy 5~V odpowiada około 4~W po stronie powerbanku~\cite{pi5}. Dla skanera D500 podano prąd roboczy 0,29~A przy 5~V, czyli około 1,45~W po stronie koncentratora~\cite{d500}. Do poboru skanera od strony akumulatora dochodzą straty przetwarzania i pobór adaptera USB. Dla pracującej płytki Pico~2~W~\cite{pico2w} przyjęto orientacyjnie 0,15--0,17~W. Dla dwóch płytek daje to około 0,30--0,34~W przed doliczeniem zewnętrznych czujników. W robocie moduły wykonują inny program, więc wartość ta określa jedynie rząd wielkości. Dlatego łączna moc elektroniki pozostaje w bilansie osobnym składnikiem. Wyniki prób kompletnego stanowiska podano w części~\ref{sec:proby}.
+
+Na płytce nogi zastosowano szybkie wkładki topikowe: wspólną wkładkę wejściową o prądzie znamionowym 5~A oraz trzy wkładki wyjściowe po 4~A. Wkładka wejściowa znajduje się po stronie napięcia akumulatora, dlatego jej obciążenie odnosi się do prądu określonego równaniem~\eqref{eq:el-iwe}. Każda wkładka wyjściowa przewodzi prąd jednego serwomechanizmu.
+Przy nominalnym napięciu akumulatora oszacowany prąd samych napędów w stanie zablokowania pozostawia około 0,84~A do wartości znamionowej zabezpieczenia głównego. Dodatkowy pobór elektroniki oraz spadek napięcia akumulatora zmniejszają ten zapas.
+
+\section{Projekt układu zasilania pojedynczej nogi}
+\subsection{Budowa modułu}
+Na wejściu modułu umieszczono zabezpieczenie i przekaźnik służący do załączania zasilania sekcji napędowej. Za wspólnym torem wejściowym znajdują się trzy kanały z układami MP2329C. Każdy kanał ma własny dławik, kondensatory wyjściowe, dzielnik sprzężenia zwrotnego i bezpiecznik wyjściowy. Napięcia poszczególnych wyjść można dzięki temu mierzyć oddzielnie przy wspólnych warunkach zasilania wejściowego.
+
+\rysPCB{Schemat_jednej_przetwornicy_noga.png}{Trzeci kanał płytki nogi. Układ zasila serwo przez bezpiecznik i złącze.}{fig:el-kanal}
+
+\subsection{Napięcie wyjściowe i sprzężenie zwrotne}
+Układ MP2329C pracuje jako synchroniczna przetwornica obniżająca napięcie. Napięcie wyjściowe jest doprowadzone przez dzielnik rezystancyjny do wejścia FB. Górny rezystor dzielnika $R_{\mathrm{g}}$ łączy wyjście z FB, a dolny $R_{\mathrm{d}}$ łączy FB z potencjałem odniesienia. Warunek ustalony ma postać
+\begin{equation}
+ U_{\mathrm{wy}}=U_{\mathrm{FB}}\left(1+\frac{R_{\mathrm{g}}}{R_{\mathrm{d}}}\right).
+\end{equation}
+Dla nominalnego napięcia odniesienia 0,6~V~\cite{mps} i wartości rezystorów R14 oraz R15 zamontowanych w kanale U3, $R_{\mathrm{g}}=46~\mathrm{k}\Omega$ i $R_{\mathrm{d}}=5{,}11~\mathrm{k}\Omega$, otrzymuje się około 6,00~V. Jest to napięcie obliczone dla nominalnych wartości elementów. 
+
+
+\subsection{Dławik i kondensatory}
+W każdym kanale zastosowano dławik Würth Elektronik o indukcyjności 3,3~$\mu$H~\cite{wurth}. Dławik wraz z kondensatorami wyjściowymi wygładza prąd i napięcie dostarczane do napędu. Gdy po rozpoczęciu ruchu serwo pobiera większy prąd, kondensatory wyjściowe pokrywają chwilową różnicę między prądem obciążenia a prądem dławika. Kondensatory wejściowe umieszczone przy przetwornicy skracają drogę impulsowego prądu przełączania. Wartości i oznaczenia elementów przedstawia schemat na rysunku~\ref{fig:el-kanal}.
+
+\section{Elektronika sterująca i obsługa napędów}
+\subsection{Komputer pokładowy i mikrokontrolery}
+W architekturze robota przewidziano komputer pokładowy Raspberry Pi~5 oraz dwa mikrokontrolery Raspberry Pi Pico~2~W. Na każdy mikrokontroler przypadają dwie nogi, czyli sześć serwomechanizmów. 
+
+Do każdego serwa doprowadzono zasilanie 6~V z płytki nogi, masę oraz sygnał PWM z Pico. Na płytce Pico umieszczono również multiplekser TCA9548A. Sześć wykorzystanych kanałów multipleksera I²C pozwala podłączyć sześć enkoderów AS5600 o jednakowym adresie.
+
+\subsection{Załączanie sekcji zasilania}
+Przekaźnik MASTER (Omron G5LE-1 DC5) załącza gałąź 5~V koncentratora USB i obwodów sterowania przekaźnikami nóg. Każda płytka nogi ma własny przekaźnik SLAVE typu Rayex L90A-5W. Jego styki doprowadzają napięcie akumulatora do wejść trzech przetwornic. Oba typy przekaźników mają cewki 5~V sterowane przez tranzystory MOSFET.
+
+Przyjęto następującą kolejność uruchamiania:
+\begin{enumerate}
+\item Raspberry Pi~5 uruchamia się z powerbanku, po czym wystawia sygnał sterujący tranzystorem MOSFET przekaźnika MASTER.
+\item Po załączeniu MASTER koncentrator USB otrzymuje zasilanie 5~V i zasila oba moduły Pico~2~W. Jednocześnie dostępne staje się zasilanie obwodów cewek SLAVE.
+\item Po uruchomieniu programu każdy Pico włącza sygnały PWM dla pozycji początkowej.
+\item Następnie Pico załącza przez MOSFET-y przekaźniki SLAVE swoich dwóch nóg. Każdy przekaźnik zasila trzy przetwornice.
+\end{enumerate}
+
+\clearpage
+\section{Projekt i wykonanie obwodów drukowanych}
+\subsection{Płytka zasilania nogi}
+Płytkę zaprojektowano jako powtarzalny moduł zasilania trzech napędów. Na wejściu znajdują się bezpiecznik i przekaźnik wspólny dla wszystkich kanałów. Dalej tor rozdziela się na trzy przetwornice z osobnymi bezpiecznikami i złączami wyjściowymi. Taki układ pozwala wykorzystać tę samą płytkę przy każdej nodze robota lub w ramieniu o trzech stopniach swobody, jeśli wymagania prądowe napędów mieszczą się w zakresie pracy kanałów.
+
+Zastosowano czterowarstwową PCB. Pola miedzi na kilku warstwach połączono przelotkami, aby rozprowadzać ciepło z otoczenia układów MP2329C na większą powierzchnię płytki. Kondensatory wejściowe umieszczono blisko wyprowadzeń zasilających układu, a węzeł SW połączono z dławikiem krótką ścieżką. Takie rozmieszczenie ogranicza powierzchnię pętli prądu przełączającego zgodnie z zaleceniami producenta~\cite{mps}. Na fotografii można rozpoznać wspólny przekaźnik i trzy powtarzające się sekcje prowadzące do złączy serw.
+
+Napięcie każdego kanału można dostosować do innego serwomechanizmu przez zmianę dzielnika sprzężenia zwrotnego. Wariant regulowany mógłby wykorzystywać potencjometr z rezystorami ograniczającymi zakres nastawy. Przy zmianie napięcia trzeba uwzględnić dopuszczalne napięcie napędu oraz parametry prądowe i cieplne przetwornicy. W prototypie zastosowano dzielniki o stałych wartościach.
+\panel{rzut_ekranu_plytka_noga.png}{Rozmieszczenie elementów na płytce nogi.}{.47\textheight}
+\panel{zblizenie_na_jeden_tor_plytka_noga.png}{Zbliżenie pojedynczego kanału przetwornicy.}{.37\textheight}
+\panel{zdjecie_plytka_noga.jpg}{Zmontowana płytka zasilająca trzy serwomechanizmy nogi.}{.49\textheight}
+
+\clearpage
+\subsection{Płytka Pico}
+Płytka skupia połączenia sygnałowe dwóch nóg robota. Moduł Pico~2~W umieszczono w gniazdach listwowych, z dostępem do złącza USB przy krawędzi płytki. Obok modułu wyprowadzono złącza przewodów prowadzących do napędów i enkoderów. Multiplekser rozdziela magistralę czujników na osobne kanały, a dwa stopnie z tranzystorami MOSFET sterują cewkami przekaźników na płytkach nóg. Prąd zasilający serwomechanizmy płynie bezpośrednio przez moduły nóg.
+\panel{zrzut_ekranu_płytki_pico.png}{Projekt płytki sterującej dwiema nogami.}{.61\textheight}
+\panel{zdjecie_plytka_pico_gora.jpg}{Płytka sterująca z modułem Pico 2 W, widok od góry.}{.48\textheight}
+\panel{pico_spod.jpg}{Spód płytki sterującej Pico.}{.39\textheight}
+
+\clearpage
+\subsection{Płytka rozdzielania zasilania}
+Napięcie akumulatora doprowadzono przez złącze XT60. Na płytce wydzielono zabezpieczone gałęzie zasilające oraz tor 5~V załączany przekaźnikiem MASTER. Jego cewką steruje tranzystor MOSFET, dzięki czemu Raspberry Pi~5 może załączyć koncentrator i układy sterujące nóg sygnałem logicznym. Złącza przy krawędziach umożliwiają odłączenie przewodów prowadzących do pozostałych modułów.
+\panel{zrzut_ekranu_plytka_zasilanie.png}{Projekt płytki rozdzielania zasilania.}{.61\textheight}
+\panel{plytka_zasilania.jpg}{Wykonana płytka rozdzielania zasilania.}{.48\textheight}
+
+\clearpage
+\section{Uruchomienie i weryfikacja}\label{sec:proby}
+Podczas prób stanowiskowych robot był zasilany z zasilacza laboratoryjnego. Zmierzone napięcie na wyjściu działającego kanału wyniosło 6,08~V. Odchylenie od wartości projektowej 6,00~V wynosiło zatem 0,08~V, czyli około 1,3\%. W obserwacji oscyloskopowej nie stwierdzono wyraźnych tętnień.
+
+Podczas próby na drugiej płytce nogi napięcie wejściowe przetwornicy zmieniano za pomocą zasilacza laboratoryjnego w zakresie od 11 do 17~V. Do wyjścia podłączono wyłącznie multimetr ustawiony na pomiar napięcia stałego. W całym badanym zakresie odczyt napięcia wyjściowego wynosił 6,05~V. Był on o 0,05~V (około 0,83\%) wyższy od wartości projektowej. Różnica 30~mV między odczytami z obu płytek najprawdopodobnie wynika z tolerancji rezystorów dzielnika sprzężenia zwrotnego, jako że pomiary były wykonywane na innym torze. 
+Prąd odczytywano po stronie zasilacza, a więc dla wszystkich odbiorników zasilanych w danej próbie. W konfiguracji z jednym Pico zasilanym przez koncentrator USB i z elektroniką dwóch nóg, przy załączonym przekaźniku jednej nogi, odczyt wyniósł około 0,2~A przy 14~V (około 2,8~W). Skaner i Raspberry Pi~5 były podczas tej próby odłączone.
+
+\begin{table}[htbp]\centering
+\caption{Prąd na wejściu badanego układu podczas prób mechanicznych.}\label{tab:proby}
+\begin{tabular}{p{.69\linewidth}r}\hline
+Konfiguracja & Prąd zasilacza\\\hline
+Robot odwrócony, jedna noga zasilona & 0,18~A\\
+Robot odwrócony, dwie nogi zasilone & 0,30~A\\
+Jedna noga w chwili osiągnięcia granicy wytrzymałości mechanizmu & ok. 2,5~A\\\hline
+\multicolumn{2}{l}{\textit{Dwa moduły Pico i cztery zasilone nogi}}\\
+Nogi bez obciążenia mechanicznego & ok. 1,5~A\\
+Postój na czterech nogach, robot utrzymuje własny ciężar & ok. 1,65~A\\
+Podnoszenie korpusu jedną nogą & 4,1~A (maks.)\\\hline
+\end{tabular}\end{table}
+
+
+W położeniu odwróconym nogi nie przenosiły ciężaru korpusu. Załączenie drugiej nogi zwiększyło prąd zasilacza o 0,12~A. Przy odczycie około 2,5~A elementy mechaniczne nogi przestały utrzymywać obciążenie i zakończono próbę. Prąd ten dotyczy całej zasilanej konfiguracji. Granica wytrzymałości mechanizmu uniemożliwiła wyznaczenie maksymalnej wydajności prądowej elektroniki w tej próbie. Prąd zablokowania pojedynczego serwomechanizmu przy 6~V (3,54~A) oszacowano przez interpolację danych producenta DS3240~\cite{ds3240}. Wartość ta dotyczy wyjścia jednego kanału przetwornicy, podczas gdy w tabeli~\ref{tab:proby} podano prąd na wejściu całej badanej konfiguracji.
+
+Przy zasilaniu czterech nóg podparcie korpusu zwiększyło prąd zasilacza o około 0,15~A względem próby bez obciążenia mechanicznego. Największy odczyt w tej serii, 4,1~A, zarejestrowano podczas podnoszenia korpusu jedną nogą. Wzrost poboru prądu wraz z obciążeniem odpowiada zależności przyjętej w bilansie napędów. Oba pomiary napięcia wyjściowego dały wartości bliskie projektowanym 6,00~V. Do ilościowego porównania prądu serwa z danymi katalogowymi potrzebny byłby pomiar po stronie 6~V w warunkach określonych przez producenta.

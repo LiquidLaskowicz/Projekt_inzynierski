@@ -1,0 +1,317 @@
+\chapter{Struktura mechaniczna}
+\label{chap:projekt_mechaniczny}
+
+W poniższym rozdziale przedstawiono konstrukcję mechaniczną robota, uzasadnienie
+przyjętych rozwiązań oraz ich wpływ na możliwości ruchu. Omówiono założenia
+projektowe, budowę kadłuba, konstrukcję kończyn oraz dobór napędów i~analizę
+obciążeń.
+
+\section{Założenia projektowe}
+\label{sec:zalozenia}
+
+Podczas projektowania struktury mechanicznej kierowano się następującymi
+założeniami:
+\begin{itemize}
+    \item \textbf{Minimalizacja masy konstrukcji} -- aby uprościć sterowanie,
+    zastosowano serwomechanizmy modelarskie z~wbudowaną pętlą regulacji
+    położenia, co eliminuje konieczność jej implementacji w~oprogramowaniu.
+    Ich wadą jest stosunkowo niewielki moment wyjściowy, dlatego konieczne było
+    maksymalne odciążenie całej konstrukcji.
+    \item \textbf{Modułowość} -- konstrukcja powinna umożliwiać szybki montaż
+    i~demontaż elementów (m.in. wymianę stóp jak i~całych kończyn) oraz rozbudowę
+    o~dodatkowe moduły m.in. dołączane ramię z manipulatorem.
+    \item \textbf{Odpowiednie gabaryty} -- robot powinien być na tyle duży, aby
+    docelowo pokonywać ~schody o~wysokości stopnia do około
+    16~cm, co wymagało kompromisu między wymiarami konstrukcji a~możliwościami napędów.
+\end{itemize}
+
+Dalsze decyzje konstrukcyjne wynikają w~dużej mierze z~powyższych założeń.
+
+\section{Architektura ogólna}
+\label{sec:architektura}
+
+\subsection{Przegląd konstrukcji}
+\label{subsec:przeglad_i_oznaczenia}
+
+Robot w konfiguracji podstawowej składa się z ramy stanowiącej kadłub (bazę, na której zamontowane są pozostałe elementy konstrukcji) oraz dwóch symetrycznych par kończyn. Każda noga ma trzy stopnie swobody napędzane niezależnymi serwomechanizmami, co daje łącznie 12 napędów odpowiedzialnych za lokomocję. Dodatkowym elementem jest ramię manipulacyjne, które zaprojektowano jako opcjonalny, odłączany moduł i nie stanowi stałego elementu struktury bazowej.
+
+Nogi oznaczono skrótami: PL - przednia lewa, PP - przednia
+prawa, TL - tylna lewa, TP - tylna prawa (rys.~\ref{rys:sekwencja_robota}).
+Każda noga ma trzy serwa: \textbf{b} (biodro), odchylające całą nogę w~płaszczyźnie
+poprzecznej, oraz \textbf{f} i~\textbf{t} (udo przednie i~tylne), poruszające
+nogą w~płaszczyźnie wzdłużnej. Uda i łydki tworzą wraz z ramą płaski mechanizm
+pięcioczłonowy. Łydki łączą się w~jednym przegubie, poniżej którego znajduje się kulista stopa.
+
+Ogólny widok konstrukcji przedstawiono na rys.~\ref{fig:robot_ogolny}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{zdjecia/Robopies_yes_elektronika.PNG}
+  \caption{Ogólny widok konstrukcji robota / podmienic na koncowa wersje robota albo na model z fusiona jakbym chcial bez elektroniki pokazac bo nie mam lepszego zdjecia bez}
+  \label{fig:robot_ogolny}
+\end{figure}
+
+\subsection{Technologia wykonania}
+\label{subsec:technologia}
+
+Wszystkie elementy konstrukcyjne czworonoga, z~wyjątkiem ramy
+kadłuba oraz elementów łączeniowych i~montażowych, wykonano w~technologii
+druku 3D. Wybór ten podyktowany był małą masą tworzywa, niskim kosztem wytworzenia
+oraz krótkim czasem realizacji, który umożliwiał szybką korektę ewentualnych błędów
+projektowych.
+
+Elementy wydrukowano z~PETG. W~porównaniu z~PLA tworzywo to cechuje się większą udarnością i~odpornością na
+pękanie przy zmiennych obciążeniach, co ma znaczenie przy upadkach i~uderzeniach
+stóp o~podłoże. Dodatkowo wykazuje wyższą temperaturę zeszklenia (typowo ok.~80\,$^\circ$C
+gdzie dla PLA jest to ok.~60\,$^\circ$C), istotną dla części położonych w~pobliżu
+nagrzewających się serwomechanizmów.
+
+Rama kadłuba jest aluminiowa. Elementy o~takiej długości wymagałyby druku
+w~jednym kawałku dla zachowania odpowiedniej sztywności, co przekraczało pole
+robocze dostępnych drukarek. Ponadto sztywność kadłuba wpływa na dokładność
+pozycjonowania stóp, a~profile aluminiowe zapewniają znacznie wyższą sztywność
+niż wydruki z~tworzyw sztucznych przy porównywalnej masie.
+
+Wadą druku 3D jest mniejsza dokładność wymiarowa niż w~przypadku obróbki CNC,
+ryzyko odkształceń bardziej złożonych detali oraz wynikające z~tego większe
+luzy w~połączeniach. Aby ograniczyć ich wpływ, wydrukowano elementy próbne,
+co pozwoliło poznać charakterystykę używanych drukarek i~skorygować luzy
+pasowań bezpośrednio w~modelach. Niedokładności druku i~ręcznej obróbki części
+metalowych wprowadzają jednak pewne luzy mechaniczne, szczególnie duże
+w~połączeniach bioder z~osiami serw, które należało uwzględnić w~układzie sterowania.
+
+\subsection{Kadłub}
+\label{subsec:kadlub}
+
+Kadłub robota stanowią cztery połączone ze sobą aluminiowe profile V-slot 2020, powszechnie stosowane w amatorskich konstrukcjach mechanicznych ze względu na dużą sztywność, niską masę i stosunkowo niski koszt. W połączeniu z nakrętkami młoteczkowymi zapewniają sztywne mocowanie kończyn, co pozytywnie wpływa na dokładność ich pozycjonowania.
+
+Początkowo planowano zbudować ramę w~formie prostopadłościanu, jednak
+ostatecznie zdecydowano się na płaską, prostokątną ramę zbudowaną z~czterech
+profili. Rozwiązanie to jest znacznie lżejsze i pozwala obniżyć położenie środka ciężkości, co poprawia stabilność robota podczas ruchu. Sztywność tak wykonanej ramy okazała się wystarczająca (nie zaobserwowano widocznych ugięć pod obciążeniem), a jej powierzchnia zapewnia wystarczającą ilość miejsca na rozmieszczenie elektroniki. Wadą otwartej, płaskiej ramy jest brak mechanicznej osłony elektroniki w przypadku upadku robota, co nakładało konieczność ciągłej asekuracji podczas testów.
+
+Kadłub z zainstalowaną elektroniką przedstawiono na rys.~\ref{fig:kadlub}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Robopies_no_elektronika.PNG}
+  \caption{Kadłub robota wykonany z profili V-slot z~zamontowaną elektroniką}
+  \label{fig:kadlub}
+\end{figure}
+
+\section{Nogi}
+\label{sec:nogi}
+
+\paragraph{Pięciobok przegubowy}\mbox{}\\
+W szeregowej konstrukcji nogi, w której każdy przegub ma własny napęd,
+serwo kolana musi być osadzone na udzie, więc serwo uda dźwiga nie tylko
+nogę, ale i drugi napęd. Zwiększa to masę i bezwładność ruchomej części nogi,
+a co za tym idzie moment obciążający serwa. Dlatego zastosowano mechanizm
+pięcioboku przegubowego. Oba serwa ud ($S_F$, $S_T$) umieszczono we wspólnej kołysce ($K$) przy korpusie,
+a każde z nich porusza jednym udem ($A$), które przez łydkę ($B$) przenosi ruch
+na wspólny przegub ($J$) (rys.~\ref{fig:noga}).
+
+\begin{figure}[htbp]
+  \centering
+  \input{noga_tikz}
+  \caption[Schemat nogi w pozie domyślnej]{Schemat nogi w~pozie domyślnej.}
+  \label{fig:noga}
+\end{figure}
+
+Dzięki temu żaden napęd nie dźwiga
+innego napędu, a masa ruchomej części nogi jest pomniejszona o masę napędu. Obciążenie stopy rozkłada się na oba serwa ud, a podział zależy od położenia stopy względem osi symetrii nog. W pozie symetrycznej serwa są obciążone jednakowo. Ceną tego rozwiązania jest
+bardziej złożona kinematyka oraz ograniczony zakres ruchu przegubów, wynikający
+z możliwych kolizji elementów nogi.
+
+Zasada działania i kinematyka mechanizmu pięcioboku przegubowego zostały
+opisane w rozdziale teoretycznym (sekcja~\ref{sec:kinematyka_odwrotna}),
+dlatego w tym miejscu skupiono się wyłącznie na jego fizycznej realizacji.
+Wymiary zaprojektowanej kończyny przedstawiono w tabeli~\ref{tab:wymiary_nogi}
+oraz zilustrowano na rysunku~\ref{fig:noga}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Wymiary geometryczne kończyny robota.}
+  \label{tab:wymiary_nogi}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Wielkość & Oznaczenie & Wartość [mm] \\
+    \midrule
+    Długość uda & $A$ & 180,2 \\
+    Długość łydki & $B$ & 263,0 \\
+    Rozstaw osi serwomechanizmów ud & $C$ & 52,5 \\
+    Przesunięcie środka kuli stopy względem przegubu łydek & $d$ & 75,3 \\
+    Promień kuli stopy & $R$ & 20,0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Biodro}\mbox{}\\
+Każda kończyna osadzona jest na dwóch serwomechanizmach ud, umieszczonych we
+wspólnej ruchomej kołysce (rys.~\ref{fig:kolyska}). Kołyska zawieszona jest na aluminiowym wałku
+o~średnicy 8~mm, obracanym przez trzeci serwomechanizm za pośrednictwem
+łącznika wykonanego w~druku 3D.
+Do połączenia kołyski z~wałkiem wykorzystano aluminiowe kołnierze zaciskowe.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{Kolyska.PNG}
+  \caption{Kołyska biodra z~dwoma serwomechanizmami ud}
+  \label{fig:kolyska}
+\end{figure}
+
+\paragraph{Uda i łydki}\mbox{}\\
+Aby zmniejszyć wynikową masę konstrukcji, uda i łydki zaprojektowano jako
+struktury kratownicowe (dwie równoległe ścianki połączone układem prętów (rys.~\ref{fig:uda_lydki})).
+Rozwiązanie to jest powszechnie stosowane w~konstrukcjach takich jak mosty,
+dźwigary dachowe czy żurawie. Pręty kratownicy przenoszą głównie siły osiowe, dzięki czemu cały element skutecznie przenosi obciążenia zginające przy znacznie znacznie mniejszej masie i ilości materiału potrzebnej do wykonania.
+
+Uda zaprojektowano jako krótsze od łydek, ponieważ dla tej samej pozycji stopy
+krótsze udo daje mniejszy moment obciążający serwa ud. Łydka przenosi siłę
+wzdłuż swojej osi, a~moment na serwie jest iloczynem tej siły i~odległości osi
+serwa od prostej łydki, która nie przekracza długości uda.
+
+Wałki ułożyskowano w~kołnierzowych łożyskach ślizgowych, wykonanych z~samosmarującego tworzywa. Są one lżejsze
+i~mniejsze od łożysk kulkowych. Ich wadą natomiast, jest większe tarcie i~dopuszczalny
+luz promieniowy, który wraz z~luzami elementów drukowanych może wpływać na
+dokładność pozycjonowania stóp.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{Uda_Lydki.PNG}
+  \caption{Konstrukcja kratownicowa uda i~łydki}
+  \label{fig:uda_lydki}
+\end{figure}
+
+\paragraph{Stopa}\mbox{}\\
+Zakończenie kończyny stanowi wymienna stopa w~kształcie kuli (rys.~\ref{fig:stopa}), wydrukowana z~PETG i przykręcona do łącznika umieszczonego na łydce. Kształt sferyczny sprawia, że punkt styku z~podłożem leży
+zawsze o~promień $R$ pod środkiem kuli, niezależnie od orientacji łydki. Upraszcza to kinematykę, ponieważ nie trzeba uwzględniać orientacji stopy.
+Zdecydowano się wydrukować stopę, ponieważ było to znacznie szybsze i mniej kosztowne od konstruowania stopy np. poprzez umieszczenie kauczukowych kul na gwintowanym wale. Ponieważ PETG ma twardą, gładką
+powierzchnię o~niskiej przyczepności, kule pokryto warstwą lateksu, co zwiększa przyczepność do podłoża i~nieco amortyzuje uderzenia przy odkładaniu stóp.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Stopa.PNG}
+  \caption{Stopa robota}
+  \label{fig:stopa}
+\end{figure}
+
+\section{Obciążenia i napędy}
+\label{sec:napedy}
+
+\subsection{Masa robota i rozkład obciążeń}
+\label{subsec:masy_i_obciazenia}
+
+Wszystkie elementy zostały zważone, a ich zestawienie przedstawiono
+w tabeli~\ref{tab:masy}. Całkowita masa robota bez ramienia manipulacyjnego
+wynosi ok. \SI{4.5}{kg}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Zestawienie mas elementów składowych robota.}
+  \label{tab:masy}
+  \begin{tabular}{@{}p{0.40\textwidth}ccc@{}}
+    \toprule
+    Element & Liczba [szt.] & Masa jednostkowa [g] & Masa łączna [g] \\
+    \midrule
+    Serwomechanizmy & 12 & 69,0 & 828 \\
+    Elementy drukowane & 28 & 76,1 & 2132 \\
+    Wałki z kołnierzami & 4 & 42,0 & 168 \\
+    Rama & 1 & 820 & 820 \\
+    Akumulator & 1 & 421 & 421 \\
+    Elektronika & -- & -- & 124 \\
+    Śruby i łączniki & -- & -- & 10 \\
+    \midrule
+    \textbf{Suma} & & & \textbf{4503} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Serwomechanizmy}
+\label{subsec:serwomechanizmy}
+
+Do napędu wszystkich przegubów wykorzystano cyfrowe serwomechanizmy modelarskie
+DS3240 \cite{ds3240} z~zakresem obrotu $180^\circ$ (rys.~\ref{fig:serwo}).
+Dla napięcia zasilania 6 V moment zatrzymania wynosi ok.~4{,}0~N$\cdot$m. Jest to
+wartość graniczna, jaką serwo może rozwinąć krótkotrwale przy zablokowanym
+wale, dlatego porównano z~nią momenty występujące w~stanie statycznym.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{Serwo.PNG}
+  \caption{Serwomechanizm DS3240 zastosowany w~napędach kończyn}
+  \label{fig:serwo}
+\end{figure}
+
+Ciężar robota o~masie \SI{4.5}{kg} wynosi ok.~\SI{44.2}{N}. Przy staniu na
+czterech nogach na jedną stopę przypada więc w~przybliżeniu \SI{11.1}{N}, a~przy
+podparciu na trzech nogach ok.~\SI{14.7}{N}. W~rzeczywistości ciężar nie rozkłada się na trzy nogi
+równomiernie, ponieważ środek ciężkości przesuwa się wewnątrz trójkąta
+podparcia. Dlatego sprawdzono teoretycznie również
+obciążenie o~połowę większe, czyli \SI{22.1}{N} na stopę.
+
+Momenty na serwach ud wyznaczono z~modelu statycznego pięcioboku
+przegubowego o~wymiarach z~tabeli~\ref{tab:wymiary_nogi} dla
+pozy stania, w~której przegub łydek leży \SI{340}{mm} poniżej osi serw ud. Wyniki zestawiono w~tabeli~\ref{tab:momenty}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Obciążenie nogi w pozie stania i zapas momentu na serwie uda względem momentu zatrzymania serwa (4{,}0~N$\cdot$m).}
+  \label{tab:momenty}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Przypadek & Siła na stopę [N] & Siła w kolanie [N] & Moment [N$\cdot$m] & Zapas \\
+    \midrule
+    4 nogi, równy podział                       & 11,1 & 6,8  & 1,21 & 3,3 \\
+    3 nogi, równy podział                       & 14,7 & 9,1  & 1,61 & 2,5 \\
+    3 nogi, nierówny podział & 22,1 & 13,6 & 2,42 & 1,7 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Moment na serwie barku jest iloczynem pionowej siły stopy i~jej odległości
+w~poziomie od osi wałka biodra. W~pozie stania stopa leży pod osią wałka, więc
+moment wynosi ok.~0~N$\cdot$m. Podczas przenoszenia
+nogi korpus przechylany jest o~\SI{40}{mm} w~stronę nóg podpierających, co
+odpowiada wychyleniu barku o~ok.~5,2$^\circ$ i~zwiększa to ramię do
+maksymalnie ok.~\SI{64}{mm}. Moment na serwie barku nie przekracza wtedy
+0,9~N$\cdot$m dla siły \SI{14.7}{N}, czyli jest co najmniej 2,8 razy mniejszy od
+momentu zatrzymania serwa.
+
+Z~obliczeń wynika, że w~pozie stania i~podczas przenoszenia nogi
+moment obciążający serwa ud jest co najmniej 1,7 razy, a~serwa barku co
+najmniej 2,8 razy mniejszy od momentu zatrzymania serwa. Potwierdziły to
+testy, w~których robot samodzielnie utrzymywał pozę stojącą na czterech i trzech nogach.
+
+\subsection{Wytrzymałość konstrukcji}
+\label{subsec:wytrzymalosc}
+
+Wytrzymałość uda i łydki sprawdzono
+w programie Autodesk Fusion. Badano wpływ obciążenia ~\SI{13.6}{N}. Dla każdego elementu rozpatrzono dwa przypadki
+graniczne: zginanie (siła prostopadła do osi) i~ściskanie
+(siła wzdłuż osi). Współczynnik bezpieczeństwa $n$ obliczono
+względem granicy plastyczności PETG równej \SI{39}{MPa} \cite{prusament_petg},
+przyjętej z~karty katalogowej, ponieważ producent użytego filamentu nie podaje
+danych wytrzymałościowych.
+
+Największe naprężenia wystąpiły przy zginaniu: \SI{8.4}{MPa} w udzie
+($n=4{,}7$) i~\SI{10.4}{MPa} w łydce ($n=3{,}7$). Przy ściskaniu naprężenia
+wynoszą odpowiednio \SI{1.4}{MPa} i~\SI{1.1}{MPa}, a~współczynnik
+bezpieczeństwa jest nie mniejszy niż 27.
+
+Połączenia przegubowe ud i~łydek zrealizowano za pomocą wałków ze stali
+nierdzewnej 1.4301 \cite{swisssteel4301} o~średnicy \SI{4}{mm}, ścinanych
+w~dwóch przekrojach. Ich graniczna siła ścinająca wynosi ok.~\SI{7.5}{kN},
+czyli ok.~170 razy więcej niż ciężar całego robota. Wałek biodra
+o~średnicy \SI{8}{mm} wykonano z~aluminium EN~AW-6060~T6
+\cite{wieland6060}. Przy maksymalnym momencie serwa (ok.~\SI{4}{\newton\meter})
+naprężenia skręcające wynoszą ok.~\SI{40}{MPa}, czyli mniej niż połowę
+granicy plastyczności tego stopu przy ścinaniu.
+
+\section{Podsumowanie}
+\label{sec:podsumowanie_mech}
+
+Przyjęta architektura mechaniczna pozwoliła zbudować stosunkowo lekką, modułową konstrukcję spełniającą podstawowe wymagania gabarytowe przy zachowaniu niskiego kosztu wytworzenia. Jednocześnie zastosowana technologia wykonania oraz dobór napędów narzucają istotne ograniczenia na dalsze etapy projektu. Ograniczone zakresy ruchu przegubów, skończona nośność orczyków serwomechanizmów oraz luzy wynikające z dokładności druku 3D i ręcznej obróbki wałków wymuszają stosowanie stabilnego chodu statycznego o obniżonej prędkości ruchu, a także wymagają precyzyjnej kalibracji oraz kompensacji programowej.
+

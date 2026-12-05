@@ -1,0 +1,186 @@
+\chapter{Oprogramowanie i algorytmy sterowania}
+\label{chap:software}
+
+W poniższym rozdziale przedstawiono architekturę oprogramowania sterującego robotem, sposób komunikacji między poszczególnymi modułami oraz sposób przetwarzania danych z czujników. Omówiono również implementację kinematyki odwrotnej, procedurę kalibracji obszaru roboczego i algorytm chodu statycznego.
+
+\section{Struktura systemu i oprogramowania}
+\label{sec:struktura_oprogramowania}
+
+\subsection{Architektura systemu i podział zadań}
+\label{subsec:architektura_sw}
+
+Oprogramowanie zostało napisane w języku C i rozdzielone jest pomiędzy poszczególne jednostki sterujące połączone poprzez magistralę szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU,  generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie w aplikacji Blynk na telefonie osobistym.
+Za odczyt i przetwarzanie danych z enkoderów oraz generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico.  Każde Pico obsługuje jedną parę nóg (para przednia i para tylnia).
+Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{architektura.pdf}
+  \caption{Schemat blokowy architektury systemu sterowania}
+  \label{fig:schemat_systemu}
+\end{figure}
+
+\subsection{Protokół komunikacji i zabezpieczenia software'owe}
+\label{subsec:protokol_komunikacji}
+
+Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki. Ramki, po odebraniu, są parsowane w zależnosci od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od S parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu float oznaczajacej zadany kąt ustawienia serwa.
+
+Zestawienie zaimplementowanych komend przedstawiono w tabeli~\ref{tab:protokol_komunikacji}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Struktura ramek komunikacyjnych pomiędzy Raspberry Pi a mikrokontrolerami Pico.}
+  \label{tab:protokol_komunikacji}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{5.7cm} @{}}
+    \toprule
+    Format ramki & Parametry & Funkcja \\
+    \midrule
+    \texttt{S <kanał> <kąt>} & numer kanału PWM, zadany kąt docelowy & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu \\
+    \addlinespace
+    \texttt{Z <noga> <stan>} & indeks kończyny, stan logiczny & Sterowanie zasilaniem / załączaniem wybranej kończyny \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w oprogramowaniu mikrokontolerów wprowadzono pewne zabezpieczenia, z których część wylistowano poniżej.
+
+\begin{itemize}
+    \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$, co eliminuje nagłe skoki momentu i szarpnięcia korpusu.
+    \item \textbf{Limity kątowe:} każda zadana pozycja jest weryfikowana względem zapisanych w programie dopuszczalnych granic ruchu przegubów.
+\end{itemize}
+
+\subsection{Przetwarzanie danych z czujnika IMU}
+\label{subsec:imu}
+
+Do pomiaru orientacji korpusu (roll pitch, yaw zbedny to nie dron) wykorzystano uklad inercyjny BMI160, który komunikuje się z Raspberry Pi poprzez magistralę szeregową I$^2$C. Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu serii próbek z żyroskopu w spoczynku roobota, aby ustalić offset zera wynikający z niedokładnego mocowania czujnika.
+
+Kąty uzyskuje się poprzez syntezę danych z żyroskopu i akcelerometru w formie filtru komplementarnego, opisanego zależnością:
+\begin{equation}
+  \theta_k = \alpha \left( \theta_{k-1} + \omega_k \Delta t \right) + (1 - \alpha)\,\theta_{\text{acc}, k},
+  \label{eq:filtr_komplementarny}
+\end{equation}
+gdzie $\theta_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną prędkością kątową z żyroskopu po usunięciu offsetu uzyskanego w procesie kalibracji, $\Delta t$ stanowi okres próbkowania, a $\theta_{\text{acc}, k}$ jest kątem wyznaczonym na podstawie wektora przyspieszenia z akcelerometru.
+
+% TUTAJ
+
+W układzie przyjęto współczynnik wagowy $\alpha = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, natomiast niewielki udział akcelerometru ($1-\alpha = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{filtr_komplementarny.pdf}
+  \caption{Schemat blokowy architektury systemu sterowania}
+  \label{fig:filtr_imu}
+\end{figure}
+
+\subsection{Enkodery}
+\label{subsec:brak_enkoderow}
+
+Tutaj napisać ze enkodery są wykorzystywane do prawidłowego pozycjonowania i jest taka mini pętla regulacji
+i ta sekcja enkoderów musi być razem z sekcją o imu jako po prostu czujniki
+
+\section{Implementacja chodu statycznego czworonoga}
+\label{sec:implementacja_chodu}
+
+\subsection{Kinematyka odwrotna kończyny}
+\label{subsec:ik_implementacja}
+
+Wyznaczenie kątów serwomechanizmów koniecznych do osiągnięcia żądanej pozycji stopy, realizowane jest jako wyznaczanie punktów przecięcia dwóch okręgów. Jeden z okręgów ma środek w osi obrotu serwa i ma promień o długości uda. Drugi okrąg ma początek zadanym położeniu stopy i ma promień o długości łydki. Wyznaczenie tego punktu dla obu ud i ustawienie ich na nie, spowoduje osiągnięcie żądanej pozycji stopy.
+Uzyskane okręgi przecianją się w dwóch punktach, więc algorytm sprawdza po której stronie prostej poprowadzonej pomiędzy stopą i serwem leży ten punkt i wybiera ten dalej od drugiego serwa.
+
+Wyznaczenie kątów zadanych dla obu serwomechanizmów pięcioboku przegubowego na podstawie docelowego położenia stopy realizowane jest geometrycznie jako zadanie znalezienia punktów przecięcia dwóch okręgów. Dla zadanej pozycji stopy oraz znanych długości ud i łydek układ równań daje w ogólności dwa rozwiązania matematyczne dla położenia stawu kolanowego. W algorytmie sterowania jednoznacznie wybierana jest konfiguracja zapewniająca wygięcie kolan na zewnątrz obrysu kończyny, co zapobiega kolizjom między członami oraz utrzymuje spójną geometrię w całym obszarze roboczym. Ilustrację przyjętego podejścia geometrycznego przedstawiono na rysunku~\ref{fig:kinematyka_okregi}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{kinematyka_okregi.pdf}
+  \caption{Schemat wyznaczania pozycji stopy w przestrzeni 2D}
+  \label{fig:kinematyka_okregi}
+\end{figure}
+
+Dla zadanego położenia stawu $J$ kolano $K_H$ ($H\in\{F,B\}$) leży na przecięciu okręgu
+o środku w osi serwa $H$ i promieniu $L_1$ oraz okręgu o środku w $J$ i promieniu $L_2$.
+Niech $d=\lVert J-H\rVert$. Rozwiązanie istnieje, gdy
+$\lvert L_2-L_1\rvert<d<L_1+L_2$. Wtedy
+\begin{align}
+  l &= \frac{L_1^2-L_2^2+d^2}{2d}, \qquad
+  h = \sqrt{L_1^2-l^2}, \\
+  \mathbf{e} &= \frac{J-H}{d}, \qquad
+  P = H + l\,\mathbf{e}, \\
+  K_{1,2} &= P \pm h\,\mathbf{e}_{\perp}, \qquad
+  \mathbf{e}_{\perp}=(-e_w,\;e_u),
+\end{align}
+gdzie $P$ jest punktem przecięcia cięciwy łączącej oba punkty przecięcia z prostą $HJ$.
+Z dwóch punktów $K_{1,2}$ wybierane jest rozwiązanie o kolanie wygiętym na zewnątrz:
+dla uda $F$ punkt o większej współrzędnej $u$, a dla uda $B$ o mniejszej.
+Kąt uda wynika z położenia kolana względem osi serwa i położenia domowego:
+\begin{equation}
+  \theta_H = \operatorname{atan2}(K_w-H_w,\;K_u-H_u)-\theta_H^{\mathrm{dom}},
+\end{equation}
+zawiniętego do przedziału $(-\pi,\pi]$.
+
+Zadawane jest położenie stopy $S$, a nie stawu $J$. Stopa jest przesunięta względem $J$
+o wektor $\mathbf{s}$ zmieniający kierunek razem z łydką, dlatego $J$ wyznaczane jest iteracyjnie.
+Zaczynając od $J=S-\mathbf{s}$, w każdej iteracji liczone jest kolano $K_F$, kąt
+obrotu łydki $\delta=\operatorname{atan2}(J_w-K_{F,w},\,J_u-K_{F,u})-\varphi^{\mathrm{dom}}$,
+a następnie $J = S-\mathbf{R}(\delta)\,\mathbf{s}$, gdzie $\mathbf{R}(\delta)$ jest macierzą obrotu.
+Trzy iteracje wystarczają: dla kilku testowych położeń stopy wynik różnił się od rozwiązania
+po 30 iteracjach o mniej niż $0{,}2$~mm. Po ustaleniu $J$ liczone są kąty $\theta_F$ i $\theta_B$.
+
+Kąty serw ud wynikają z kątów geometrycznych jako
+$\theta_{\mathrm{serwa}}=90^\circ+z\,\theta$, gdzie $z=\pm1$ zależy od strony robota (lewa/prawa).
+Kąt barku wynika z bocznego przesunięcia stopy względem barku: $\operatorname{atan}(\Delta/H)$,
+gdzie $H$ jest wysokością barku nad stopą, a znak odpowiada stronie nogi.
+
+
+
+
+
+
+
+
+
+\subsection{Kalibracja i wyznaczanie rzeczywistego obszaru roboczego}
+\label{subsec:kalibracja_obszaru}
+
+Ze względu na luzy mechaniczne, tolerancje druku 3D oraz niewielkie odchyłki montażu orczyków na wieloklinach, rzeczywisty obszar osiągalny przez kończyny odbiegał od idealnego modelu kinematycznego. W celu bezpiecznego zaplanowania trajektorii chodu przeprowadzono procedurę kalibracji, w ramach której eksperymentalnie zmierzono dopuszczalne granice ruchu barku i ud dla każdej z nóg. Wyznaczone granice zapisano w plikach konfiguracyjnych , stanowiących bazę dla ograniczeń programowych w sterowniku głównym.
+
+\opis{krótkie zestawienie wyników kalibracji: różnice między modelem idealnym a rzeczywistym zakresem ruchu poszczególnych kończyn oraz ewentualny wykres obszaru roboczego wygenerowany z plików JSON}
+
+\subsection{Sekwencja chodu i wykorzystanie danych z IMU}
+\label{subsec:sekwencja_i_imu}
+
+W układzie sterowania zaimplementowano chód pełzający oparty na teoretycznie optymalnej sekwencji wyznaczonej w rozdziale~\ref{chap:teoria} % TODO: sprawdź etykietę rozdziału teoretycznego
+— przenoszenie kończyn odbywa się w kolejności o indeksach programowych $2 \to 0 \to 3 \to 1$ (co przy indeksowaniu od zera odpowiada dokładnie sekwencji $3 \to 1 \to 4 \to 2$ z rysunku~\ref{rys:sekwencja_robota}). Przed uniesieniem każdej kolejnej nogi sterownik realizuje fazę przesunięcia środka ciężkości korpusu nad trójkąt podparcia tworzony przez trzy pozostałe kończyny, a dopiero następnie wykonuje ruch stopy w powietrzu i jej ponowne opuszczenie. Schemat kolejnych faz kroku w rzucie z góry przedstawiono na rysunku~\ref{fig:fazy_chodu}.
+
+\foto{rzut z góry przedstawiający 4 fazy kroku dla sekwencji $2 \to 0 \to 3 \to 1$: w każdej fazie zaznaczony zacieniowany trójkąt podparcia, podnoszona stopa oraz położenie rzutu środka ciężkości}{Kolejne fazy chodu statycznego wraz z trójkątami podparcia}{fig:fazy_chodu}
+
+% TODO [PO PONIEDZIAŁKOWYCH TESTACH MVP]: Zostaw WYŁĄCZNIE ten wariant akapitu, który faktycznie działa na robocie, i usuń pozostałe!
+% --- WARIANT A (tylko pomiar i rejestracja): ---
+Dane z czujnika IMU są na bieżąco odczytywane i rejestrowane podczas ruchu w celu oceny stabilności chodu oraz weryfikacji rzeczywistych przechyłów korpusu.
+% --- WARIANT B (pomiar + zatrzymanie progowe): ---
+% Dane z czujnika IMU wykorzystano jako mechanizm nadzoru bezpieczeństwa: po przekroczeniu dopuszczalnego progu przechyłu (roll/pitch = [DO UZUPEŁNIENIA]$^\circ$) sterownik przerywa cykl chodu i zatrzymuje robota, zapobiegając przewróceniu konstrukcji.
+% --- WARIANT C (aktywne poziomowanie w staniu): ---
+% Dane z czujnika IMU wykorzystano do prostego poziomowania korpusu w pozycji statycznej (stania), polegającego na korekcji wysokości stóp w oparciu o odczytany błąd kątów przechyłu i pochylenia.
+
+Przebieg zarejestrowanych kątów przechyłu (\textit{roll}) oraz pochylenia (\textit{pitch}) korpusu podczas realizacji cyklu chodu przedstawiono na rysunku~\ref{fig:wykres_imu_chod}.
+
+\foto{wykres czasowy kątów roll i pitch z logów IMU podczas realizacji kilku kroków robota}{Przebieg kątów przechyłu i pochylenia korpusu zarejestrowany podczas chodu statycznego}{fig:wykres_imu_chod}
+
+% TODO [DECYZJA O ZAKRESIE PRACY Z PROMOTOREM I TYMONEM]:
+% Nie zostawiaj pustego nagłówka sekcji! Wybierz jedną z opcji:
+% Opcja 1 (część Tymona): Zostaw sekcję i wstaw odwołanie do rozdziału/sekcji Tymona opisującej ramię i wizję.
+% Opcja 2 (poza zakresem prototypu): Usuń całą sekcję poniżej, a integrację ramienia i wizji opisz w podsumowaniu pracy jako kierunek dalszego rozwoju (i dopasuj wstęp/zakres).
+\section{Integracja modułu manipulatora}
+\label{sec:manipulator_sw}
+\opis{UZUPEŁNIĆ PO USTALENIU Z PROMOTOREM I TYMONEM: albo krótkie odesłanie do sekcji opisującej sterowanie ramieniem i wizją, albo usunąć tę sekcję i przenieść temat do kierunków dalszego rozwoju w podsumowaniu}
+
+\section{Symulacja w środowisku Webots}
+\label{sec:symulacja}
+
+Równolegle z pracami mechanicznymi i montażem prototypu opracowano model symulacyjny czworonoga w środowisku Webots. Pozwoliło to na niezależne rozwijanie i testowanie kodu sterującego w języku C jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
+
+Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej, kolejności faz chodu statycznego oraz ogólnej logiki przełączania stanów sterownika bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie — w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach i wydrukach 3D, a także ograniczeń prądowych oraz ścinania orczyków pod obciążeniem. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację algorytmu przed testami na rzeczywistym robocie. Wybrane ujęcia z przeprowadzonych symulacji przedstawiono na rysunkach~\ref{fig:webots_1} oraz~\ref{fig:webots_2}.
+
+\foto{zrzut ekranu z Webots: widok całego modelu robota na płaskiej scenie}{Model czworonoga w środowisku symulacyjnym Webots}{fig:webots_1}
+
+\foto{zrzut ekranu z Webots: robot w trakcie fazy przenoszenia kończyny (chód statyczny)}{Weryfikacja sekwencji chodu statycznego w symulacji Webots}{fig:webots_2}
