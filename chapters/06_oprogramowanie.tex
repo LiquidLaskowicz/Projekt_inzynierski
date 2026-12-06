@@ -178,7 +178,7 @@ Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego: p
 
 W celu sprawdzenia, czy takie rozwiązanie zapewnia wystarczającą dokładność, zbadano powtarzalność i dokładność pozycjonowania serwomechanizmów przy użyciu zewnętrznych enkoderów magnetycznych AS5600. Układ ma 12-bitową rozdzielczość (4096 wartości na obrót, czyli ok. $0{,}088^\circ$), a jego magnes osadzono na ruchomym elemencie nogi. Wszystkie układy mają ten sam adres na magistrali I$^2$C, dlatego każde Pico odczytuje sześć enkoderów (po jednym na serwomechanizm) za pośrednictwem multipleksera TCA9548A: przed odczytem wybierany jest kanał multipleksera, następnie sprawdzany jest rejestr statusu (czy wykryto magnes), a dopiero potem odczytywany jest 12-bitowy kąt. Błąd magistrali lub brak magnesu są sygnalizowane osobnymi wartościami zwracanymi w ramce \texttt{E}. Kąt przegubu wyznaczany jest względem zapisanego położenia zerowego, z uwzględnieniem przejścia przez granicę zakresu $0$--$360^\circ$.
 
-Pomiar wykonano dla wszystkich czterech nóg (PL, PP, TL, TP), osobno dla każdego z trzech serwomechanizmów nogi: biodra oraz dwóch serwomechanizmów uda (F i T). Noga wisiała swobodnie, bez obciążenia, ze stopą uniesioną względem pozycji stania, a pozostałe dwa serwomechanizmy utrzymywały pozycję bazową. Serwomechanizm wychylano wokół pozycji bazowej o $\pm15^\circ$ (biodro) oraz o amplitudę od $\pm13^\circ$ do $\pm25^\circ$ (uda), dobraną dla każdej nogi tak, aby wszystkie punkty mieściły się w dozwolonym obszarze roboczym. W każdym przebiegu dojeżdżano kolejno do dziewięciu punktów o kątach $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$, gdzie $A$ oznacza amplitudę, dzięki czemu punkty $-A/2$, $0$ i $+A/2$ osiągano z obu kierunków. Po dojechaniu do punktu przez $1{,}5$~s odczytywano enkodery z częstotliwością ok.\ 20~Hz, a do analizy użyto średniej z odczytów po ustaleniu się położenia ($0{,}5$~s od dojazdu). Cały przebieg powtórzono dwukrotnie dla czterech prędkości zmiany kąta: 5, 10, 20 i $30^\circ/\mathrm{s}$ (ostatnia jest maksymalną prędkością narzucaną przez oprogramowanie Pico), co daje 72 położenia dla każdego przegubu.
+Pomiar wykonano dla wszystkich czterech nóg (PL, PP, TL, TP), osobno dla każdego z trzech serwomechanizmów nogi: biodra oraz dwóch serwomechanizmów uda (przedniego F i tylnego T). Noga wisiała swobodnie, bez obciążenia, ze stopą uniesioną względem pozycji stania, a pozostałe dwa serwomechanizmy utrzymywały pozycję bazową. Serwomechanizm wychylano wokół pozycji bazowej o $\pm15^\circ$ (biodro) oraz o amplitudę od $\pm13^\circ$ do $\pm25^\circ$ (uda), dobraną dla każdej nogi tak, aby wszystkie punkty mieściły się w dozwolonym obszarze roboczym. W każdym przebiegu dojeżdżano kolejno do dziewięciu punktów o kątach $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$, gdzie $A$ oznacza amplitudę, dzięki czemu punkty $-A/2$, $0$ i $+A/2$ osiągano z obu kierunków. Po dojechaniu do punktu przez $1{,}5$~s odczytywano enkodery z częstotliwością ok.\ 20~Hz, a do analizy użyto średniej z odczytów po ustaleniu się położenia ($0{,}5$~s od dojazdu). Cały przebieg powtórzono dwukrotnie dla czterech prędkości zmiany kąta: 5, 10, 20 i $30^\circ/\mathrm{s}$ (ostatnia jest maksymalną prędkością narzucaną przez oprogramowanie Pico), co daje 72 położenia dla każdego przegubu.
 
 Enkoder nie jest zamocowany współosiowo z wałkiem serwomechanizmu, lecz mierzy kąt elementu nogi kinematycznie z nim związanego, dlatego jego odczyt zmienia się proporcjonalnie do zadanego kąta ze współczynnikiem $|k|<1$. Współczynnik ten wyznaczono dla każdego przegubu regresją liniową odczytu względem kąta zadanego, a odczyty przeliczono na kąt serwomechanizmu dzieląc je przez $|k|$. Wszystkie podane niżej błędy dotyczą więc kąta serwomechanizmu. Błąd położenia określono jako odchylenie standardowe różnicy między kątem przeliczonym a zadanym po usunięciu przesunięcia i skalowania, czyli łącznie z nieliniowością i histerezą. Histerezę zdefiniowano jako różnicę średnich odczytów w tym samym punkcie ($-A/2$, $0$, $+A/2$) po dojechaniu z przeciwnych kierunków, a powtarzalność jako różnicę średnich odczytów w tym samym punkcie, przy tej samej prędkości i kierunku dojazdu, między dwoma powtórzeniami.
 
@@ -364,28 +364,28 @@ zawiniętego do przedziału $(-\pi,\pi]$. Gdy żaden z punktów nie istnieje, cz
     okr/.style={dashed, gray},
     et/.style={font=\footnotesize, inner sep=1.5pt}]
   % tło: druga strona nogi (B)
-  \draw[tlo] (-26.5,0) -- (-161.05,-121.07) -- (0.5,-328.6);
-  \node[wyb, fill=gray!60] at (-26.5,0) {}; \node[et, gray, anchor=south east] at (-30,3) {$O_L$};
-  \node[wyb, fill=gray!60] at (-161.05,-121.07) {}; \node[et, gray, anchor=east] at (-167,-121) {$E_L$};
+  \draw[tlo] (-26.25,0) -- (-160.11,-120.34) -- (0.5,-328.6);
+  \node[wyb, fill=gray!60] at (-26.25,0) {}; \node[et, gray, anchor=south east] at (-30,3) {$O_L$};
+  \node[wyb, fill=gray!60] at (-160.11,-120.34) {}; \node[et, gray, anchor=east] at (-166,-120) {$E_L$};
   % łuki okręgów
-  \draw[okr] (26.5,0) ++(-155:181) arc[start angle=-155, end angle=-30, radius=181];
+  \draw[okr] (26.25,0) ++(-155:180) arc[start angle=-155, end angle=-30, radius=180];
   \draw[okr] (0.5,-328.6) ++(40:263) arc[start angle=40, end angle=130, radius=263];
   % drugie rozwiązanie (odrzucone)
-  \draw[gray, thin, dashed] (26.5,0) -- (-125.75,-97.88) -- (0.5,-328.6);
-  \node[odrz] at (-125.75,-97.88) {};
+  \draw[gray, thin, dashed] (26.25,0) -- (-125.05,-97.50) -- (0.5,-328.6);
+  \node[odrz] at (-125.05,-97.50) {};
   \node[et, gray, anchor=north west, align=left, fill=white] at (-100,-112) {$E_R'$ (odrzucone)};
   % wybrane rozwiązanie
-  \draw[czlon] (26.5,0) -- node[et, above, sloped, midway]{$A$} (161.46,-120.61) -- node[et, above, sloped, midway]{$B$} (0.5,-328.6);
+  \draw[czlon] (26.25,0) -- node[et, above, sloped, midway]{$A$} (160.52,-119.88) -- node[et, above, sloped, midway]{$B$} (0.5,-328.6);
   \draw[thick, dashed] (0.5,-328.6) -- (0.5,-403.9);
-  \node[wyb] at (26.5,0) {}; \node[et, anchor=south west] at (30,3) {$O_R$};
-  \node[wyb] at (161.46,-120.61) {}; \node[et, anchor=west] at (168,-120) {$E_R$ (wybrane)};
+  \node[wyb] at (26.25,0) {}; \node[et, anchor=south west] at (30,3) {$O_R$};
+  \node[wyb] at (160.52,-119.88) {}; \node[et, anchor=west] at (167,-120) {$E_R$ (wybrane)};
   \node[wyb] at (0.5,-328.6) {}; \node[et, anchor=north west] at (8,-322) {$P$};
   \node[wyb, fill=white, draw=black, thick] at (0.5,-403.9) {}; \node[et, anchor=north west] at (8,-400) {stopa $S$};
   % oznaczenia okręgów
   \node[et, gray, anchor=west, align=left] at (192,-88) {okrąg o środku $O_R$,\\ promień $A$};
   \node[et, gray, anchor=west, align=left] at (208,-170) {okrąg o środku $P$,\\ promień $B$};
   % rozstaw
-  \draw[<->,>=Stealth] (-26.5,22) -- node[et, above]{$C$} (26.5,22);
+  \draw[<->,>=Stealth] (-26.25,22) -- node[et, above]{$C$} (26.25,22);
   \end{tikzpicture}
   \caption{Wyznaczanie położenia kolana w płaszczyźnie nogi jako przecięcia okręgów o promieniach $A$ i $B$ oraz wybór rozwiązania z kolanem skierowanym na zewnątrz (linie przerywane przy $E_R'$ -- drugie, odrzucane rozwiązanie).}
   \label{fig:kinematyka_okregi}
@@ -393,7 +393,7 @@ zawiniętego do przedziału $(-\pi,\pi]$. Gdy żaden z punktów nie istnieje, cz
 
 Zadawane jest położenie stopy $S$, a nie przegubu $P$. Środek kuli stopy jest przesunięty względem $P$ o stały wektor $\mathbf{o}$ o długości $d_S$ (tabela~\ref{tab:wymiary_nogi}), który obraca się razem z łydką, dlatego $P$ wyznaczane jest iteracyjnie. Zaczynając od $P=S-\mathbf{o}$, w każdej iteracji liczone jest kolano $E_R$, kąt obrotu łydki $\varepsilon=\operatorname{atan2}(P_w-E_{R,w},\,P_u-E_{R,u})-\varepsilon^{\mathrm{dom}}$, a następnie $P = S-\mathbf{Q}(\varepsilon)\,\mathbf{o}$, gdzie $\mathbf{Q}(\varepsilon)$ jest macierzą obrotu. Trzy iteracje wystarczają: dla kilku testowych położeń stopy wynik różnił się od rozwiązania po 30 iteracjach o mniej niż $0{,}2$~mm. Po ustaleniu $P$ liczone są kąty $\sigma_R$ i $\sigma_L$.
 
-Kąty serw ud wynikają z kątów geometrycznych jako
+Serwomechanizm uda przedniego (F) napędza udo o osi $O_R$, a serwomechanizm uda tylnego (T) udo o osi $O_L$, dlatego kąt $\sigma_R$ dotyczy serwa F, a kąt $\sigma_L$ serwa T. Kąty serw ud wynikają z kątów geometrycznych jako
 $\sigma_{\mathrm{serwa}}=90^\circ+z\,\sigma_i$, gdzie $z=\pm1$ zależy od strony robota (lewa/prawa).
 Kąt biodra $\gamma$ wynika z bocznego przesunięcia $\Delta$ stopy względem biodra: $\gamma=\operatorname{atan}(\Delta/H_{\mathrm{b}})$,
 gdzie $H_{\mathrm{b}}$ jest wysokością biodra nad stopą, a znak odpowiada stronie nogi.
