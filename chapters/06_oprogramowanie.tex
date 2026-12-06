@@ -178,27 +178,157 @@ Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego: p
 
 W celu sprawdzenia, czy takie rozwiązanie zapewnia wystarczającą dokładność, zbadano powtarzalność i dokładność pozycjonowania serwomechanizmów przy użyciu zewnętrznych enkoderów magnetycznych AS5600. Układ ma 12-bitową rozdzielczość (4096 wartości na obrót, czyli ok. $0{,}088^\circ$), a jego magnes osadzono na ruchomym elemencie nogi. Wszystkie układy mają ten sam adres na magistrali I$^2$C, dlatego każde Pico odczytuje sześć enkoderów (po jednym na serwomechanizm) za pośrednictwem multipleksera TCA9548A: przed odczytem wybierany jest kanał multipleksera, następnie sprawdzany jest rejestr statusu (czy wykryto magnes), a dopiero potem odczytywany jest 12-bitowy kąt. Błąd magistrali lub brak magnesu są sygnalizowane osobnymi wartościami zwracanymi w ramce \texttt{E}. Kąt przegubu wyznaczany jest względem zapisanego położenia zerowego, z uwzględnieniem przejścia przez granicę zakresu $0$--$360^\circ$.
 
-\opis{OPIS PROCEDURY POMIAROWEJ -- UZUPEŁNIĆ PO POMIARACH: które przeguby i jakie zadane kąty, ile powtórzeń każdego położenia, z którego kierunku dochodzono do położenia zadanego (z obu, aby wyznaczyć histerezę), czy robot był obciążony, jak definiowane są: dokładność (średnia różnica między kątem zadanym a zmierzonym), powtarzalność (odchylenie standardowe lub rozstęp wyników dla tego samego zadanego kąta) oraz histereza (różnica położeń po dojściu z przeciwnych kierunków).}
+Pomiar wykonano dla wszystkich czterech nóg (PL, PP, TL, TP), osobno dla każdego z trzech serwomechanizmów nogi: biodra oraz dwóch serwomechanizmów uda (F i T). Noga wisiała swobodnie, bez obciążenia, ze stopą uniesioną względem pozycji stania, a pozostałe dwa serwomechanizmy utrzymywały pozycję bazową. Serwomechanizm wychylano wokół pozycji bazowej o $\pm15^\circ$ (biodro) oraz o amplitudę od $\pm13^\circ$ do $\pm25^\circ$ (uda), dobraną dla każdej nogi tak, aby wszystkie punkty mieściły się w dozwolonym obszarze roboczym. W każdym przebiegu dojeżdżano kolejno do dziewięciu punktów o kątach $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$, gdzie $A$ oznacza amplitudę, dzięki czemu punkty $-A/2$, $0$ i $+A/2$ osiągano z obu kierunków. Po dojechaniu do punktu przez $1{,}5$~s odczytywano enkodery z częstotliwością ok.\ 20~Hz, a do analizy użyto średniej z odczytów po ustaleniu się położenia ($0{,}5$~s od dojazdu). Cały przebieg powtórzono dwukrotnie dla czterech prędkości zmiany kąta: 5, 10, 20 i $30^\circ/\mathrm{s}$ (ostatnia jest maksymalną prędkością narzucaną przez oprogramowanie Pico), co daje 72 położenia dla każdego przegubu.
+
+Enkoder nie jest zamocowany współosiowo z wałkiem serwomechanizmu, lecz mierzy kąt elementu nogi kinematycznie z nim związanego, dlatego jego odczyt zmienia się proporcjonalnie do zadanego kąta ze współczynnikiem $|k|<1$. Współczynnik ten wyznaczono dla każdego przegubu regresją liniową odczytu względem kąta zadanego, a odczyty przeliczono na kąt serwomechanizmu dzieląc je przez $|k|$. Wszystkie podane niżej błędy dotyczą więc kąta serwomechanizmu. Błąd położenia określono jako odchylenie standardowe różnicy między kątem przeliczonym a zadanym po usunięciu przesunięcia i skalowania, czyli łącznie z nieliniowością i histerezą. Histerezę zdefiniowano jako różnicę średnich odczytów w tym samym punkcie ($-A/2$, $0$, $+A/2$) po dojechaniu z przeciwnych kierunków, a powtarzalność jako różnicę średnich odczytów w tym samym punkcie, przy tej samej prędkości i kierunku dojazdu, między dwoma powtórzeniami.
 
 Wyniki pomiarów zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
 
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Wyniki pomiarów dokładności i powtarzalności pozycjonowania serwomechanizmów na podstawie odczytów enkoderów.}
+  \caption{Wyniki pomiarów dokładności i powtarzalności pozycjonowania serwomechanizmów w stopniach kąta serwomechanizmu: współczynnik skalowania enkodera $|k|$, błąd położenia (odchylenie standardowe po usunięciu przesunięcia i skalowania), histereza oraz powtarzalność (wartość średnia / maksymalna).}
   \label{tab:dokladnosc_serw}
-  \begin{tabular}{@{} l c c c c @{}}
+  \begin{tabular}{@{} l l c c c c @{}}
     \toprule
-    Przegub & Liczba pomiarów & Błąd średni [$^\circ$] & Powtarzalność [$^\circ$] & Histereza [$^\circ$] \\
+    Noga & Przegub & $|k|$ & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
     \midrule
-    Biodro  & -- & -- & -- & -- \\
-    Udo     & -- & -- & -- & -- \\
-    Łydka   & -- & -- & -- & -- \\
+    PL & Biodro & 0,73 & 2,04 & 3,60 / 5,58 & 0,22 / 1,18 \\
+     & Udo F & 0,84 & 0,19 & 0,11 / 0,40 & 0,08 / 0,42 \\
+     & Udo T & 0,48 & 0,54 & 0,42 / 0,95 & 0,16 / 0,68 \\
+    \midrule
+    PP & Biodro & 0,73 & 1,99 & 3,56 / 5,64 & 0,14 / 1,21 \\
+     & Udo F & 0,84 & 0,16 & 0,12 / 0,57 & 0,07 / 0,31 \\
+     & Udo T & 0,47 & 0,59 & 0,54 / 1,29 & 0,15 / 0,67 \\
+    \midrule
+    TL & Biodro & 0,77 & 1,15 & 2,34 / 2,90 & 0,13 / 0,80 \\
+     & Udo F & 0,80 & 0,44 & 0,47 / 1,42 & 0,22 / 1,20 \\
+     & Udo T & 0,42 & 2,60 & 1,46 / 1,89 & 0,31 / 1,19 \\
+    \midrule
+    TP & Biodro & 0,80 & 0,74 & 0,81 / 1,31 & 0,13 / 0,46 \\
+     & Udo F & 0,73 & 3,32 & 1,70 / 6,32 & 0,72 / 6,42 \\
+     & Udo T & 0,85 & 1,08 & 0,96 / 2,29 & 0,68 / 3,55 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\opis{WNIOSKI Z POMIARÓW -- UZUPEŁNIĆ: największe zmierzone błędy w odniesieniu do dokładności wymaganej przy chodzie (jak taki błąd przekłada się na błąd położenia stopy dla ud 181~mm i łydki 263~mm), uzasadnienie, że przy tak małych błędach stałe zamontowanie enkoderów na robocie i zamykanie zewnętrznej pętli położenia nie jest potrzebne. Enkodery pozostały narzędziem pomiarowym, a w sterowaniu chodem nie biorą udziału.}
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=0.55cm,>=Stealth,
+      os/.style={thick}, siatka/.style={gray!40,very thin},
+      etyk/.style={font=\footnotesize}, slup/.style={draw,thin}]
+  \draw[siatka] (0,0) -- (6.3,0);
+  \node[etyk,left] at (0,0) {0};
+  \draw[siatka] (0,1) -- (6.3,1);
+  \node[etyk,left] at (0,1) {1};
+  \draw[siatka] (0,2) -- (6.3,2);
+  \node[etyk,left] at (0,2) {2};
+  \draw[siatka] (0,3) -- (6.3,3);
+  \node[etyk,left] at (0,3) {3};
+  \draw[siatka] (0,4) -- (6.3,4);
+  \node[etyk,left] at (0,4) {4};
+  \draw[siatka] (0,5) -- (6.3,5);
+  \node[etyk,left] at (0,5) {5};
+  \draw[siatka] (0,6) -- (6.3,6);
+  \node[etyk,left] at (0,6) {6};
+  \draw[siatka] (0,7) -- (6.3,7);
+  \node[etyk,left] at (0,7) {7};
+  \draw[os] (0,0) -- (6.3,0);
+  \draw[os] (0,0) -- (0,7);
+  \node[etyk,above] at (3.15,7.2) {Histereza [$^\circ$]};
+  \path[slup,fill=white] (0.30,0) rectangle (0.70,3.597);
+  \draw[thick] (0.34,5.575) -- (0.66,5.575);
+  \path[slup,fill=gray!35] (0.70,0) rectangle (1.10,3.556);
+  \draw[thick] (0.74,5.642) -- (1.06,5.642);
+  \path[slup,fill=gray!70] (1.10,0) rectangle (1.50,2.343);
+  \draw[thick] (1.14,2.902) -- (1.46,2.902);
+  \path[slup,pattern=north east lines] (1.50,0) rectangle (1.90,0.813);
+  \draw[thick] (1.54,1.315) -- (1.86,1.315);
+  \node[etyk,below] at (1.10,0) {Biodro};
+  \path[slup,fill=white] (2.30,0) rectangle (2.70,0.107);
+  \draw[thick] (2.34,0.399) -- (2.66,0.399);
+  \path[slup,fill=gray!35] (2.70,0) rectangle (3.10,0.115);
+  \draw[thick] (2.74,0.568) -- (3.06,0.568);
+  \path[slup,fill=gray!70] (3.10,0) rectangle (3.50,0.470);
+  \draw[thick] (3.14,1.420) -- (3.46,1.420);
+  \path[slup,pattern=north east lines] (3.50,0) rectangle (3.90,1.705);
+  \draw[thick] (3.54,6.319) -- (3.86,6.319);
+  \node[etyk,below] at (3.10,0) {Udo F};
+  \path[slup,fill=white] (4.30,0) rectangle (4.70,0.420);
+  \draw[thick] (4.34,0.947) -- (4.66,0.947);
+  \path[slup,fill=gray!35] (4.70,0) rectangle (5.10,0.543);
+  \draw[thick] (4.74,1.294) -- (5.06,1.294);
+  \path[slup,fill=gray!70] (5.10,0) rectangle (5.50,1.459);
+  \draw[thick] (5.14,1.886) -- (5.46,1.886);
+  \path[slup,pattern=north east lines] (5.50,0) rectangle (5.90,0.962);
+  \draw[thick] (5.54,2.286) -- (5.86,2.286);
+  \node[etyk,below] at (5.10,0) {Udo T};
+  \draw[siatka] (7.4,0) -- (13.7,0);
+  \node[etyk,left] at (7.4,0) {0};
+  \draw[siatka] (7.4,1) -- (13.7,1);
+  \node[etyk,left] at (7.4,1) {1};
+  \draw[siatka] (7.4,2) -- (13.7,2);
+  \node[etyk,left] at (7.4,2) {2};
+  \draw[siatka] (7.4,3) -- (13.7,3);
+  \node[etyk,left] at (7.4,3) {3};
+  \draw[siatka] (7.4,4) -- (13.7,4);
+  \node[etyk,left] at (7.4,4) {4};
+  \draw[siatka] (7.4,5) -- (13.7,5);
+  \node[etyk,left] at (7.4,5) {5};
+  \draw[siatka] (7.4,6) -- (13.7,6);
+  \node[etyk,left] at (7.4,6) {6};
+  \draw[siatka] (7.4,7) -- (13.7,7);
+  \node[etyk,left] at (7.4,7) {7};
+  \draw[os] (7.4,0) -- (13.7,0);
+  \draw[os] (7.4,0) -- (7.4,7);
+  \node[etyk,above] at (10.55,7.2) {Powtarzalność [$^\circ$]};
+  \path[slup,fill=white] (7.70,0) rectangle (8.10,0.220);
+  \draw[thick] (7.74,1.182) -- (8.06,1.182);
+  \path[slup,fill=gray!35] (8.10,0) rectangle (8.50,0.138);
+  \draw[thick] (8.14,1.206) -- (8.46,1.206);
+  \path[slup,fill=gray!70] (8.50,0) rectangle (8.90,0.133);
+  \draw[thick] (8.54,0.797) -- (8.86,0.797);
+  \path[slup,pattern=north east lines] (8.90,0) rectangle (9.30,0.134);
+  \draw[thick] (8.94,0.462) -- (9.26,0.462);
+  \node[etyk,below] at (8.50,0) {Biodro};
+  \path[slup,fill=white] (9.70,0) rectangle (10.10,0.080);
+  \draw[thick] (9.74,0.421) -- (10.06,0.421);
+  \path[slup,fill=gray!35] (10.10,0) rectangle (10.50,0.068);
+  \draw[thick] (10.14,0.309) -- (10.46,0.309);
+  \path[slup,fill=gray!70] (10.50,0) rectangle (10.90,0.215);
+  \draw[thick] (10.54,1.204) -- (10.86,1.204);
+  \path[slup,pattern=north east lines] (10.90,0) rectangle (11.30,0.723);
+  \draw[thick] (10.94,6.418) -- (11.26,6.418);
+  \node[etyk,below] at (10.50,0) {Udo F};
+  \path[slup,fill=white] (11.70,0) rectangle (12.10,0.161);
+  \draw[thick] (11.74,0.680) -- (12.06,0.680);
+  \path[slup,fill=gray!35] (12.10,0) rectangle (12.50,0.145);
+  \draw[thick] (12.14,0.668) -- (12.46,0.668);
+  \path[slup,fill=gray!70] (12.50,0) rectangle (12.90,0.311);
+  \draw[thick] (12.54,1.194) -- (12.86,1.194);
+  \path[slup,pattern=north east lines] (12.90,0) rectangle (13.30,0.676);
+  \draw[thick] (12.94,3.554) -- (13.26,3.554);
+  \node[etyk,below] at (12.50,0) {Udo T};
+  \path[slup,fill=white] (1.4,-1.9) rectangle (1.7999999999999998,-1.2);
+  \node[etyk,right] at (1.8499999999999999,-1.55) {PL};
+  \path[slup,fill=gray!35] (3.0999999999999996,-1.9) rectangle (3.4999999999999996,-1.2);
+  \node[etyk,right] at (3.55,-1.55) {PP};
+  \path[slup,fill=gray!70] (4.8,-1.9) rectangle (5.2,-1.2);
+  \node[etyk,right] at (5.25,-1.55) {TL};
+  \path[slup,pattern=north east lines] (6.5,-1.9) rectangle (6.9,-1.2);
+  \node[etyk,right] at (6.95,-1.55) {TP};
+  \draw[thick] (8.9,-1.55) -- (9.4,-1.55);
+  \node[etyk,right] at (9.45,-1.55) {wartość maksymalna};
+  \end{tikzpicture}
+  \caption{Histereza (po lewej) i powtarzalność (po prawej) pozycjonowania serwomechanizmów biodra oraz ud F i T czterech nóg, podane w stopniach kąta serwomechanizmu. Słupki przedstawiają wartość średnią ze wszystkich prędkości i punktów pomiarowych, a poziome znaczniki --- wartość maksymalną.}
+  \label{fig:dokladnosc_serw}
+\end{figure}
+
+Histereza i powtarzalność nie rosną ze wzrostem prędkości (średnia histereza dla wszystkich przegubów wynosi $1{,}4^\circ$ przy $5^\circ/\mathrm{s}$ i $1{,}0^\circ$ przy $30^\circ/\mathrm{s}$), a odczyty w trzymaniu są stabilne w granicach rozdzielczości enkodera ($0{,}09^\circ$), co oznacza, że błędy mają źródło mechaniczne, a nie pomiarowe. Najmniejsze błędy ma serwomechanizm uda F: w trzech nogach (PL, PP, TL) średnia histereza nie przekracza $0{,}5^\circ$, a powtarzalność $1{,}2^\circ$. Dla uda T średnia histereza wynosi od $0{,}4^\circ$ do $1{,}5^\circ$ (maksymalnie $2{,}3^\circ$), a powtarzalność nie przekracza $1{,}2^\circ$ poza nogą TP. Największą histerezę ma serwomechanizm biodra: średnio od $0{,}8^\circ$ w nodze TP do $3{,}6^\circ$ w nogach przednich, a maksymalnie $5{,}6^\circ$, przy powtarzalności nieprzekraczającej $1{,}2^\circ$. Stała, niezależna od prędkości histereza o takiej wielkości wskazuje na luz lub strefę nieczułości serwomechanizmu, a nie na błąd o charakterze losowym. W nodze TP największe wartości powtarzalności ($6{,}4^\circ$ dla uda F i $3{,}6^\circ$ dla uda T) pochodzą z pojedynczych punktów przy prędkościach 20 i $30^\circ/\mathrm{s}$ i największych amplitudach ($23^\circ$ i $25^\circ$), w których serwomechanizm nie ustalił położenia w czasie pomiaru. Dla uda T w nodze TL zależność odczytu od kąta zadanego nie jest liniowa (błąd położenia $2{,}6^\circ$), co należy wiązać z geometrią mocowania enkodera.
+
+Dla orientacji, błąd kąta $1^\circ$ odpowiada przesunięciu stopy o ok.\ $5$~mm przy odległości stopy od osi obrotu rzędu $300$~mm, zatem powtarzalność rzędu $1^\circ$ daje błąd położenia stopy rzędu kilku milimetrów, a średnia histereza biodra w nogach przednich ($3{,}6^\circ$) około $2$~cm.
+
+\opis{UZUPEŁNIĆ: odniesienie zmierzonych błędów do wymaganej dokładności przy chodzie (np.\ wysokość podniesienia stopy i długość kroku w sekwencji z rozdziału~\ref{chap:testy}) oraz uzasadnienie, że nie jest potrzebne stałe zamontowanie enkoderów i zamykanie zewnętrznej pętli położenia. Enkodery pozostały narzędziem pomiarowym i w sterowaniu chodem nie biorą udziału.}
 
 \section{Kinematyka odwrotna i obszar roboczy nóg}
 \label{sec:kinematyka_implementacja}
