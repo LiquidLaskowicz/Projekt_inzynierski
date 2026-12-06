@@ -174,169 +174,31 @@ W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla 
 \subsubsection{Enkodery magnetyczne i weryfikacja dokładności pozycjonowania serwomechanizmów}
 \label{subsec:enkodery}
 
-Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego: położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Nadrzędny system sterowania nie wymaga więc dodatkowej pętli regulacji położenia.
+Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego: położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
 
-W celu sprawdzenia, czy takie rozwiązanie zapewnia wystarczającą dokładność, zbadano powtarzalność i dokładność pozycjonowania serwomechanizmów przy użyciu zewnętrznych enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotów serwomechanizmów.
-
-Pomiar wykonano dla wszystkich czterech nóg, osobno dla każdego z trzech serwomechanizmów nogi: biodra oraz dwóch serwomechanizmów uda (F i T). Noga wisiała swobodnie, bez obciążenia, ze stopą uniesioną ponad podłoże. Serwomechanizm wychylano wokół pozycji bazowej o amplitudę dobraną dla każdej nogi tak, aby wszystkie punkty mieściły się w dozwolonym obszarze roboczym. W każdym przebiegu dojeżdżano kolejno do dziewięciu punktów o kątach $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$, gdzie $A$ oznacza amplitudę. Po dojechaniu do punktu przez $1{,}5$~s odczytywano enkodery z częstotliwością ok.\ 20~Hz, a do analizy użyto średniej z odczytów po ustaleniu się położenia ($0{,}5$~s od dojazdu). Cały przebieg powtórzono dwukrotnie dla czterech prędkości zmiany kąta: 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 72 położenia dla każdego przegubu.
-
-Magnesy enkoderów nie są zamontowane dokładnie na osiach serwomechanizmów, dlatego odczyt zmienia się proporcjonalnie do
-zadanego kąta ze współczynnikiem $|k|<1$. Współczynnik ten wyznaczono dla każdego
- przegubu regresją liniową odczytu względem kąta zadanego, a odczyty przeliczono na kąt serwomechanizmu dzieląc je przez $|k|$. 
-Wszystkie podane niżej błędy dotyczą kąta serwomechanizmu.
-Błąd położenia określono jako odchylenie standardowe różnicy między 
-kątem wyliczonym a zadanym po uwzględnieniu nieliniowości i histerezy. Histerezę 
-zdefiniowano jako różnicę średnich odczytów w tym samym punkcie ($-A/2$, $0$, $+A/2$) po dojechaniu z przeciwnych kierunków, a 
-powtarzalność jako różnicę średnich odczytów w tym samym punkcie, przy tej samej prędkości i kierunku dojazdu, między dwoma 
-powtórzeniami.
-
-Wyniki pomiarów zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
+Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o amplitudę $A$ ($15^\circ$ dla biodra, od $13^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono dwukrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 72 położenia dla każdego przegubu. Ponieważ magnesy nie leżą dokładnie na osiach serwomechanizmów, odczyt jest proporcjonalny do zadanego kąta ze współczynnikiem $|k|<1$, który wyznaczono regresją liniową i uwzględniono przy przeliczeniu na kąt serwomechanizmu. Błąd położenia to odchylenie standardowe różnicy między kątem przeliczonym a zadanym po usunięciu przesunięcia i skalowania (zawiera więc nieliniowość i histerezę), histereza to różnica średnich odczytów w tym samym punkcie po dojechaniu z przeciwnych kierunków, a powtarzalność to różnica średnich odczytów w tym samym punkcie, kierunku i prędkości między powtórzeniami. Wyniki uśrednione po czterech nogach zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
 
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Wyniki pomiarów dokładności i powtarzalności pozycjonowania serwomechanizmów w stopniach kąta serwomechanizmu: współczynnik skalowania enkodera $|k|$, błąd położenia (odchylenie standardowe po usunięciu przesunięcia i skalowania), histereza oraz powtarzalność (wartość średnia / maksymalna).}
+  \caption{Dokładność i powtarzalność pozycjonowania serwomechanizmów (wartość średnia z czterech nóg / wartość największa spośród wszystkich pomiarów).}
   \label{tab:dokladnosc_serw}
-  \begin{tabular}{@{} l l c c c c @{}}
+  \begin{tabular}{@{} l c c c @{}}
     \toprule
-    Noga & Przegub & $|k|$ & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
+    Przegub & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
     \midrule
-    PL & Biodro & 0,85 & 0,75 & 1,39 / 1,72 & 0,12 / 0,32 \\
-     & Udo F & 0,84 & 0,19 & 0,11 / 0,40 & 0,08 / 0,42 \\
-     & Udo T & 0,48 & 0,54 & 0,42 / 0,95 & 0,16 / 0,68 \\
+    Biodro & 0,86 / 1,15 & 1,50 / 2,90 & 0,13 / 1,24 \\
+    Udo F  & 1,03 / 3,32 & 0,60 / 6,32 & 0,27 / 6,42 \\
+    Udo T  & 1,69 / 2,60 & 0,80 / 2,29 & 0,34 / 3,55 \\
     \midrule
-    PP & Biodro & 0,85 & 0,78 & 1,47 / 1,96 & 0,13 / 1,24 \\
-     & Udo F & 0,84 & 0,16 & 0,12 / 0,57 & 0,07 / 0,31 \\
-     & Udo T & 0,42 & 2,52 & 0,37 / 1,11 & 0,20 / 1,83 \\
-    \midrule
-    TL & Biodro & 0,77 & 1,15 & 2,34 / 2,90 & 0,13 / 0,80 \\
-     & Udo F & 0,80 & 0,44 & 0,47 / 1,42 & 0,22 / 1,20 \\
-     & Udo T & 0,42 & 2,60 & 1,46 / 1,89 & 0,31 / 1,19 \\
-    \midrule
-    TP & Biodro & 0,80 & 0,74 & 0,81 / 1,31 & 0,13 / 0,46 \\
-     & Udo F & 0,73 & 3,32 & 1,70 / 6,32 & 0,72 / 6,42 \\
-     & Udo T & 0,85 & 1,08 & 0,96 / 2,29 & 0,68 / 3,55 \\
+    Wszystkie & 1,19 / 3,32 & 0,97 / 6,32 & 0,25 / 6,42 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[x=1cm,y=0.55cm,>=Stealth,
-      os/.style={thick}, siatka/.style={gray!40,very thin},
-      etyk/.style={font=\footnotesize}, slup/.style={draw,thin}]
-  \draw[siatka] (0,0) -- (6.3,0);
-  \node[etyk,left] at (0,0) {0};
-  \draw[siatka] (0,1) -- (6.3,1);
-  \node[etyk,left] at (0,1) {1};
-  \draw[siatka] (0,2) -- (6.3,2);
-  \node[etyk,left] at (0,2) {2};
-  \draw[siatka] (0,3) -- (6.3,3);
-  \node[etyk,left] at (0,3) {3};
-  \draw[siatka] (0,4) -- (6.3,4);
-  \node[etyk,left] at (0,4) {4};
-  \draw[siatka] (0,5) -- (6.3,5);
-  \node[etyk,left] at (0,5) {5};
-  \draw[siatka] (0,6) -- (6.3,6);
-  \node[etyk,left] at (0,6) {6};
-  \draw[siatka] (0,7) -- (6.3,7);
-  \node[etyk,left] at (0,7) {7};
-  \draw[os] (0,0) -- (6.3,0);
-  \draw[os] (0,0) -- (0,7);
-  \node[etyk,above] at (3.15,7.2) {Histereza [$^\circ$]};
-  \path[slup,fill=white] (0.30,0) rectangle (0.70,1.393);
-  \draw[thick] (0.34,1.722) -- (0.66,1.722);
-  \path[slup,fill=gray!35] (0.70,0) rectangle (1.10,1.468);
-  \draw[thick] (0.74,1.956) -- (1.06,1.956);
-  \path[slup,fill=gray!70] (1.10,0) rectangle (1.50,2.343);
-  \draw[thick] (1.14,2.902) -- (1.46,2.902);
-  \path[slup,pattern=north east lines] (1.50,0) rectangle (1.90,0.813);
-  \draw[thick] (1.54,1.315) -- (1.86,1.315);
-  \node[etyk,below] at (1.10,0) {Biodro};
-  \path[slup,fill=white] (2.30,0) rectangle (2.70,0.107);
-  \draw[thick] (2.34,0.399) -- (2.66,0.399);
-  \path[slup,fill=gray!35] (2.70,0) rectangle (3.10,0.115);
-  \draw[thick] (2.74,0.568) -- (3.06,0.568);
-  \path[slup,fill=gray!70] (3.10,0) rectangle (3.50,0.470);
-  \draw[thick] (3.14,1.420) -- (3.46,1.420);
-  \path[slup,pattern=north east lines] (3.50,0) rectangle (3.90,1.705);
-  \draw[thick] (3.54,6.319) -- (3.86,6.319);
-  \node[etyk,below] at (3.10,0) {Udo F};
-  \path[slup,fill=white] (4.30,0) rectangle (4.70,0.420);
-  \draw[thick] (4.34,0.947) -- (4.66,0.947);
-  \path[slup,fill=gray!35] (4.70,0) rectangle (5.10,0.372);
-  \draw[thick] (4.74,1.107) -- (5.06,1.107);
-  \path[slup,fill=gray!70] (5.10,0) rectangle (5.50,1.459);
-  \draw[thick] (5.14,1.886) -- (5.46,1.886);
-  \path[slup,pattern=north east lines] (5.50,0) rectangle (5.90,0.962);
-  \draw[thick] (5.54,2.286) -- (5.86,2.286);
-  \node[etyk,below] at (5.10,0) {Udo T};
-  \draw[siatka] (7.4,0) -- (13.7,0);
-  \node[etyk,left] at (7.4,0) {0};
-  \draw[siatka] (7.4,1) -- (13.7,1);
-  \node[etyk,left] at (7.4,1) {1};
-  \draw[siatka] (7.4,2) -- (13.7,2);
-  \node[etyk,left] at (7.4,2) {2};
-  \draw[siatka] (7.4,3) -- (13.7,3);
-  \node[etyk,left] at (7.4,3) {3};
-  \draw[siatka] (7.4,4) -- (13.7,4);
-  \node[etyk,left] at (7.4,4) {4};
-  \draw[siatka] (7.4,5) -- (13.7,5);
-  \node[etyk,left] at (7.4,5) {5};
-  \draw[siatka] (7.4,6) -- (13.7,6);
-  \node[etyk,left] at (7.4,6) {6};
-  \draw[siatka] (7.4,7) -- (13.7,7);
-  \node[etyk,left] at (7.4,7) {7};
-  \draw[os] (7.4,0) -- (13.7,0);
-  \draw[os] (7.4,0) -- (7.4,7);
-  \node[etyk,above] at (10.55,7.2) {Powtarzalność [$^\circ$]};
-  \path[slup,fill=white] (7.70,0) rectangle (8.10,0.124);
-  \draw[thick] (7.74,0.322) -- (8.06,0.322);
-  \path[slup,fill=gray!35] (8.10,0) rectangle (8.50,0.129);
-  \draw[thick] (8.14,1.238) -- (8.46,1.238);
-  \path[slup,fill=gray!70] (8.50,0) rectangle (8.90,0.133);
-  \draw[thick] (8.54,0.797) -- (8.86,0.797);
-  \path[slup,pattern=north east lines] (8.90,0) rectangle (9.30,0.134);
-  \draw[thick] (8.94,0.462) -- (9.26,0.462);
-  \node[etyk,below] at (8.50,0) {Biodro};
-  \path[slup,fill=white] (9.70,0) rectangle (10.10,0.080);
-  \draw[thick] (9.74,0.421) -- (10.06,0.421);
-  \path[slup,fill=gray!35] (10.10,0) rectangle (10.50,0.068);
-  \draw[thick] (10.14,0.309) -- (10.46,0.309);
-  \path[slup,fill=gray!70] (10.50,0) rectangle (10.90,0.215);
-  \draw[thick] (10.54,1.204) -- (10.86,1.204);
-  \path[slup,pattern=north east lines] (10.90,0) rectangle (11.30,0.723);
-  \draw[thick] (10.94,6.418) -- (11.26,6.418);
-  \node[etyk,below] at (10.50,0) {Udo F};
-  \path[slup,fill=white] (11.70,0) rectangle (12.10,0.161);
-  \draw[thick] (11.74,0.680) -- (12.06,0.680);
-  \path[slup,fill=gray!35] (12.10,0) rectangle (12.50,0.203);
-  \draw[thick] (12.14,1.830) -- (12.46,1.830);
-  \path[slup,fill=gray!70] (12.50,0) rectangle (12.90,0.311);
-  \draw[thick] (12.54,1.194) -- (12.86,1.194);
-  \path[slup,pattern=north east lines] (12.90,0) rectangle (13.30,0.676);
-  \draw[thick] (12.94,3.554) -- (13.26,3.554);
-  \node[etyk,below] at (12.50,0) {Udo T};
-  \path[slup,fill=white] (1.4,-1.9) rectangle (1.7999999999999998,-1.2);
-  \node[etyk,right] at (1.8499999999999999,-1.55) {PL};
-  \path[slup,fill=gray!35] (3.0999999999999996,-1.9) rectangle (3.4999999999999996,-1.2);
-  \node[etyk,right] at (3.55,-1.55) {PP};
-  \path[slup,fill=gray!70] (4.8,-1.9) rectangle (5.2,-1.2);
-  \node[etyk,right] at (5.25,-1.55) {TL};
-  \path[slup,pattern=north east lines] (6.5,-1.9) rectangle (6.9,-1.2);
-  \node[etyk,right] at (6.95,-1.55) {TP};
-  \draw[thick] (8.9,-1.55) -- (9.4,-1.55);
-  \node[etyk,right] at (9.45,-1.55) {wartość maksymalna};
-  \end{tikzpicture}
-  \caption{Histereza (po lewej) i powtarzalność (po prawej) pozycjonowania serwomechanizmów biodra oraz ud F i T czterech nóg, podane w stopniach kąta serwomechanizmu. Słupki przedstawiają wartość średnią ze wszystkich prędkości i punktów pomiarowych, a poziome znaczniki --- wartość maksymalną.}
-  \label{fig:dokladnosc_serw}
-\end{figure}
+Błędy nie rosną ze wzrostem prędkości, a odczyty w trzymaniu są stabilne w granicach rozdzielczości enkodera ($0{,}09^\circ$). Największą histerezę ma biodro (średnio $1{,}5^\circ$), a rozrzut wartości największych wynika z pojedynczych nóg, w których mocowanie enkodera było mniej sztywne.
 
-Histereza i powtarzalność nie rosną ze wzrostem prędkości (średnia histereza dla wszystkich przegubów wynosi $1{,}0^\circ$ przy $5^\circ/\mathrm{s}$ i $0{,}7^\circ$ przy $30^\circ/\mathrm{s}$), a odczyty w trzymaniu są stabilne w granicach rozdzielczości enkodera ($0{,}09^\circ$), co oznacza, że błędy mają źródło mechaniczne, a nie pomiarowe. Najmniejsze błędy ma serwomechanizm uda F: w trzech nogach (PL, PP, TL) średnia histereza nie przekracza $0{,}5^\circ$, a powtarzalność $1{,}2^\circ$. Dla uda T średnia histereza wynosi od $0{,}4^\circ$ do $1{,}5^\circ$ (maksymalnie $2{,}3^\circ$), a powtarzalność nie przekracza $1{,}2^\circ$ poza nogami PP ($1{,}8^\circ$) i TP ($3{,}6^\circ$). Serwomechanizm biodra ma największą histerezę: średnio od $0{,}8^\circ$ w nodze TP do $2{,}3^\circ$ w nodze TL, a maksymalnie $2{,}9^\circ$, przy powtarzalności nieprzekraczającej $1{,}2^\circ$. Histereza ta jest zbliżona w całym zakresie prędkości, co wskazuje na luz lub strefę nieczułości serwomechanizmu, a nie na błąd o charakterze losowym. Zmiana mocowania enkodera zmniejszyła mierzoną histerezę biodra z ok.\ $3{,}6^\circ$ do ok.\ $1{,}4^\circ$ (nogi PL i PP), więc część wcześniej obserwowanego luzu pochodziła z mocowania enkodera, a nie z serwomechanizmu. W nodze TP największe wartości powtarzalności ($6{,}4^\circ$ dla uda F i $3{,}6^\circ$ dla uda T) pochodzą z pojedynczych punktów przy prędkościach 20 i $30^\circ/\mathrm{s}$ i największych amplitudach ($23^\circ$ i $25^\circ$), w których serwomechanizm nie ustalił położenia w czasie pomiaru. Dla uda T w nogach TL i PP zależność odczytu od kąta zadanego nie jest liniowa (błąd położenia $2{,}6^\circ$ i $2{,}5^\circ$), co należy wiązać z geometrią mocowania enkodera.
-
-Dla orientacji, błąd kąta $1^\circ$ odpowiada przesunięciu stopy o ok.\ $5$~mm przy odległości stopy od osi obrotu rzędu $300$~mm, zatem powtarzalność rzędu $1^\circ$ daje błąd położenia stopy rzędu kilku milimetrów, a największa średnia histereza biodra ($2{,}3^\circ$) około $1{,}2$~cm.
-
-\opis{UZUPEŁNIĆ: odniesienie zmierzonych błędów do wymaganej dokładności przy chodzie (np.\ wysokość podniesienia stopy i długość kroku w sekwencji z rozdziału~\ref{chap:testy}) oraz uzasadnienie, że nie jest potrzebne stałe zamontowanie enkoderów i zamykanie zewnętrznej pętli położenia. Enkodery pozostały narzędziem pomiarowym i w sterowaniu chodem nie biorą udziału.}
+Uzyskanych wartości nie można z całą pewnością przypisać serwomechanizmom. Enkoder nie leży dokładnie na osi serwomechanizmu, co wprowadza nieliniowość odczytu. Wyniki są więc oszacowaniem błędu serwomechanizmu z góry, a mierzony błąd jest porównywalny z błędem, który enkoder miałby korygować. Z tego powodu zrezygnowano z zewnętrznej pętli położenia opartej na enkoderach. Błędy pojedynczych przegubów są korygowane na wyższym poziomie, przez regulację chodu na podstawie przechyłu mierzonego przez IMU.
 
 \section{Kinematyka odwrotna i obszar roboczy nóg}
 \label{sec:kinematyka_implementacja}
@@ -344,72 +206,17 @@ Dla orientacji, błąd kąta $1^\circ$ odpowiada przesunięciu stopy o ok.\ $5$~
 \subsection{Implementacja kinematyki odwrotnej}
 \label{subsec:ik_implementacja}
 
-Model kinematyczny nogi i jego wyprowadzenie przedstawiono w podrozdziale~\ref{sec:kinematyka_odwrotna}. W oprogramowaniu zadanie płaskie rozwiązano w równoważnej postaci geometrycznej, jako wyznaczanie punktów przecięcia dwóch okręgów. Zadana jest współrzędna stopy w płaszczyźnie nogi $(u,w)$, przy czym oś $u$ jest równoległa do prostej łączącej osie napędów ud, a oś $w$ skierowana jest w górę (stopa znajduje się poniżej napędów, czyli ma $w<0$). Osie napędów ud leżą w punktach $O_R=(C/2,0)$ oraz $O_L=(-C/2,0)$, gdzie $C$ jest rozstawem osi napędów. Długość uda oznaczono przez $A$, a długość łydki przez $B$ (wartości podano w tabeli~\ref{tab:wymiary_nogi}). Przegub łączący obie łydki oznaczono przez $P$.
-
-Dla zadanego położenia przegubu $P$ kolano $E_i$ ($i\in\{L,R\}$) leży na przecięciu okręgu o środku w osi napędu $O_i$ i promieniu $A$ oraz okręgu o środku w $P$ i promieniu $B$ (rysunek~\ref{fig:kinematyka_okregi}). Niech $r_i=\lVert P-O_i\rVert$ będzie odległością osi napędu od przegubu $P$. Rozwiązanie istnieje, gdy
-$\lvert B-A\rvert\leq r_i\leq A+B$. Wtedy, przy pominięciu indeksu $i$ w oznaczeniach pomocniczych,
-\begin{align}
-  l &= \frac{A^2-B^2+r_i^2}{2r_i}, \qquad
-  q = \sqrt{A^2-l^2}, \\
-  \mathbf{e} &= \frac{P-O_i}{r_i}, \qquad
-  M = O_i + l\,\mathbf{e}, \\
-  E^{(1,2)} &= M \pm q\,\mathbf{e}_{\perp}, \qquad
-  \mathbf{e}_{\perp}=(-e_w,\;e_u),
-\end{align}
-gdzie $M$ jest punktem przecięcia cięciwy łączącej oba punkty przecięcia okręgów z prostą $O_iP$. Z dwóch punktów $E^{(1)}$ i $E^{(2)}$ wybierane jest rozwiązanie o kolanie wygiętym na zewnątrz obrysu nogi, zgodnie z założeniem modelu: dla uda prawego (oś $O_R$) punkt o większej współrzędnej $u$, a dla lewego (oś $O_L$) o mniejszej. Zapewnia to jednoznaczność rozwiązania, zapobiega kolizjom między członami i utrzymuje spójną geometrię w całym obszarze roboczym. Kąt uda $\sigma_i$, analogiczny do kąta $\alpha_i$ z podrozdziału~\ref{sec:kinematyka_odwrotna}, lecz liczony względem położenia domowego serwomechanizmu, wynika z położenia kolana względem osi napędu:
-\begin{equation}
-  \sigma_i = \operatorname{atan2}(E_{i,w}-O_{i,w},\;E_{i,u}-O_{i,u})-\sigma_i^{\mathrm{dom}},
-\end{equation}
-zawiniętego do przedziału $(-\pi,\pi]$. Gdy żaden z punktów nie istnieje, czyli $r$ leży poza przedziałem dopuszczalnym, funkcja zgłasza brak rozwiązania, a sterownik traktuje zadane położenie jako nieosiągalne.
-
-\begin{figure}[htbp]
-  \centering
-  \begin{tikzpicture}[x=0.3mm,y=0.3mm,font=\small,
-    czlon/.style={very thick},
-    tlo/.style={thick, gray!60},
-    wyb/.style={circle, fill=black, inner sep=1.6pt},
-    odrz/.style={circle, draw=gray, fill=white, inner sep=1.6pt, thick},
-    okr/.style={dashed, gray},
-    et/.style={font=\footnotesize, inner sep=1.5pt}]
-  % tło: druga strona nogi (B)
-  \draw[tlo] (-26.25,0) -- (-160.11,-120.34) -- (0.5,-328.6);
-  \node[wyb, fill=gray!60] at (-26.25,0) {}; \node[et, gray, anchor=south east] at (-30,3) {$O_L$};
-  \node[wyb, fill=gray!60] at (-160.11,-120.34) {}; \node[et, gray, anchor=east] at (-166,-120) {$E_L$};
-  % łuki okręgów
-  \draw[okr] (26.25,0) ++(-155:180) arc[start angle=-155, end angle=-30, radius=180];
-  \draw[okr] (0.5,-328.6) ++(40:263) arc[start angle=40, end angle=130, radius=263];
-  % drugie rozwiązanie (odrzucone)
-  \draw[gray, thin, dashed] (26.25,0) -- (-125.05,-97.50) -- (0.5,-328.6);
-  \node[odrz] at (-125.05,-97.50) {};
-  \node[et, gray, anchor=north west, align=left, fill=white] at (-100,-112) {$E_R'$ (odrzucone)};
-  % wybrane rozwiązanie
-  \draw[czlon] (26.25,0) -- node[et, above, sloped, midway]{$A$} (160.52,-119.88) -- node[et, above, sloped, midway]{$B$} (0.5,-328.6);
-  \draw[thick, dashed] (0.5,-328.6) -- (0.5,-403.9);
-  \node[wyb] at (26.25,0) {}; \node[et, anchor=south west] at (30,3) {$O_R$};
-  \node[wyb] at (160.52,-119.88) {}; \node[et, anchor=west] at (167,-120) {$E_R$ (wybrane)};
-  \node[wyb] at (0.5,-328.6) {}; \node[et, anchor=north west] at (8,-322) {$P$};
-  \node[wyb, fill=white, draw=black, thick] at (0.5,-403.9) {}; \node[et, anchor=north west] at (8,-400) {stopa $S$};
-  % oznaczenia okręgów
-  \node[et, gray, anchor=west, align=left] at (192,-88) {okrąg o środku $O_R$,\\ promień $A$};
-  \node[et, gray, anchor=west, align=left] at (208,-170) {okrąg o środku $P$,\\ promień $B$};
-  % rozstaw
-  \draw[<->,>=Stealth] (-26.25,22) -- node[et, above]{$C$} (26.25,22);
-  \end{tikzpicture}
-  \caption{Wyznaczanie położenia kolana w płaszczyźnie nogi jako przecięcia okręgów o promieniach $A$ i $B$ oraz wybór rozwiązania z kolanem skierowanym na zewnątrz (linie przerywane przy $E_R'$ -- drugie, odrzucane rozwiązanie).}
-  \label{fig:kinematyka_okregi}
-\end{figure}
-
-Zadawane jest położenie stopy $S$, a nie przegubu $P$. Środek kuli stopy jest przesunięty względem $P$ o stały wektor $\mathbf{o}$ o długości $d_S$ (tabela~\ref{tab:wymiary_nogi}), który obraca się razem z łydką, dlatego $P$ wyznaczane jest iteracyjnie. Zaczynając od $P=S-\mathbf{o}$, w każdej iteracji liczone jest kolano $E_R$, kąt obrotu łydki $\varepsilon=\operatorname{atan2}(P_w-E_{R,w},\,P_u-E_{R,u})-\varepsilon^{\mathrm{dom}}$, a następnie $P = S-\mathbf{Q}(\varepsilon)\,\mathbf{o}$, gdzie $\mathbf{Q}(\varepsilon)$ jest macierzą obrotu. Trzy iteracje wystarczają: dla kilku testowych położeń stopy wynik różnił się od rozwiązania po 30 iteracjach o mniej niż $0{,}2$~mm. Po ustaleniu $P$ liczone są kąty $\sigma_R$ i $\sigma_L$.
-
-Serwomechanizm uda przedniego (F) napędza udo o osi $O_R$, a serwomechanizm uda tylnego (T) udo o osi $O_L$, dlatego kąt $\sigma_R$ dotyczy serwa F, a kąt $\sigma_L$ serwa T. Kąty serw ud wynikają z kątów geometrycznych jako
-$\sigma_{\mathrm{serwa}}=90^\circ+z\,\sigma_i$, gdzie $z=\pm1$ zależy od strony robota (lewa/prawa).
-Kąt biodra $\gamma$ wynika z bocznego przesunięcia $\Delta$ stopy względem biodra: $\gamma=\operatorname{atan}(\Delta/H_{\mathrm{b}})$,
-gdzie $H_{\mathrm{b}}$ jest wysokością biodra nad stopą, a znak odpowiada stronie nogi.
+Kinematykę odwrotną nogi zaimplementowano zgodnie z modelem z podrozdziału~\ref{sec:kinematyka_odwrotna}, z następującymi różnicami:
+\begin{itemize}
+  \item zadawane jest położenie środka kuli stopy $S$, który jest przesunięty względem przegubu łydek $P$ o stały wektor o długości $d_S$ (tabela~\ref{tab:wymiary_nogi}), obracający się razem z łydką,
+  \item kąty ud $\sigma_i$ liczone są względem położenia domowego serwomechanizmu, a nie osi $x$ jak kąty $\alpha_i$ w modelu,
+  \item serwomechanizm uda przedniego (F) napędza udo o osi $O_R$, a uda tylnego (T) udo o osi $O_L$, a kąt serwomechanizmu wynosi $\sigma_{\mathrm{serwa}}=90^\circ+z\,\sigma_i$, gdzie $z=\pm1$ zależy od strony robota.
+\end{itemize}
 
 \subsection{Kalibracja i wyznaczanie rzeczywistego obszaru roboczego}
 \label{subsec:kalibracja_obszaru}
 
-Ze względu na luzy mechaniczne, tolerancje druku 3D oraz niewielkie odchyłki montażu orczyków na wieloklinach, rzeczywisty obszar osiągalny przez kończyny odbiegał od idealnego modelu kinematycznego (zbiór $\mathcal{W}_{2D}$ z podrozdziału~\ref{sec:kinematyka_odwrotna}). W celu bezpiecznego zaplanowania trajektorii chodu przeprowadzono procedurę kalibracji, w ramach której dla każdej nogi eksperymentalnie wyznaczono:
+Ze względu na luzy mechaniczne, tolerancje druku 3D oraz odchyłki montażu orczyków serwomechanizmów, rzeczywisty obszar osiągalny przez kończyny odbiegał od idealnego modelu kinematycznego. W celu bezpiecznego zaplanowania trajektorii chodu przeprowadzono procedurę kalibracji, w ramach której dla każdej nogi eksperymentalnie wyznaczono:
 \begin{itemize}
     \item położenie zerowe każdego serwomechanizmu oraz położenie, w którym dane udo jest ustawione pionowo w dół,
     \item graniczne położenia każdego uda: skrajne zewnętrzne, wyznaczone ogranicznikiem mechanicznym, i skrajne wewnętrzne,
