@@ -7,7 +7,7 @@ Układ napędowy obejmuje dwanaście serwomechanizmów DS3240, po trzy na każd�
 
 Źródłem energii dla napędów jest akumulator 4S o napięciu nominalnym 14,8~V. Zasila on cztery jednakowe płytki nóg. Na każdej z nich znajdują się trzy przetwornice 6~V, po jednej na serwomechanizm. Z tego samego akumulatora zasilane są koncentrator USB i obwody sterowania przekaźnikami. W docelowej konfiguracji skaner D500 ma być podłączony do zasilanego koncentratora przez adapter USB zestawu. Jeden przewód USB zapewni zasilanie i połączenie z komputerem pokładowym. Raspberry Pi~5 pobiera energię z osobnego powerbanku. Pozwala to uruchomić komputer przed załączeniem napędów i utrzymać jego zasilanie po ich wyłączeniu.
 
-Schemat na rysunku~\ref{fig:el-arch} przedstawia jeden z dwóch powtarzalnych modułów sterowania. W każdym module Raspberry Pi Pico~2~W generuje sześć sygnałów PWM i odczytuje sześć enkoderów przypisanych do dwóch nóg. Raspberry Pi~5 komunikuje się z modułami Pico przez koncentrator USB i współpracuje ze skanerem laserowym oraz modułem inercyjnym.
+Schemat na rysunku~\ref{fig:el-arch} przedstawia jeden z dwóch powtarzalnych modułów sterowania. W każdym z modułów Raspberry Pi Pico~2~W generuje sześć sygnałów PWM i odczytuje sześć enkoderów przypisanych do dwóch nóg. Raspberry Pi~5 komunikuje się z modułami Pico przez koncentrator USB i współpracuje ze skanerem laserowym oraz modułem inercyjnym.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=\linewidth]{Schemat_caly_energoelektornika.png}
@@ -90,24 +90,19 @@ Przyjęto następującą kolejność uruchamiania:
 \subsection{Płytka zasilania nogi}
 Płytkę zaprojektowano jako powtarzalny moduł zasilania trzech napędów. Na wejściu znajdują się bezpiecznik i przekaźnik wspólny dla wszystkich kanałów. Dalej tor rozdziela się na trzy przetwornice z osobnymi bezpiecznikami i złączami wyjściowymi. Taki układ pozwala wykorzystać tę samą płytkę przy każdej nodze robota lub w ramieniu o trzech stopniach swobody, jeśli wymagania prądowe napędów mieszczą się w zakresie pracy kanałów.
 
-Zastosowano czterowarstwową PCB. Pola miedzi na kilku warstwach połączono przelotkami, aby rozprowadzać ciepło z otoczenia układów MP2329C na większą powierzchnię płytki. Kondensatory wejściowe umieszczono blisko wyprowadzeń zasilających układu, a węzeł SW połączono z dławikiem krótką ścieżką. Takie rozmieszczenie ogranicza powierzchnię pętli prądu przełączającego zgodnie z zaleceniami producenta~\cite{mps}. Na fotografii można rozpoznać wspólny przekaźnik i trzy powtarzające się sekcje prowadzące do złączy serw.
+Zastosowano czterowarstwową PCB. Pola miedzi na kilku warstwach połączono przelotkami, aby rozprowadzać ciepło z otoczenia układów MP2329C na większą powierzchnię płytki. Kondensatory wejściowe umieszczono blisko wyprowadzeń zasilających układu, a węzeł SW połączono z dławikiem krótką ścieżką. Takie rozmieszczenie ogranicza powierzchnię pętli prądu przełączającego zgodnie z zaleceniami producenta~\cite{mps}. Na fotografii (rys.~\ref{zdjecie_plytka_noga.jpg}) można rozpoznać wspólny przekaźnik i trzy powtarzające się sekcje prowadzące do złączy serw.
 
 Napięcie każdego kanału można dostosować do innego serwomechanizmu przez zmianę dzielnika sprzężenia zwrotnego. Wariant regulowany mógłby wykorzystywać potencjometr z rezystorami ograniczającymi zakres nastawy. Przy zmianie napięcia trzeba uwzględnić dopuszczalne napięcie napędu oraz parametry prądowe i cieplne przetwornicy. W prototypie zastosowano dzielniki o stałych wartościach.
-\panel{rzut_ekranu_plytka_noga.png}{Rozmieszczenie elementów na płytce nogi.}{.47\textheight}
-\panel{zblizenie_na_jeden_tor_plytka_noga.png}{Zbliżenie pojedynczego kanału przetwornicy.}{.37\textheight}
 \panel{zdjecie_plytka_noga.jpg}{Zmontowana płytka zasilająca trzy serwomechanizmy nogi.}{.49\textheight}
 
 \clearpage
 \subsection{Płytka Pico}
 Płytka skupia połączenia sygnałowe dwóch nóg robota. Moduł Pico~2~W umieszczono w gniazdach listwowych, z dostępem do złącza USB przy krawędzi płytki. Obok modułu wyprowadzono złącza przewodów prowadzących do napędów i enkoderów. Multiplekser rozdziela magistralę czujników na osobne kanały, a dwa stopnie z tranzystorami MOSFET sterują cewkami przekaźników na płytkach nóg. Prąd zasilający serwomechanizmy płynie bezpośrednio przez moduły nóg.
-\panel{zrzut_ekranu_płytki_pico.png}{Projekt płytki sterującej dwiema nogami.}{.61\textheight}
-\panel{zdjecie_plytka_pico_gora.jpg}{Płytka sterująca z modułem Pico 2 W, widok od góry.}{.48\textheight}
-\panel{pico_spod.jpg}{Spód płytki sterującej Pico.}{.39\textheight}
+\panel{zdjecie_plytka_pico_gora.jpg}{Płytka sterująca z modułem Pico 2 W.}{.48\textheight}
 
 \clearpage
 \subsection{Płytka rozdzielania zasilania}
 Napięcie akumulatora doprowadzono przez złącze XT60. Na płytce wydzielono zabezpieczone gałęzie zasilające oraz tor 5~V załączany przekaźnikiem MASTER. Jego cewką steruje tranzystor MOSFET, dzięki czemu Raspberry Pi~5 może załączyć koncentrator i układy sterujące nóg sygnałem logicznym. Złącza przy krawędziach umożliwiają odłączenie przewodów prowadzących do pozostałych modułów.
-\panel{zrzut_ekranu_plytka_zasilanie.png}{Projekt płytki rozdzielania zasilania.}{.61\textheight}
 \panel{plytka_zasilania.jpg}{Wykonana płytka rozdzielania zasilania.}{.48\textheight}
 
 \clearpage
