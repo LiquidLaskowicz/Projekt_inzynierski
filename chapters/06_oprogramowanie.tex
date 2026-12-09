@@ -248,7 +248,165 @@ Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrot
 
 W układzie sterowania zaimplementowano chód pełzający oparty na sekwencji omówionej w podrozdziale~\ref{sec:stabilnosc_statyczna} -- przenoszenie kończyn odbywa się w kolejności o indeksach programowych $2 \to 0 \to 3 \to 1$ (co przy indeksowaniu od zera odpowiada dokładnie sekwencji $3 \to 1 \to 4 \to 2$ z rysunku~\ref{rys:sekwencja_robota}).
 
-\opis{SEKCJA ALGORYTMU -- DO NAPISANIA PO ZAKOŃCZENIU RUCHU. Plan: (1) zasada chodu bez znajomości środka ciężkości: zamiast przesuwać korpus nad trójkąt podparcia, robot pochyla się ku nodze po przekątnej (przy kącie ok.\ 4$^\circ$ dla nóg przednich i 8$^\circ$ dla tylnych) i dopiero wtedy unosi nogę; (2) pochylenie dochodzone stopniowo z regulacją IMU (zysk st./mm mierzony na robocie, dochodzenie od dołu, przerwanie przy przekroczeniu kąta); (3) uniesienie, przeniesienie o 30 mm, opuszczanie z wykrywaniem kontaktu stopy z podłożem na podstawie IMU; (4) poziomowanie korpusu po kroku; (5) odepchnięcie czterema stopami po drugiej nodze i powrót o zapas; (6) zabezpieczenia: progi IMU, sprawdzanie obszaru nóg przed ruchem, powrót do pozy stania; (7) tabela parametrów; (8) rysunki w TikZ: schemat jednego kroku i pętla regulacji; wykres roll/pitch z logu IMU z zaznaczonymi fazami}
+Robot nie wyznacza położenia środka ciężkości, a jedynie przyjmuje, że leży on w pobliżu środka geometrycznego korpusu. Dlatego zamiast przesuwać korpus nad trójkąt podparcia wprost, wykorzystano jego pochylenie. Przed uniesieniem nogi $n$ korpus pochylany jest ku nodze $q$ leżącej po przekątnej, czyli przeciwległej względem nogi $n$ ($q=3-n$ przy numeracji z wykazu oznaczeń). Noga $q$ jest w tym celu skracana o $h$, a noga $n$ wypychana w dół o $w\,h$, gdzie $w$ jest współczynnikiem wypychania. Rzut środka ciężkości przesuwa się wtedy w stronę nogi $q$ i oddala od nogi $n$, która przestaje być potrzebna do podparcia. Zadany kąt pochylenia $\psi_{\mathrm{z}}$ jest niewielki, a jego wartość jest dobierana nie na podstawie modelu, lecz z pomiaru z IMU w pętli opisanej w podrozdziale~\ref{subsec:regulacja_kata}. Dzięki temu nie jest potrzebna dokładna znajomość rozkładu masy robota. Dla wybranych nóg korpus jest dodatkowo wychylany po skosie ku nodze $q$ o odcinek $b$, przy nieruchomych stopach.
+
+\subsection{Fazy przeniesienia jednej nogi}
+\label{subsec:fazy_kroku}
+
+Jedno przeniesienie nogi $n$ składa się z ośmiu faz, pokazanych na rysunku~\ref{fig:fazy_kroku}:
+\begin{enumerate}
+  \item \textit{wychylenie} korpusu o $b$ po skosie ku nodze $q$ (pomijane, gdy $b=0$),
+  \item \textit{pochylenie}: skrócenie nogi $q$ o $h_0$ i wypchnięcie nogi $n$ o $w\,h_0$, gdzie $h_0$ jest początkowym oszacowaniem skrócenia,
+  \item \textit{regulacja kąta}: dobranie $h$ tak, aby zmierzony kąt pochylenia zbliżył się do $\psi_{\mathrm{z}}$,
+  \item \textit{uniesienie} nogi $n$ o wysokość $z_{\mathrm{u}}$; przed tą fazą zapamiętywany jest odczyt IMU, względem którego pilnowany jest przechył w czasie, gdy noga jest w powietrzu,
+  \item \textit{krok do przodu} o długość $l$,
+  \item \textit{opuszczenie} nogi $n$ do poziomu sprzed uniesienia, z wykrywaniem kontaktu stopy z podłożem na podstawie IMU,
+  \item \textit{prostowanie}: powrót nóg $q$ i $n$ do długości zerowych oraz powrót korpusu na środek,
+  \item \textit{poziomowanie} korpusu korektą wysokości stopy nogi $n$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    font=\small,
+    faza/.style={draw, rounded corners=2pt, align=center, minimum width=30mm, minimum height=11mm, inner sep=2pt, fill=white},
+    imu/.style={faza, fill=gray!20},
+    str/.style={->, >=Stealth, thick}
+  ]
+  \node[faza] (f1) {1. Wychylenie\\ \footnotesize korpusu po skosie};
+  \node[faza, right=5mm of f1] (f2) {2. Pochylenie\\ \footnotesize ku nodze $q$};
+  \node[imu, right=5mm of f2] (f3) {3. Regulacja kąta\\ \footnotesize pomiar IMU};
+  \node[faza, right=5mm of f3] (f4) {4. Uniesienie\\ \footnotesize nogi $n$};
+  \node[faza, below=12mm of f4] (f5) {5. Krok\\ \footnotesize do przodu o $l$};
+  \node[imu, left=5mm of f5] (f6) {6. Opuszczenie\\ \footnotesize detekcja kontaktu};
+  \node[faza, left=5mm of f6] (f7) {7. Prostowanie\\ \footnotesize i korpus na środek};
+  \node[imu, left=5mm of f7] (f8) {8. Poziomowanie\\ \footnotesize pomiar IMU};
+  \draw[str] (f1) -- (f2);
+  \draw[str] (f2) -- (f3);
+  \draw[str] (f3) -- (f4);
+  \draw[str] (f4) -- (f5);
+  \draw[str] (f5) -- (f6);
+  \draw[str] (f6) -- (f7);
+  \draw[str] (f7) -- (f8);
+  \end{tikzpicture}
+  \caption{Kolejność faz przeniesienia jednej nogi. Szarym tłem zaznaczono fazy, w których wynik zależy od pomiaru IMU, a pozostałe fazy są wykonywane z góry zaplanowaną trajektorią.}
+  \label{fig:fazy_kroku}
+\end{figure}
+
+Pełny cykl chodu składa się z przeniesienia dwóch pierwszych nóg sekwencji ($2 \to 0$), \textit{odepchnięcia}, przeniesienia pozostałych dwóch ($3 \to 1$) i powrotu do pozy startowej. W odepchnięciu wszystkie cztery stopy przesuwane są o długość kroku $l$ do tyłu w układzie korpusu, co przy stopach opartych o podłoże przesuwa korpus do przodu. Po jednym cyklu robot przesuwa się więc o $l$, a wszystkie stopy wracają do położeń z pozy stania. Powrót do pozy startowej kasuje przy tym korekty wysokości wprowadzone przez poziomowanie.
+
+\subsection{Regulacja kąta pochylenia z pomiaru IMU}
+\label{subsec:regulacja_kata}
+
+Pomiar z IMU wykonywany jest zawsze w stanie ustalonym. Po każdym ruchu algorytm czeka co najmniej $t_{\mathrm{u}}$, a następnie, do ośmiu razy po $0{,}3$~s, aż rozrzut odczytów z ostatnich $0{,}4$~s spadnie poniżej $0{,}8^\circ$. Wynikiem jest średnia z $0{,}5$~s, pomniejszona o odniesienie zmierzone w pozie stania przed rozpoczęciem chodu. Odniesienie to uwzględnia niedokładność montażu czujnika i nachylenie podłoża, a odchyłki $\Delta\Phi$ i $\Delta\Theta$ liczone są względem niego.
+
+Do przeliczenia długości nóg na kąt potrzebny jest model. Przyjęto, że wydłużenie nogi $i$ o 1~mm zmienia orientację płaszczyzny najlepiej dopasowanej do czterech punktów podparcia o
+\begin{equation}
+  g_{\Phi,i} = \frac{y_i}{\sum_{k} y_k^2}, \qquad g_{\Theta,i} = -\frac{x_i}{\sum_{k} x_k^2},
+  \label{eq:wzmocnienie_nogi}
+\end{equation}
+gdzie $(x_i, y_i)$ są położeniami bioder w układzie korpusu (oś $x$ do przodu, $y$ w lewo), a $g$ wyrażone jest w stopniach na milimetr. Wektor $\mathbf{g}_n=(g_{\Phi,n}, g_{\Theta,n})$ wyznacza kierunek, w którym korpus przechyla się po zmianie długości nogi $n$. Kąt pochylenia mierzony jest wzdłuż niego:
+\begin{equation}
+  \psi = \Delta\Phi\,u_{\Phi} + \Delta\Theta\,u_{\Theta}, \qquad \mathbf{u} = \frac{\mathbf{g}_n}{\lVert \mathbf{g}_n \rVert}.
+  \label{eq:kat_pochylenia}
+\end{equation}
+Skrócenie nogi $q$ o $h$ i wypchnięcie nogi $n$ o $w\,h$ powinno według modelu dać kąt $(1+w)\,\lVert\mathbf{g}_n\rVert\,h$. Pomiary na robocie wykazały, że model zawyża rzeczywisty przechył, dlatego wprowadzono współczynnik $k_{\mathrm{m}}=0{,}6$, a początkowy zysk układu wynosi $\hat{g}_0=(1+w)\,\lVert\mathbf{g}_n\rVert\,k_{\mathrm{m}}$. Pierwsze skrócenie jest tylko ułamkiem $f_0$ wartości wynikającej z modelu:
+\begin{equation}
+  h_0 = \min\!\left(h_{\max},\; f_0\,\frac{\psi_{\mathrm{z}}}{\hat{g}_0}\right),
+  \label{eq:h0}
+\end{equation}
+a resztę dobiera regulacja z pomiaru, której działanie przedstawiono na rysunku~\ref{fig:petla_kata}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    font=\small,
+    blok/.style={draw, rounded corners=2pt, align=center, minimum width=36mm, minimum height=11mm, inner sep=3pt, fill=white},
+    war/.style={blok, diamond, aspect=2.2, minimum width=28mm, inner sep=1pt, fill=gray!15},
+    str/.style={->, >=Stealth, thick}
+  ]
+  \node[blok] (pom) {Pomiar IMU, $\psi$\\ \footnotesize i aktualizacja zysku $\hat{g}$};
+  \node[war, right=14mm of pom] (war) {$\lvert e\rvert < \varepsilon$\,?};
+  \node[blok, right=14mm of war] (wyj) {Dalej:\\ \footnotesize uniesienie nogi $n$};
+  \node[blok, below=12mm of war] (dh) {$\Delta h = k_{\mathrm{p}}\,e/\hat{g}$\\ \footnotesize ograniczenia $\Delta h$ i $h$};
+  \node[blok] (ruch) at (pom |- dh) {Ruch nóg $q$ i $n$\\ \footnotesize $h \to h+\Delta h$};
+  \draw[str] (pom) -- (war);
+  \draw[str] (war) -- node[above, font=\footnotesize]{tak} (wyj);
+  \draw[str] (war) -- node[right, font=\footnotesize]{nie} (dh);
+  \draw[str] (dh) -- (ruch);
+  \draw[str] (ruch) -- (pom);
+  \end{tikzpicture}
+  \caption{Pętla regulacji kąta pochylenia. Błąd $e=\psi_{\mathrm{z}}-\psi$ jest porównywany z tolerancją $\varepsilon$; przy przekroczeniu dopuszczalnej liczby poprawek pętla również kończy działanie i robot przechodzi do uniesienia nogi.}
+  \label{fig:petla_kata}
+\end{figure}
+
+W każdej iteracji zysk $\hat{g}$ szacowany jest ponownie z ilorazu zmian kąta i skrócenia między dwoma ostatnimi pomiarami, o ile skrócenie zmieniło się o więcej niż 1~mm, a kąt zmienił się w tę samą stronę. Wartość $\hat{g}$ ograniczono do przedziału $[0{,}3;\,5]\,\hat{g}_0$. Poprawka skrócenia wynosi
+\begin{equation}
+  \Delta h = \frac{k_{\mathrm{p}}\,e}{\hat{g}}, \qquad e = \psi_{\mathrm{z}} - \psi,
+  \label{eq:poprawka_h}
+\end{equation}
+gdzie $k_{\mathrm{p}}=0{,}8$ jest współczynnikiem wzmocnienia pętli. Gdy kąt jest jeszcze za mały ($e>0$), poprawka jest dzielona przez $\kappa=1{,}5$. Dochodzenie do kąta od dołu jest celowo ostrożniejsze, ponieważ za małe skrócenie kosztuje jedną dodatkową poprawkę, a za duże może przechylić robota poza granicę stabilności. Poprawkę ograniczono do $\pm15$~mm na iterację, a skrócenie do przedziału $[0, h_{\max}]$. Poprawki mniejsze niż 3~mm wykonywane są z przeregulowaniem o 3~mm w danym kierunku, po którym noga wraca na wartość docelową, aby pokonać luzy i strefę nieczułości serwomechanizmu. Pętla kończy się, gdy $\lvert e\rvert<\varepsilon=1^\circ$, po czterech poprawkach albo gdy wyliczona poprawka jest mniejsza niż 0,5~mm.
+
+Pętla ma dwa zabezpieczenia przed złym znakiem lub zbyt dużym przechyłem. Jeżeli już pierwszy pomiar pokazuje pochylenie w przeciwną stronę niż zadana (poniżej $-\max(\varepsilon, 0{,}5^\circ)$), ruch jest przerywany, ponieważ oznacza to błąd osi czujnika albo modelu nogi. W trakcie samego ruchu pochylenia pomiar jest sprawdzany na bieżąco i ruch zostaje przerwany, gdy kąt przekroczy zadany o więcej niż $2{,}5^\circ$.
+
+\subsection{Opuszczanie nogi, poziomowanie i zabezpieczenia}
+\label{subsec:poziomowanie_zabezpieczenia}
+
+Moment, w którym stopa dotyka podłoża, nie jest znany z góry, ponieważ wysokość podłoża i luzy napędów wpływają na rzeczywiste położenie stopy. Dlatego noga $n$ opuszczana jest w 12 równych częściach. Przed opuszczaniem zapamiętywany jest odczyt IMU, a po każdej części porównywana jest z nim zmiana przechyłu. Gdy zmiana przekroczy $0{,}6^\circ$, korpus zaczął przejmować ciężar na opuszczaną nogę, więc opuszczanie jest przerywane i noga nie schodzi niżej.
+
+Po przeniesieniu nogi korpus może być nieznacznie przechylony. Poziomowanie koryguje to zmianą wysokości stopy nogi $n$ o
+\begin{equation}
+  \Delta y_n = -k_{\mathrm{p}}\,\frac{\Delta\Phi\,g_{\Phi,n} + \Delta\Theta\,g_{\Theta,n}}{g_{\Phi,n}^2 + g_{\Theta,n}^2},
+  \label{eq:poziomowanie_nogi}
+\end{equation}
+w milimetrach, a po odepchnięciu i powrocie do pozy startowej płaszczyzną wszystkich czterech stóp. Pojedyncza poprawka jest ograniczona do 8~mm, a łączna korekta jednej nogi do 15~mm. Jeżeli błąd po poprawce urośnie o więcej niż $1^\circ$, regulację wyłączono do końca przebiegu, ponieważ oznacza to zły znak osi albo model nogi, a dalsze poprawki mogłyby go tylko pogorszyć.
+
+Oprócz regulacji zastosowano zabezpieczenia na kilku poziomach:
+\begin{itemize}
+  \item każda faza jest przed ruchem rozbijana na ramki co 10~mm zmiany położenia i każda z nich sprawdzana pod kątem obszaru osiągalnego nogi, ograniczenia ruchu biodra do $\pm35^\circ$ od pozy stania oraz tego, czy rzut środka ciężkości leży w wielokącie podparcia; jeśli którakolwiek ramka jest niedopuszczalna, faza nie jest wykonywana w ogóle,
+  \item gdy noga jest w powietrzu, przechył względem odczytu sprzed uniesienia nie może przekroczyć $6^\circ$, a w pozostałych fazach przechył względem pozy stania nie może przekroczyć $10^\circ$; przekroczenie powoduje przerwanie ruchu w trakcie jego wykonywania,
+  \item bezwzględny przechył większy niż $15^\circ$ przerywa ruch niezależnie od fazy,
+  \item po przerwaniu albo błędzie robot wraca do pozy stania, a stan algorytmu i korekty wysokości są zerowane.
+\end{itemize}
+
+\subsection{Parametry algorytmu}
+\label{subsec:parametry_algorytmu}
+
+Zestawienie parametrów przyjętych w programie sterującym podano w tabeli~\ref{tab:parametry_chodu}. Parametry $h_{\max}$ i $b$ można ustawiać osobno dla każdej nogi. W badanej konfiguracji dla nogi PL przyjęto $h_{\max}=40$~mm oraz $b=40$~mm, a dla pozostałych nóg wartości domyślne ($h_{\max}=30$~mm, $b=0$).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Parametry algorytmu chodu statycznego przyjęte w programie sterującym.}
+  \label{tab:parametry_chodu}
+  \begin{tabular}{@{} l l c @{}}
+    \toprule
+    Symbol & Znaczenie & Wartość \\
+    \midrule
+    $l$ & długość kroku & 50~mm \\
+    $z_{\mathrm{u}}$ & wysokość uniesienia nogi & 40~mm \\
+    $\psi_{\mathrm{z}}$ & zadany kąt pochylenia & $3^\circ$ \\
+    $h_{\max}$ & największe skrócenie nogi $q$ & 30~mm \\
+    $w$ & współczynnik wypychania nogi $n$ & 0,5 \\
+    $k_{\mathrm{m}}$ & współczynnik poprawkowy modelu & 0,6 \\
+    $f_0$ & ułamek modelowego skrócenia w pierwszym ruchu & 0,25 \\
+    $k_{\mathrm{p}}$ & wzmocnienie pętli regulacji i poziomowania & 0,8 \\
+    $\kappa$ & dzielnik poprawki przy dochodzeniu od dołu & 1,5 \\
+    $\varepsilon$ & tolerancja błędu kąta & $1^\circ$ \\
+    -- & największa liczba poprawek po jednej fazie & 4 \\
+    $t_{\mathrm{u}}$ & czas oczekiwania na ustalenie przed pomiarem & 1~s \\
+    -- & próg wykrycia kontaktu stopy & $0{,}6^\circ$ \\
+    -- & prędkość ruchów planowanych / poprawek & $6^\circ$/s, $8^\circ$/s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Wyniki prób na prototypie}
+\label{subsec:wyniki_chodu}
+
+Algorytm uruchomiono na prototypie, jednak nie udało się uzyskać powtarzalnego chodu statycznego, w którym robot przeniósłby kolejno wszystkie cztery nogi i przesunął się do przodu.
+
+\opis{DO UZUPEŁNIENIA PRZEZ AUTORA: konkretnie, na której fazie i dlaczego chód się nie udawał (np.\ nogi, które odrywały się od podłoża, za mały kąt pochylenia, luzy, zachowanie IMU), jakie próby podjęto i co z nich wynikło; opcjonalnie wykres roll/pitch z logu IMU z zaznaczonymi fazami kroku (rysunek wykonany jako TikZ/pgfplots) oraz zdjęcie lub klatki z nagrania}
 
 \section{Integracja modułu manipulatora}
 \label{sec:manipulator_sw}
