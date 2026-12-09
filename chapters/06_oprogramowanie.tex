@@ -3,15 +3,15 @@
 
 W poniższym rozdziale przedstawiono architekturę oprogramowania sterującego robotem, sposób komunikacji między poszczególnymi modułami oraz sposób przetwarzania danych z czujników. Omówiono również implementację kinematyki odwrotnej, procedurę kalibracji obszaru roboczego i algorytm chodu statycznego.
 
-\section{Struktura systemu i oprogramowania}
+\section{Struktura systemu}
 \label{sec:struktura_oprogramowania}
 
-\subsection{Architektura systemu i podział zadań}
+\subsection{Architektura i podział zadań}
 \label{subsec:architektura_sw}
 
-Oprogramowanie zostało napisane w języku C i rozdzielone jest pomiędzy poszczególne jednostki sterujące połączone poprzez magistralę szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU, generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie w aplikacji Blynk na telefonie osobistym.
+Oprogramowanie zostało napisane w języku C, a zadania zostały rozdzielone pomiędzy poszczególne jednostki sterujące połączone poprzez magistralę szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU, generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie za pomocą aplikacji Blynk na telefonie osobistym.
 
-Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico. Każde Pico obsługuje jedną parę nóg (Pico 0 -- parę przednią, Pico 1 -- parę tylną), czyli sześć serwomechanizmów, i odpowiada również za przekaźniki załączające zasilanie tych nóg. Mikrokontrolery nie wykonują żadnych obliczeń kinematycznych: realizują wyłącznie zadane kąty serwomechanizmów, dzięki czemu generowanie PWM nie zależy od obciążenia mikrokomputera. Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}.
+Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico. Każde Pico obsługuje jedną parę nóg (Pico 0 - parę przednią, Pico 1 - parę tylną), czyli sześć serwomechanizmów i odpowiada również za przekaźniki załączające zasilanie tych nóg. Mikrokontrolery Pico nie biorą udziału w przeliczaniu kinematyki, a jedynie przetwarzają ramki z zadaną wartością kąta na sygnały PWM, dzięki czemu generowanie tych sygnałów nie zależy od obciążenia mikrokomputera. Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}.
 
 \begin{figure}[htbp]
   \centering
@@ -23,53 +23,58 @@ Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mi
     wiz/.style={blok, double, double distance=1.2pt, fill=gray!8},
     mag/.style={<->, >=Stealth, thick},
     jed/.style={->, >=Stealth, thick},
-    pwm/.style={->, >=Stealth, thick, dashed},
-    ster/.style={->, >=Stealth, thick, dash dot},
+    ster/.style={->, >=Stealth, thick, dashed},
     etyk/.style={font=\footnotesize, midway, fill=white, inner sep=1.5pt}
   ]
   % górny rząd
   \node[blok] (tel) {Telefon\\(aplikacja Blynk)};
   \node[blok, right=7mm of tel] (blynk) {Chmura\\Blynk};
   \node[wiz, right=7mm of blynk] (kam) {System wizyjny};
-  \node[blok, left=7mm of tel] (lap) {Komputer\\(SSH, telemetria)};
+  \node[blok, left=7mm of tel] (lap) {Komputer\\};
 
   % Raspberry Pi
   \node[glowny, below=16mm of blynk, minimum width=56mm, minimum height=22mm] (rpi)
     {\textbf{Raspberry Pi 5}\\ jednostka nadrzędna \\[1pt]
      \footnotesize sekwencer chodu, kinematyka,\\ \footnotesize sprawdzanie obszaru nóg};
-  \node[blok, right=10mm of rpi] (imu) {IMU GY-BMI160\\ \footnotesize I$^2$C};
+  \node[blok, right=10mm of rpi] (imu) {IMU\\ \footnotesize I$^2$C};
 
   % Pico
   \node[glowny, below left=22mm and -4mm of rpi, minimum width=62mm] (p0) {\textbf{Pico 0}\\ przód (PL, PP)};
   \node[glowny, below right=22mm and -4mm of rpi, minimum width=62mm] (p1) {\textbf{Pico 1}\\ tył (TL, TP)};
+
+  % enkodery (tylko przy Pico 1)
+  \node[blok, right=12mm of p1] (enk) {Enkodery AS5600\\ \footnotesize 6 szt.};
 
   % serwa i przekaźniki
   \node[blok, below=18mm of p0, xshift=-25mm, minimum width=30mm] (s0) {6 serwomechanizmów};
   \node[blok, below=18mm of p0, xshift=24mm, minimum width=22mm] (r0) {Przekaźniki sterowanych\\ nóg};
   \node[blok, below=18mm of p1, xshift=25mm, minimum width=30mm] (s1) {6 serwomechanizmów};
   \node[blok, below=18mm of p1, xshift=-24mm, minimum width=22mm] (r1) {Przekaźniki sterowanych\\ nóg};
+  \node[blok, left=12mm of p0] (enk0) {Enkodery AS5600\\ \footnotesize 6 szt.};
 
   % połączenia
   \draw[mag] (tel) -- (blynk);
   \draw[mag] (blynk) -- node[etyk]{Wi-Fi} (rpi);
   \draw[jed] (kam) -- node[etyk, pos=.5, xshift=15mm]{polecenia kierunku} (rpi);
   \draw[mag] (lap) |- node[etyk, pos=.25]{Wi-Fi} (rpi.west);
-  \draw[jed] (imu) -- (rpi);
+  \draw[jed] (imu) -- node[etyk]{I$^2$C} (rpi);
+  \draw[jed] (enk) -- node[etyk]{I$^2$C} (p1.east);
   \draw[mag] (rpi.south) ++(-10mm,0) -- node[etyk, pos=.5, xshift=-8mm]{USB} (p0.north);
   \draw[mag] (rpi.south) ++(10mm,0) -- node[etyk, pos=.5, xshift=8mm]{USB} (p1.north);
-  \draw[pwm] (p0.south) ++(-25mm,0) -- node[etyk]{PWM} (s0.north);
-  \draw[ster] (p0.south) ++(24mm,0) -- node[etyk]{załączanie} (r0.north);
-  \draw[pwm] (p1.south) ++(25mm,0) -- node[etyk]{PWM} (s1.north);
-  \draw[ster] (p1.south) ++(-24mm,0) -- node[etyk]{załączanie} (r1.north);
+  \draw[ster] (p0.south) ++(-25mm,0) -- node[etyk]{PWM} (s0.north);
+  \draw[ster] (p0.south) ++(24mm,0) -- (r0.north);
+  \draw[ster] (p1.south) ++(25mm,0) -- node[etyk]{PWM} (s1.north);
+  \draw[ster] (p1.south) ++(-24mm,0) -- (r1.north);
+  \draw[jed] (enk0) -- node[etyk]{I$^2$C} (p0.west);
   \end{tikzpicture}}
-  \caption{Schemat blokowy architektury systemu sterowania. Linie ciągłe oznaczają wymianę danych, przy czym grot wskazuje kierunek przepływu, linie przerywane --- sygnał PWM, a kreskowo-kropkowane --- sygnał załączania przekaźników. Podwójną ramką oznaczono system wizyjny, niebędący częścią głównej struktury programu.}
+  \caption{Schemat blokowy architektury systemu sterowania. Linie ciągłe oznaczają wymianę danych, grot wskazuje kierunek przepływu. Linie przerywane to sygnały sterujące. Podwójną ramką oznaczono system wizyjny, niebędący częścią głównej struktury programu.}
   \label{fig:schemat_systemu}
 \end{figure}
 
 \subsection{Protokół komunikacji i zabezpieczenia programowe}
 \label{subsec:protokol_komunikacji}
 
-Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki tekstowe, zakończone znakiem nowej linii. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwa. Każda poprawnie odebrana ramka jest potwierdzana przez Pico komunikatem zwrotnym wysyłanym do Raspberry Pi tym samym łączem USB, zawierającym treść odebranej ramki (np.\ \texttt{Odebrano: S 4 12.50}), co ułatwia diagnostykę połączenia.
+Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki tekstowe. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwa. Każda poprawnie odebrana ramka jest potwierdzana przez Pico komunikatem zwrotnym wysyłanym do Raspberry Pi tym samym łączem USB, zawierającym treść odebranej ramki (np.\ \texttt{Odebrano: S 4 12.50}), co ułatwia debuggowanie.
 
 Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_komunikacji}.
 
@@ -82,44 +87,42 @@ Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_ko
     \toprule
     Format ramki & Parametry & Funkcja \\
     \midrule
-    \texttt{S <kanał> <kąt>} & numer kanału PWM (0--5), zadany kąt docelowy [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu (RPi $\to$ Pico) \\
+    \texttt{S <kanał> <kąt>} & numer kanału PWM (0-5), zadany kąt docelowy [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu (RPi $\to$ Pico) \\
     \addlinespace
-    \texttt{Z <noga> <stan>} & numer nogi obsługiwanej przez dane Pico (0 lub 1), stan: 0 -- odcięte, 1 -- załączone & Sterowanie zasilaniem wybranej kończyny (RPi $\to$ Pico) \\
+    \texttt{Z <noga> <stan>} & numer nogi obsługiwanej przez dane Pico (0 lub 1), stan: 0 - odcięte, 1 - załączone & Sterowanie zasilaniem wybranej kończyny (RPi $\to$ Pico) \\
     \addlinespace
-    \texttt{E} & brak & Żądanie odczytu wszystkich sześciu enkoderów; odpowiedzią jest ramka \texttt{E} z sześcioma wartościami surowymi (RPi $\to$ Pico, odpowiedź Pico $\to$ RPi) \\
+    \texttt{E} & brak & Żądanie odczytu wszystkich sześciu enkoderów. Odpowiedzią jest ramka \texttt{E} z sześcioma wartościami surowymi (RPi $\to$ Pico, odpowiedź Pico $\to$ RPi) \\
     \addlinespace
     \texttt{<t>,<zad>,<zm>,<raw>} & czas [$\mu$s], kąt zadany [$^\circ$], kąt zmierzony [$^\circ$], odczyt surowy enkodera & Telemetria wysyłana okresowo w trybie pomiarowym (Pico $\to$ RPi) \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Przykładowo ramka \texttt{S 4 12.50} ustawia serwo na kanale 4 na kąt $12{,}5^\circ$, a ramka \texttt{Z 0 1} załącza zasilanie nogi o numerze 0 w parze obsługiwanej przez dane Pico. W odpowiedzi na ramkę \texttt{E} mikrokontroler odsyła wiersz w rodzaju \texttt{E 2048 2051 1987 2210 2043 1998}, w którym kolejne liczby są 12-bitowymi odczytami enkoderów kanałów 0--5 (wartości ujemne oznaczają błąd magistrali I$^2$C lub brak wykrytego magnesu). Przykładowa linia telemetrii ma postać \texttt{1523400,12.50,12.31,1487}.
-
 W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w oprogramowaniu mikrokontrolerów wprowadzono pewne zabezpieczenia, z których część wylistowano poniżej.
 
 \begin{itemize}
-    \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$ (krok $0{,}6^\circ$ co $20\,\text{ms}$), co eliminuje nagłe skoki momentu i szarpnięcia korpusu.
-    \item \textbf{Limity kątowe:} każda zadana pozycja jest przycinana do dopuszczalnych granic ruchu przegubów ($\pm 90^\circ$ względem położenia środkowego serwa), a szerokość impulsu PWM do zakresu dopuszczalnego dla serwomechanizmu.
-    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki; jego przepełnienie powoduje odrzucenie całej ramki.
-    \item \textbf{Zasilanie nóg:} po uruchomieniu przekaźniki wszystkich nóg są odcięte, a zasilanie załączane jest dopiero ramką \texttt{Z} wysłaną przez Raspberry Pi.
+    \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$, w celu eliminacji nagłych skoków momentu i szarpnięć korpusu.
+    \item \textbf{Limity kątowe:} każda zadana pozycja jest ograniczana do dozwolonego obszaru ruchu przegubów, a szerokość impulsu PWM do zakresu dopuszczalnego dla serwomechanizmu.
+    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki, jego przepełnienie powoduje odrzucenie całej ramki.
+    \item \textbf{Zasilanie nóg:} po uruchomieniu przekaźniki wszystkich nóg są odcięte, a zasilanie załączane jest dopiero ramką \texttt{Z} wysłaną przez Raspberry Pi. Pozwala to uniknąć nagłego skoku do pozycji po załączeniu robota.
 \end{itemize}
 
-Oprócz zabezpieczeń na poziomie mikrokontrolerów Raspberry Pi sprawdza każdą zadaną pozycję stopy względem zmierzonego obszaru roboczego nogi (podrozdział~\ref{subsec:kalibracja_obszaru}), zanim wyśle ją do Pico.
+Oprócz zabezpieczeń na poziomie mikrokontrolerów Raspberry Pi sprawdza każdą zadaną pozycję stopy względem zmierzonego obszaru roboczego nogi, zanim wyśle ją do Pico.
 
-\subsection{Czujniki: IMU i enkodery}
+\subsection{Czujniki}
 \label{subsec:czujniki}
 
 \subsubsection{Czujnik inercyjny IMU}
 \label{subsec:imu}
 
-Do pomiaru orientacji korpusu (kąty przechyłu \textit{roll} i pochylenia \textit{pitch}) wykorzystano układ inercyjny BMI160, który komunikuje się z Raspberry Pi poprzez magistralę szeregową I$^2$C. Kąta odchylenia (\textit{yaw}) nie estymowano: wymagałby on magnetometru, a do poziomowania korpusu robota nie jest potrzebny. Zakresy pomiarowe czujnika wynoszą $\pm 2\,g$ dla akcelerometru oraz $\pm 2000^\circ/\text{s}$ dla żyroskopu. Czujnik jest zamontowany z obrotem względem układu korpusu, dlatego po odczycie osie są przemapowane na układ robota. Przyjęto, że dodatni \textit{roll} oznacza uniesioną lewą stronę korpusu, a dodatni \textit{pitch} -- nos skierowany w dół.
+Do pomiaru orientacji korpusu (kąty przechyłu \textit{roll} i pochylenia \textit{pitch}) wykorzystano układ inercyjny BMI160, który komunikuje się z Raspberry Pi poprzez magistralę szeregową I$^2$C. Kąta odchylenia (\textit{yaw}) nie mierzono, ponieważ nie jest potrzebny do poziomowania korpusu robota. Przyjęto, że dodatni \textit{roll} oznacza uniesioną lewą stronę korpusu, a dodatni \textit{pitch} oznacza nos skierowany w dół.
 
-Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu 200 próbek z żyroskopu w spoczynku robota (ok. 1~s), aby ustalić offset zera wynikający z niedokładności czujnika. Kąty początkowe wyznaczane są wyłącznie z akcelerometru, a następnie uzyskuje się je poprzez syntezę danych z żyroskopu i akcelerometru w formie filtru komplementarnego, opisanego zależnością:
+Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu 200 próbek z żyroskopu w spoczynku robota (ok. 1~s), aby ustalić offset położenia zerowego wynikający z niedokładności montażu czujnika. Kąty początkowe wyznaczane są wyłącznie z akcelerometru, a następnie uzyskuje się je poprzez syntezę danych z żyroskopu i akcelerometru w postaci filtru komplementarnego, opisanego zależnością:
 \begin{equation}
   \xi_k = \alpha_{\mathrm{f}} \left( \xi_{k-1} + \omega_k \Delta t \right) + (1 - \alpha_{\mathrm{f}})\,\xi_{\text{acc},k},
   \label{eq:filtr_komplementarny}
 \end{equation}
-gdzie $\xi_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną prędkością kątową z żyroskopu po usunięciu offsetu uzyskanego w procesie kalibracji, $\Delta t$ stanowi okres próbkowania mierzony zegarem monotonicznym, a $\xi_{\text{acc},k}$ jest kątem wyznaczonym na podstawie wektora przyspieszenia z akcelerometru:
+gdzie $\xi_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną prędkością kątową z żyroskopu po usunięciu offsetu uzyskanego w procesie kalibracji, $\Delta t$ stanowi okres próbkowania, a $\xi_{\text{acc},k}$ jest kątem wyznaczonym na podstawie wektora przyspieszenia z akcelerometru:
 \begin{equation}
   \Phi_{\text{acc}} = \operatorname{atan2}\!\left(a_y,\, a_z\right), \qquad
   \Theta_{\text{acc}} = \operatorname{atan2}\!\left(-a_x,\, \sqrt{a_y^2 + a_z^2}\right),
@@ -127,7 +130,7 @@ gdzie $\xi_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną pr
 \end{equation}
 gdzie $\Phi_{\text{acc}}$ jest kątem przechyłu, a $\Theta_{\text{acc}}$ kątem pochylenia.
 
-W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, natomiast niewielki udział akcelerometru ($1-\alpha_{\mathrm{f}} = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Przy okresie próbkowania ok.\ 50~ms odpowiada to stałej czasowej korekty rzędu 2,5~s. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
+W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, a niewielki udział akcelerometru ($1-\alpha_{\mathrm{f}} = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Przy okresie próbkowania ok.\ 50~ms stała czasowa korekty wynosi ok. 2,5~s. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
 
 \begin{figure}[htbp]
   \centering
@@ -174,31 +177,30 @@ W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla 
 \subsubsection{Enkodery magnetyczne i weryfikacja dokładności pozycjonowania serwomechanizmów}
 \label{subsec:enkodery}
 
-Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego: położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
+Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego. Położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
 
-Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o amplitudę $A$ ($15^\circ$ dla biodra, od $13^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono dwukrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 72 położenia dla każdego przegubu. Ponieważ magnesy nie leżą dokładnie na osiach serwomechanizmów, odczyt jest proporcjonalny do zadanego kąta ze współczynnikiem $|k|<1$, który wyznaczono regresją liniową i uwzględniono przy przeliczeniu na kąt serwomechanizmu. Błąd położenia to odchylenie standardowe różnicy między kątem przeliczonym a zadanym po usunięciu przesunięcia i skalowania (zawiera więc nieliniowość i histerezę), histereza to różnica średnich odczytów w tym samym punkcie po dojechaniu z przeciwnych kierunków, a powtarzalność to różnica średnich odczytów w tym samym punkcie, kierunku i prędkości między powtórzeniami. Wyniki uśrednione po czterech nogach zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
+Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $A$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wymiki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
 
 \begin{table}[htbp]
   \centering
   \small
-  \caption{Dokładność i powtarzalność pozycjonowania serwomechanizmów (wartość średnia z czterech nóg / wartość największa spośród wszystkich pomiarów).}
+  \caption{Dokładność i powtarzalność pozycjonowania serwomechanizmów.}
   \label{tab:dokladnosc_serw}
   \begin{tabular}{@{} l c c c @{}}
     \toprule
-    Przegub & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
+        Przegub & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
+        & \footnotesize{(śr. / maks.)} & \footnotesize{(śr. / maks.)} & \footnotesize{(śr. / maks.)} \\
     \midrule
-    Biodro & 0,86 / 1,15 & 1,50 / 2,90 & 0,13 / 1,24 \\
-    Udo F  & 1,03 / 3,32 & 0,60 / 6,32 & 0,27 / 6,42 \\
-    Udo T  & 1,69 / 2,60 & 0,80 / 2,29 & 0,34 / 3,55 \\
+    Biodro & 1,35 / 4,49  & 1,22 / 2,46 & 0,11 / 1,05 \\
+    Udo F  & 1,66 / 13,07 & 0,50 / 4,94 & 0,22 / 4,71 \\
+    Udo T  & 4,57 / 14,98 & 0,44 / 2,84 & 0,22 / 3,01 \\
     \midrule
-    Wszystkie & 1,19 / 3,32 & 0,97 / 6,32 & 0,25 / 6,42 \\
+    Wszystkie & 2,52 / 14,98 & 0,72 / 4,94 & 0,18 / 4,71 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Błędy nie rosną ze wzrostem prędkości, a odczyty w trzymaniu są stabilne w granicach rozdzielczości enkodera ($0{,}09^\circ$). Największą histerezę ma biodro (średnio $1{,}5^\circ$), a rozrzut wartości największych wynika z pojedynczych nóg, w których mocowanie enkodera było mniej sztywne.
-
-Uzyskanych wartości nie można z całą pewnością przypisać serwomechanizmom. Enkoder nie leży dokładnie na osi serwomechanizmu, co wprowadza nieliniowość odczytu. Wyniki są więc oszacowaniem błędu serwomechanizmu z góry, a mierzony błąd jest porównywalny z błędem, który enkoder miałby korygować. Z tego powodu zrezygnowano z zewnętrznej pętli położenia opartej na enkoderach. Błędy pojedynczych przegubów są korygowane na wyższym poziomie, przez regulację chodu na podstawie przechyłu mierzonego przez IMU.
+Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomechanizmów. Zarówno magnesy, jak i enkodery nie są zamontowane idealnie współosiowo z osiami obrotu, co powoduje nieliniowość odczytu. W biodrze magnes jest przyklejony bezpośrednio do wałka serwomechanizmu, a więc z pewnym błędem współosiowości. Do osi ud nie ma natomiast dostępu, ponieważ bezpośrednio na nich zamocowano nogę, dlatego oś przedłużono drukowanymi wypustkami walcowymi, co wprowadza dodatkowy błąd. Zgadza się to z wynikami. Błędy położenia dla ud są wyraźnie większe niż dla biodra, a największe wartości sięgają kilkunastu stopni. Z tego powodu enkodery nie są używane w podstawowej wersji programu sterującego. Przeprowadzone badanie pokazuje, że w tego typu mechanizmach enkodery są niezbędne, a ich dokładność zależy przede wszystkim od jakości i sztywności mocowania. Pewniejsze, sztywniejsze i dokładniej współosiowe mocowanie czujników, oraz uwzględnienie ich odczytów w programie, jest kierunkiem dalszego rozwoju.
 
 \section{Kinematyka odwrotna i obszar roboczy nóg}
 \label{sec:kinematyka_implementacja}
