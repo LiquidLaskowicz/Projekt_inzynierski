@@ -169,8 +169,8 @@ a~przesunięcie przyjęto jako $\boldsymbol{t}_{\mathrm{BL}} =
 % oznacza obrót przeciwnie do ruchu wskazówek zegara widziany z góry.
 W~robocie kroczącym przesunięcie środka skanowania względem
 układu korpusu wynosi
-$\boldsymbol{t}_{\mathrm{BL}}=(\ldots~\mathrm{m},\,\ldots~\mathrm{m})^\mathsf{T}$,
-a~kąt montażu $\vartheta_{\mathrm{BL}}=\ldots^\circ$.
+$\boldsymbol{t}_{\mathrm{BL}}=(0{,}225~\mathrm{m},\,0{,}14~\mathrm{m})^\mathsf{T}$,
+a~kąt montażu $\vartheta_{\mathrm{BL}}= -90^\circ$.
 
 Moduł lokalizacji i~mapowania uzyskuje pozę robota ze skanów
 LiDAR-u. Odometrię kół w~Webots wykorzystano do diagnostyki
@@ -474,8 +474,8 @@ bezpośrednio do celu (rys.~\ref{fig:lidar-eksploracja}).
   Estymata LiDAR-u wskazywała wtedy $5~\mathrm{cm}$.
 
   W~tabeli~\ref{tab:lidar-lokalizacja} zestawiono wyniki wszystkich
-  trzech prób. Dla jazdy prostej i~obrotu wybrano po jednym skanie
-  po każdym ruchu, a~dla prób nawigacyjnych uwzględniono całe przejazdy.
+  trzech prób. W pierwszej próbie uwzględniono 13 skanów dla jazdy prostej i 
+  11 dla obrotu w miejscu. W próbach nawigacyjnych uwzględniono całe przejazdy.
   RMSE, czyli pierwiastek ze średniego błędu kwadratowego, obliczono
   oddzielnie dla położenia i~orientacji ze skanów, w~których
   zaakceptowano ocenianą składową pozy.
@@ -537,3 +537,7 @@ konstrukcji określa się położenie skanera względem korpusu oraz margines
 planowania odpowiadający obrysowi robota. Polecenia ruchu wykonuje
 sterownik odpowiedni dla danej platformy. W~robocie kroczącym
 pełny skan jest pobierany podczas postoju.
+
+Po zamontowaniu skanera na robocie potwierdzono poprawny odbiór skanów przez Raspberry Pi 5.
+Odebrane dane pomiarowe zostały poprawnie wykorzystane do wyznaczenia poleceń ruchu, jednak 
+ze względu na niewielką prędkość chodu robota próby przeprowadzono wyłącznie podczas postoju.
