@@ -48,8 +48,8 @@ o~nowo zaobserwowane fragmenty otoczenia.
 
 Przyjęto, że robot porusza się po płaskim podłożu,
 a~jego stan dla potrzeb nawigacji opisuje wektor
-$\boldsymbol{q}=(x,y,\vartheta)^\mathsf{T}$. Zmienne $x$ i~$y$ oznaczają
-współrzędne środka robota w~układzie mapy, a~$\vartheta$ jest kątem
+$\boldsymbol{q}=(x,y,\psi)^\mathsf{T}$. Zmienne $x$ i~$y$ oznaczają
+współrzędne środka robota w~układzie mapy, a~$\psi$ jest kątem
 orientacji w~płaszczyźnie poziomej. Początek układu mapy odpowiada
 położeniu robota podczas inicjalizacji. W~tym samym układzie
 określa się położenie celu.
@@ -148,8 +148,8 @@ z~punktu w~układzie skanera $\mathrm{L}$ według
 \begin{equation}
   \boldsymbol{p}^{\mathrm{M}}_i =
   \begin{bmatrix} x \\ y \end{bmatrix}
-  + R(\vartheta)\left(\boldsymbol{t}_{\mathrm{BL}}
-       + R(\vartheta_{\mathrm{BL}})\boldsymbol{p}^{\mathrm{L}}_i\right),
+  + R(\psi)\left(\boldsymbol{t}_{\mathrm{BL}}
+       + R(\psi_{\mathrm{BL}})\boldsymbol{p}^{\mathrm{L}}_i\right),
   \qquad
   R(\alpha)=
   \begin{bmatrix}
@@ -159,7 +159,7 @@ z~punktu w~układzie skanera $\mathrm{L}$ według
   \label{eq:lidar-transform}
 \end{equation}
 Wektor $\boldsymbol{t}_{\mathrm{BL}}$ określa położenie skanera
-w~układzie korpusu $\mathrm{B}$, a~$\vartheta_{\mathrm{BL}}$ jego obrót.
+w~układzie korpusu $\mathrm{B}$, a~$\psi_{\mathrm{BL}}$ jego obrót.
 W~sterowniku Webots osie skanera i~korpusu pokrywały się kierunkowo,
 a~przesunięcie przyjęto jako $\boldsymbol{t}_{\mathrm{BL}} =
 (-0{,}03~\mathrm{m},\,0)^\mathsf{T}$.
@@ -170,7 +170,7 @@ a~przesunięcie przyjęto jako $\boldsymbol{t}_{\mathrm{BL}} =
 W~robocie kroczącym przesunięcie środka skanowania względem
 układu korpusu wynosi
 $\boldsymbol{t}_{\mathrm{BL}}=(\ldots~\mathrm{m},\,\ldots~\mathrm{m})^\mathsf{T}$,
-a~kąt montażu $\vartheta_{\mathrm{BL}}=\ldots^\circ$.
+a~kąt montażu $\psi_{\mathrm{BL}}=\ldots^\circ$.
 
 Moduł lokalizacji i~mapowania uzyskuje pozę robota ze skanów
 LiDAR-u. Odometrię kół w~Webots wykorzystano do diagnostyki

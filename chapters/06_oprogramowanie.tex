@@ -1,7 +1,7 @@
 \chapter{Oprogramowanie i algorytmy sterowania}
 \label{chap:software}
 
-W poniższym rozdziale przedstawiono architekturę oprogramowania sterującego robotem, sposób komunikacji między poszczególnymi modułami oraz sposób przetwarzania danych z czujników. Omówiono również implementację kinematyki odwrotnej, procedurę kalibracji obszaru roboczego i algorytm chodu statycznego.
+W tym rozdziale przedstawiono architekturę oprogramowania sterującego robotem, sposób komunikacji między poszczególnymi modułami oraz sposób przetwarzania danych z czujników. Omówiono również implementację kinematyki odwrotnej, procedurę kalibracji obszaru roboczego i algorytm chodu statycznego.
 
 \section{Struktura systemu}
 \label{sec:struktura_oprogramowania}
@@ -171,33 +171,12 @@ W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla 
   \label{fig:filtr_imu}
 \end{figure}
 
-\subsubsection{Enkodery magnetyczne i weryfikacja dokładności pozycjonowania serwomechanizmów}
+\subsubsection{Enkodery magnetyczne}
 \label{subsec:enkodery}
 
-Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego. Położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
+Do pomiaru rzeczywistych kątów ustawienia serwomechanizmów zastosowano magnetyczne enkodery absolutne AS5600. Czujniki te mierzą położenie magnesu umieszczonego na osi obrotu serwomechanizmu z rozdzielczością 12 bitów, czyli $4096$ zliczeń na obrót (około $0{,}088^\circ$). Wszystkie układy AS5600 mają ten sam, niezmienny adres na magistrali I$^2$C ($\mathrm{0x36}$), dlatego podłączono je przez multiplekser. Każdy mikrokontroler Raspberry Pi Pico obsługuje sześć enkoderów, czyli parę nóg.
 
-Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $A$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wyniki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
-
-\begin{table}[htbp]
-  \centering
-  \small
-  \caption{Dokładność i powtarzalność pozycjonowania serwomechanizmów.}
-  \label{tab:dokladnosc_serw}
-  \begin{tabular}{@{} l c c c @{}}
-    \toprule
-        Przegub & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
-        & \footnotesize{(śr. / maks.)} & \footnotesize{(śr. / maks.)} & \footnotesize{(śr. / maks.)} \\
-    \midrule
-    Biodro & 1,35 / 4,49  & 1,22 / 2,46 & 0,11 / 1,05 \\
-    Udo F  & 1,66 / 13,07 & 0,50 / 4,94 & 0,22 / 4,71 \\
-    Udo T  & 4,57 / 14,98 & 0,44 / 2,84 & 0,22 / 3,01 \\
-    \midrule
-    Wszystkie & 2,52 / 14,98 & 0,72 / 4,94 & 0,18 / 4,71 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomechanizmów. Zarówno magnesy, jak i enkodery nie są zamontowane idealnie współosiowo z osiami obrotu, co powoduje nieliniowość odczytu. W biodrze magnes jest przyklejony bezpośrednio do wałka serwomechanizmu, a więc z pewnym błędem współosiowości. Do osi ud nie ma natomiast dostępu, ponieważ bezpośrednio na nich zamocowano nogę, dlatego oś przedłużono drukowanymi wypustkami walcowymi, co wprowadza dodatkowy błąd. Zgadza się to z wynikami. Błędy położenia dla ud są wyraźnie większe niż dla biodra, a największe wartości sięgają kilkunastu stopni. Z tego powodu enkodery nie są używane w podstawowej wersji programu sterującego. Przeprowadzone badanie pokazuje, że w tego typu mechanizmach enkodery są niezbędne, a ich dokładność zależy przede wszystkim od jakości i sztywności mocowania. Pewniejsze, sztywniejsze i dokładniej współosiowe mocowanie czujników, oraz uwzględnienie ich odczytów w programie, jest kierunkiem dalszego rozwoju.
+Pico odczytuje enkodery po otrzymaniu polecenia z Raspberry Pi. Po otrzymaniu ramki zapytania kolejno przełącza kanały multipleksera, odczytuje rejestr kąta każdego czujnika i odsyła sześć surowych wartości ($0$-$4095$). Błąd komunikacji zgłaszany jest wartością $-1$, a brak magnesu wartością $-2$.
 
 \section{Kinematyka odwrotna i obszar roboczy nóg}
 \label{sec:kinematyka_implementacja}
@@ -342,7 +321,7 @@ Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny 
 \section{Blynk}
 \label{sec:blynk}
 
-Do zdalnego sterowania robotem wykorzystano platformę Blynk. Operator obsługuje robota z aplikacji mobilnej (rys.~\ref{fig:blynk_app}), a zmiany wartości widżetów trafiają do chmury Blynk jako wartości tzw.\ wirtualnych pinów. Na Raspberry Pi działa skrypt napisany w Pythonie, który łączy się z chmurą Blynk i przekazuje odczytane wartości do programu sterującego robotem w postaci linii tekstowej, np.\ \texttt{V10 45}. Program sterujący czyta te linie bez blokowania pętli ruchu. Po utracie połączenia z chmurą skrypt wysyła informację o rozłączeniu, co zatrzymuje chód robota.
+Do zdalnego sterowania robotem wykorzystano platformę Blynk. Operator obsługuje robota z aplikacji mobilnej (rys.~\ref{fig:blynk_app}), a zmiany nastaw trafiają do chmury Blynk jako wartości tzw.\ wirtualnych pinów. Na Raspberry Pi działa skrypt napisany w Pythonie, który łączy się z chmurą Blynk i przekazuje odczytane wartości do programu sterującego robotem w postaci linii tekstowej, np.\ \texttt{V10 45}. Program sterujący czyta te linie bez blokowania pętli ruchu. Po utracie połączenia z chmurą skrypt wysyła informację o rozłączeniu, co zatrzymuje chód robota.
 
 Aplikacja ma trzy tryby pracy:
 \begin{itemize}
@@ -350,7 +329,7 @@ Aplikacja ma trzy tryby pracy:
     \item \textbf{Manual} - chód sterowany przyciskami kierunku.
     \item \textbf{Automatic} - tryb do pracy autonomicznej zintegrowany z systemem wizyjnym.
 \end{itemize}
-Suwaki \texttt{Chwytak\_gora} i \texttt{Chwytak\_dol} oraz przycisk \texttt{Grab} sterują manipulatorem (sekcja~\ref{sec:manipulator_sw}), a przycisk \texttt{zas} załącza lub odcina przekaźnik główny zasilania serwomechanizmów.
+Suwaki \texttt{Chwytak\_gora} i~\texttt{Chwytak\_dol} oraz przycisk \texttt{Grab} sterują manipulatorem, a~przycisk \texttt{zas} załącza lub odcina przekaźnik główny zasilania serwomechanizmów. W~trybie manualnym robot wykonuje sekwencje kroków przypisane do przycisków \texttt{przod}, \texttt{tyl}, \texttt{lewo} i~\texttt{prawo}. Dopóki przycisk jest włączony, robot po zakończeniu jednej sekwencji rozpoczyna kolejną. Po wyłączeniu przycisku robot dokańcza bieżącą sekwencję bez jej przerywania.
 
 \begin{figure}[htbp]
   \centering

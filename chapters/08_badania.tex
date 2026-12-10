@@ -1,14 +1,108 @@
-\chapter{Badania eksperymentalne i testy}
+\chapter{Przeprowadzone testy i wyniki pracy}
 \label{chap:testy}
-\section{Badania dokładności pozycjonowania stopy i odwzorowania trajektorii}
+W tym rozdziale przedstawiono wyniki badań i~testów przeprowadzonych na czworonogu czworonożnym oraz analizę danych zarejestrowanych podczas tych testów przez czujniki robota.
 
-tutaj mozna jakies testy powtarzalnosci kroku zrobic proste typu zobaczyc jak stopa sie ustawia np cos mu na stope nalozyc i zobaczyc jak plamy zostawia.
+%% ------------------------------------------------------------
+\section{Badania dokładności pozycjonowania}
+\label{sec:testy_pozycjonowanie}
 
+\subsection{Serwomechanizmy}
+\label{subsec:blad_serwa}
+Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego. Położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
+
+Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $A$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wyniki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Dokładność i powtarzalność pozycjonowania serwomechanizmów.}
+  \label{tab:dokladnosc_serw}
+  \begin{tabular}{@{} l c c c @{}}
+    \toprule
+        Przegub & Błąd położenia [$^\circ$] & Histereza [$^\circ$] & Powtarzalność [$^\circ$] \\
+        & \footnotesize{(śr. / maks.)} & \footnotesize{(śr. / maks.)} & \footnotesize{(śr. / maks.)} \\
+    \midrule
+    Biodro & 1,35 / 4,49  & 1,22 / 2,46 & 0,11 / 1,05 \\
+    Udo F  & 1,66 / 13,07 & 0,50 / 4,94 & 0,22 / 4,71 \\
+    Udo T  & 4,57 / 14,98 & 0,44 / 2,84 & 0,22 / 3,01 \\
+    \midrule
+    Wszystkie & 2,52 / 14,98 & 0,72 / 4,94 & 0,18 / 4,71 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomechanizmów. Zarówno magnesy, jak i enkodery nie są zamontowane idealnie współosiowo z osiami obrotu, co powoduje nieliniowość odczytu. W biodrze magnes jest przyklejony bezpośrednio do wałka serwomechanizmu, a więc z pewnym błędem współosiowości. Do osi ud nie ma natomiast dostępu, ponieważ bezpośrednio na nich zamocowano nogę, dlatego oś przedłużono drukowanymi wypustkami walcowymi, co wprowadza dodatkowy błąd. Potwierdzają to uzyskane wyniki. Błędy położenia dla ud są większe niż dla biodra, a największe wartości sięgają kilkunastu stopni. Z tego powodu enkodery nie są używane w podstawowej wersji programu sterującego. Przeprowadzone badanie pokazuje, że w tego typu mechanizmach enkodery są niezbędne, a ich dokładność zależy przede wszystkim od jakości i sztywności mocowania. Pewniejsze, sztywniejsze i dokładniej współosiowe mocowanie czujników, aby móc wykorzystać je w pętli sterowania, stanowi kierunek dalszego rozwoju.
+
+%% -----------------------------------------------------------------------------------------------
+
+\subsection{Położenie stopy}
+\label{subsec:blad_stopy}
+
+Wspomniane w rozdziale dotyczącym mechaniki luzy ograniczały precyzję pozycjonowania robota. Z powodu niedokładności wydruków 3D oraz luzów łożysk ślizgowych różnica rzeczywistego położenia kątowego barku od położenia zadanego dochodziła do około $3{,}6^\circ$. Przy ramieniu biodro-stopa wynoszącym około $520\,\mathrm{mm}$ przekładało się to na przesunięcie stopy w bok dochodzące do około $32\,\mathrm{mm}$. Z tego powodu algorytm chodu dostrajano dalej w kierunku krótkich i powolnych kroków, które pozwalały częściowo skompensować ten błąd.
+% PROPOZYCJA uzupełnienia (test „odcisków stóp”): nałożyć na stopy tusz/kredę,
+% wykonać N jednakowych kroków na arkuszu papieru i zmierzyć rozrzut środków
+% odcisków -- da to bezpośrednią weryfikację powyższego oszacowania pod obciążeniem.
+Wpływ luzów na położenie stopy w płaszczyźnie nogi (osie $x$ i $y$ modelu kinematyki, rozdz.~\ref{sec:kinematyka_odwrotna}) był znacznie mniejszy i nie przekraczał $3\,\mathrm{mm}$.
+
+%% ------------------------------------------------------------
 \section{Analiza stabilności}
+\label{sec:testy_stabilnosc}
 
-Tutaj przetwarzanie danych z Imu
+W tej części opisano podejścia do realizacji chodu na rzeczywistym robocie. Każde z nich oceniono na podstawie danych z IMU oraz oceny wizualnej chodu. Kąty podano względem domyślnej pozy stania. Przyjęto, że przechył większy niż $10^\circ$ względem pozy stania przerywa ruch.
 
-\section{Testy udźwigu robota z ładunkiem}
+\subsection{Sekwencja przeniesiona wprost z symulacji}
+\label{subsec:sekwencja_webots}
 
-XDDDDDDDDDDD
+W pierwszym podejściu na robota przeniesiono sekwencję chodu opracowaną w środowisku Webots, zaadaptowaną na język C, bez żadnego sprzężenia zwrotnego. Pierwsza wersja odtwarzała stałe pozy nóg, które program wyznaczał dla pięciu faz ruchu: przesunięcia korpusu, uniesienia nogi, przeniesienia jej do przodu, opuszczenia i powrotu korpusu. IMU pełniło jedynie funkcję zabezpieczenia, czyli zatrzymywało ruch po przekroczeniu granicznego kąta pochylenia. W 7 próbach robot nie przeszedł pełnego cyklu i najdalej dotarł do końca przenoszenia pierwszej nogi. W 4 próbach przechył przekroczył $10^\circ$, a w jednej robot przewrócił się (przechył około $54^\circ$). Przykładowy przebieg pokazano na rysunku~\ref{rys:imu_przebiegi}.
 
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{wyk_imu_przebiegi.pdf}
+  \caption{Przechył i~pochylenie korpusu względem pozy stania podczas próby z~sekwencją przeniesioną z~symulacji, bez sprzężenia z~IMU.}
+  \label{rys:imu_przebiegi}
+\end{figure}
+
+Druga wersja również odwzorowywała sekwencje z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. Również ta wersja nie pozwoliła przenieść nóg bez utraty równowagi. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luz i błędy położenia napędów (p.~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka masy względem wielokąta podparcia.
+
+\subsection{Ręczne dopasowywanie sekwencji}
+\label{subsec:reczne_dopasowanie}
+
+W kolejnym kroku sekwencję poprawiano ręcznie, metodą prób i błędów. Do programu dodano:
+\begin{itemize}
+  \item zapas na histerezę: noga dojeżdża najpierw nieco dalej, a dopiero potem wraca do celu,
+  \item tryb krokowy, w którym przed każdą fazą operator mógł wpisać korektę położenia wybranej nogi.
+\end{itemize}
+
+\subsection{Balansowanie korpusu z wykorzystaniem IMU}
+\label{subsec:balansowanie_imu}
+
+Następnie do pętli sterowania dodano IMU. Między fazami sekwencji program mierzył przechył korpusu i korygował wysokość nóg aż do uzyskania zadanego położenia. Kolejne wersje różniły się sposobem przenoszenia ciężaru z nogi przenoszonej:
+\begin{itemize}
+  \item \textbf{przechył na bok z pętlą IMU}: po przechyle i po przysiadzie wprowadzano poprawki wysokości nóg z tolerancją, ograniczoną liczbą iteracji i przeregulowaniem małych poprawek, tak aby skompensować luzy,
+  \item \textbf{pochylenie po przekątnej}: zamiast przechyłu na bok skracano nogę leżącą na przekątnej i jednocześnie wypychano w dół nogę przenoszoną. Wartość skrócenia dobierała pętla z IMU tak, aby korpus pochylił się o zadany kąt wokół przekątnej łączącej dwie pozostałe nogi. Dodano także wykrywanie kontaktu stopy z podłożem przy opuszczaniu (zmiana przechyłu o więcej niż $0{,}6^\circ$ zatrzymuje opuszczanie) oraz poziomowanie korpusu po każdym kroku,
+  \item \textbf{wychylenie po skosie i pochylenie}: przed pochyleniem korpus był dodatkowo wychylany po skosie w stronę nogi leżącej na przekątnej, a kąt pochylenia dobierano z pomiarów opisanych poniżej.
+\end{itemize}
+
+Kąt pochylenia potrzebny do oderwania nogi wyznaczono doświadczalnie. Korpus przesuwano wzdłuż przekątnej o $t \in \{0, 20, 40, 60\}\,\mathrm{mm}$, a następnie skracano wybraną nogę o $5\,\mathrm{mm}$ na krok. W każdym kroku próbowano unieść nogę leżącą naprzeciw po przekątnej, a seria kończyła się, gdy robot uniósł nogę. Wyniki przedstawiono na rysunku~\ref{rys:pochylenie_cog}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{wyk_pochylenie_cog.pdf}
+  \caption{Pochylenie korpusu $\theta_u$ wzdłuż przekątnej w~funkcji skrócenia $h$ nogi leżącej po przekątnej dla różnych przesunięć korpusu $t$. Okręgi oznaczają położenie, w~którym robot uniósł nogę.}
+  \label{rys:pochylenie_cog}
+\end{figure}
+
+Wyniki dla nóg przednich i tylnych były bardzo zbliżone, więc zdecydowano się przedstawić je na jednym wykresie. Z wykresów można wywnioskować, że środek ciężkości przesunięty jest odrobinę w tył robota, co spowodowane jest obecnością ramienia.
+Nogę udawało się unieść przy $\theta_u = 2{,}5$-$4{,}8^\circ$, a wcześniejsze przesunięcie korpusu zmniejszało potrzebne skrócenie nogi.
+
+Nie wszystkie ruchy wskazywane przez algorytm sterujący były możliwe do wykonania przez napędy. Zaobserwowano następujące ograniczenia:
+\begin{itemize}
+  \item \textbf{moment i pobór prądu}: podniesienie robota z pochylenia większego niż około $10^\circ$ wymagało większego prądu, niż mogły dostarczyć zasilacze laboratoryjne i akumulator, co było nieefektywne energetycznie i niebezpieczne dla napędów i zasilania. Dlatego wprowadzono ostrożne dochodzenie do zadanego kąta od dołu oraz natychmiastowy powrót do pozy stania, gdy pochylenie przekroczy cel o więcej niż $2{,}5^\circ$,
+  \item \textbf{nagrzewanie serwomechanizmów}: serwomechanizmy DS3240 bez problemu utrzymywały robota w pozie stania, ale przy dużej liczbie częstych, drobnych korekt silnie się nagrzewały, co ograniczało liczbę i częstotliwość poprawek wprowadzanych przez regulator a przez to jakość regulacji,
+  \item \textbf{luzy}: regulator nie mógł skorygować błędu mniejszego niż strefa martwa wynikająca z luzów, dlatego małe poprawki wykonywano z celowym przeregulowaniem.
+\end{itemize}
+
+\subsection{Chód z balansowaniem i ręcznym dopasowaniem sekwencji}
+\label{subsec:chod_koncowy}
+
+Ostatecznie połączono balansowanie korpusu z IMU z ręcznym dopasowywaniem sekwencji, co pozwoliło robotowi wykonać trzy kroki z rzędu. Chód był jednak bardzo nierówny, a wynik zależał od ręcznych poprawek operatora. Ze względu na powyższe ograniczenia sekwencji obrótu nie próbowano.

@@ -1,0 +1,181 @@
+% Plik rozdziału w UTF-8. W dokumencie głównym: \input{rozdzialy/ramie_manipulacyjne}
+% Rozdział korzysta z pakietu graphicx. Wpisy z bibliografia_ramie.bib
+% można dołączyć do bibliografii pracy. Pliki ilustracji znajdują się w zdjecia/.
+% Polecenie \input zakłada kompilację z katalogu głównego projektu.
+
+% Wgraj plik o nazwie wyświetlanej w ramce do katalogu zdjecia/.
+% Zawartość ramki jest wtedy automatycznie zastępowana ilustracją.
+\newcommand{\ramieIlustracja}[2]{%
+  \IfFileExists{zdjecia/#1}{%
+    \includegraphics[width=\linewidth,height=#2,keepaspectratio]{zdjecia/#1}%
+  }{%
+    \fbox{\parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \centering\small Miejsce na ilustrację\par
+      \texttt{\detokenize{#1}}}}%
+  }%
+}
+
+% Blok rysunku lub tabeli z numerowanym podpisem w bieżącym miejscu.
+\makeatletter
+\newenvironment{ramieBlok}[1]{%
+  \par\addvspace{\medskipamount}%
+  \noindent\begin{minipage}{\linewidth}%
+  \def\@captype{#1}%
+}{%
+  \end{minipage}\par\addvspace{\medskipamount}%
+}
+\makeatother
+
+\chapter{Ramię manipulacyjne}
+\label{chap:ramie_manipulacyjne}
+
+Ramię manipulacyjne zaprojektowano jako odłączany moduł robota czworonożnego. Jego
+zadaniem jest doprowadzenie chwytaka do przedmiotu znajdującego się w~zasięgu
+ramienia, uchwycenie go i~przemieszczenie. Przyjęto dwie osie ruchu ramienia oraz
+oddzielny napęd zmieniający rozwarcie szczęk. Model opracowano w~programie
+Autodesk Fusion i~na jego podstawie wykonano prototyp ramienia.
+
+\section{Założenia projektowe}
+
+Najważniejszym wymaganiem była mała masa modułu. Dodatkowe obciążenie wpływa na
+pracę napędów nóg, a~przemieszczenie ramienia względem kadłuba zmienia położenie
+środka masy robota. Przy podparciu na trzech nogach taka zmiana może zmniejszać
+margines stabilności statycznej. Istotna jest także masa samego chwytaka i~części
+położonych w~pobliżu końca ramienia. Im dalej w~poziomie od osi przegubu
+unoszącego znajduje się element, tym większy moment od jego ciężaru musi przenieść
+napęd. Dlatego zmniejszono masę podłużnych członów i~zastosowano niewielki
+serwomechanizm w~chwytaku.
+
+Ogólny układ ramienia, wraz z~podstawą i~chwytakiem, przedstawiono na
+rys.~\ref{fig:ramie_widok_ogolny}.
+
+\begin{ramieBlok}{figure}
+  \centering
+  \ramieIlustracja{ramie_widok_ogolny.png}{65mm}
+  \caption{Model ramienia manipulacyjnego z~chwytakiem w~Autodesk Fusion.}
+  \label{fig:ramie_widok_ogolny}
+\end{ramieBlok}
+
+\section{Konstrukcja mechaniczna}
+
+Ramię składa się z~podstawy, dwóch członów nośnych i~chwytaka. Napęd umieszczony
+przy podstawie zmienia ustawienie ramienia względem kadłuba. Drugi napęd zmienia
+wzajemne ustawienie członów. Ruch tych dwóch osi pozwala ustawić chwytak
+w~obszarze roboczym.
+
+Oba człony nośne mają postać belek kratownicowych z~powtarzającymi się trójkątnymi
+otworami. Otwory przechodzą przez całą grubość belek i~zmniejszają ilość tworzywa
+na odcinkach między mocowaniami. Na końcach członów pozostawiono więcej materiału
+w~miejscach mocowania napędów i~łączenia z~pozostałymi częściami.
+
+Chwytak ma dwie przesuwne szczęki osadzone na wspólnej prowadnicy. Ruch z~wału
+serwomechanizmu jest przekazywany przez orczyk i~dwa łączniki, po jednym dla
+każdej szczęki. Obrót orczyka w~zakresie roboczym powoduje zbliżanie się lub
+oddalanie szczęk. Obie szczęki są poruszane przez jeden napęd, co pozwala
+ograniczyć masę mechanizmu na końcu ramienia. Układ prowadzenia szczęk
+i~przeniesienia napędu pokazano na rys.~\ref{fig:ramie_chwytak}.
+
+\begin{ramieBlok}{figure}
+  \centering
+  \ramieIlustracja{ramie_chwytak.png}{61mm}
+  \caption{Model chwytaka z~prowadnicą szczęk, orczykiem i~łącznikami.}
+  \label{fig:ramie_chwytak}
+\end{ramieBlok}
+
+\section{Druk 3D i~montaż}
+
+Elementy konstrukcyjne wydrukowano z~PETG. Podział na osobne
+wydruki ułatwia ponowne wykonanie pojedynczej części, gdy jej wymiary wymagają
+korekty lub gdy część ulegnie uszkodzeniu.
+
+Serwomechanizmy osadzono w~gniazdach przygotowanych w~wydrukach. Chwytak
+zmontowano jako osobny podzespół i~połączono z~końcowym członem ramienia.
+Zmontowany prototyp pokazano na rys.~\ref{fig:ramie_prototyp}.
+
+\begin{ramieBlok}{figure}
+  \centering
+  \begin{minipage}[c]{.42\linewidth}
+    \centering
+    \ramieIlustracja{ramie_od_przodu.png}{60mm}
+  \end{minipage}\hspace{.04\linewidth}%
+  \begin{minipage}[c]{.45\linewidth}
+    \centering
+    \ramieIlustracja{ramie_od_boku.png}{60mm}
+  \end{minipage}
+  \caption{Prototyp ramienia widziany od przodu (po lewej) i~z~boku (po prawej).}
+  \label{fig:ramie_prototyp}
+\end{ramieBlok}
+
+Podstawa służy do mocowania ramienia na aluminiowym profilu V-slot 2020
+w~kadłubie robota. Model podstawy przedstawiono na rys.~\ref{fig:ramie_mocowanie},
+a~ramię na robocie pokazano na rys.~\ref{fig:ramie_na_robocie}. Cały moduł
+można odłączyć od profilu na czas prac serwisowych.
+
+\begin{ramieBlok}{figure}
+  \centering
+  \begin{minipage}[t]{.43\linewidth}
+    \vspace{0pt}
+    \centering
+    \ramieIlustracja{ramie_mocowanie.png}{46mm}
+    \caption{Model podstawy.}
+    \label{fig:ramie_mocowanie}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.51\linewidth}
+    \vspace{0pt}
+    \centering
+    \ramieIlustracja{ramie_na_robocie.jpg}{46mm}
+    \caption{Ramię na robocie kroczącym.}
+    \label{fig:ramie_na_robocie}
+  \end{minipage}
+\end{ramieBlok}
+
+\section{Napędy, zasilanie i~sterowanie}
+\label{sec:ramie_sterowanie}
+
+Dwie osie ramienia obsługują serwomechanizmy DS3240, stosowane również
+w~kończynach robota~\cite{ds3240}. Ujednolicenie napędów ułatwia ich wymianę
+i~ogranicza liczbę typów części zamiennych. Chwytak napędza serwomechanizm FS90R
+o~obrocie ciągłym~\cite{fs90r}.
+
+Trzy serwomechanizmy i~moduł ESP zasila wspólna przetwornica o~napięciu
+wyjściowym 5~V. Mikrokontroler ESP odbiera bezprzewodowo polecenia z~komputera
+pokładowego Raspberry~Pi i~steruje ruchem obu osi oraz chwytaka.
+
+\section{Próby działania ramienia}
+\label{sec:ramie_proby}
+
+Próby przeprowadzono na stanowisku. Ramię zamocowano do takiego samego elementu
+konstrukcyjnego jak w~kadłubie robota. Zakresy ruchu podane
+w~tabeli~\ref{tab:ramie_proby} odnoszą się do położenia środkowego każdej osi.
+
+\begin{ramieBlok}{table}
+  \centering\small
+  \caption{Zestawienie prób ramienia manipulacyjnego.}
+  \label{tab:ramie_proby}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}p{.31\linewidth}p{.63\linewidth}@{}}
+    \hline
+    Sprawdzana funkcja & Wynik \\
+    \hline
+    Ruch góra--dół & Od $-45^\circ$ do $+45^\circ$. \\
+    Ruch prawo--lewo & Od $-45^\circ$ do $+45^\circ$. \\
+    Rozwarcie szczęk & Od 16 do 60~mm. \\
+    Chwyt podczas ruchu &
+    Chwytak utrzymał wydrukowaną w~3D kostkę o~wymiarach
+    \mbox{$40 \times 40 \times 40~\mathrm{mm}$} i~masie 10~g podczas szybkich
+    ruchów w~obu osiach. \\
+    Podnoszenie z~zaciskiem &
+    Chwytak uchwycił, podniósł i~utrzymał przedmiot o~masie 60~g. \\
+    Podnoszenie z~podparciem &
+    Podniesiono przedmiot o~masie 200~g oparty na zamkniętych szczękach.
+    Była to największa masa użyta w~próbach. \\
+    \hline
+  \end{tabular}
+\end{ramieBlok}
+
+W~próbie z~kostką oceniono stabilność chwytu podczas ruchu. Przy podnoszeniu
+przedmiotów trzymanych między szczękami ograniczeniem była siła zacisku
+wytwarzana przez serwomechanizm chwytaka.
+
+Masa kompletnego modułu ramienia wraz z~układem zasilania i~sterowania
+wyniosła 460~g.
