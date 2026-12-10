@@ -53,7 +53,7 @@ W tej części opisano podejścia do realizacji chodu na rzeczywistym robocie. K
 \subsection{Sekwencja przeniesiona wprost z symulacji}
 \label{subsec:sekwencja_webots}
 
-W pierwszym podejściu na robota przeniesiono sekwencję chodu opracowaną w środowisku Webots, zaadaptowaną na język C, bez żadnego sprzężenia zwrotnego. Pierwsza wersja odtwarzała stałe pozy nóg, które program wyznaczał dla pięciu faz ruchu: przesunięcia korpusu, uniesienia nogi, przeniesienia jej do przodu, opuszczenia i powrotu korpusu. IMU pełniło jedynie funkcję zabezpieczenia, czyli zatrzymywało ruch po przekroczeniu granicznego kąta pochylenia. W 7 próbach robot nie przeszedł pełnego cyklu i najdalej dotarł do końca przenoszenia pierwszej nogi. W 4 próbach przechył przekroczył $10^\circ$, a w jednej robot przewrócił się (przechył około $54^\circ$). Przykładowy przebieg pokazano na rysunku~\ref{rys:imu_przebiegi}.
+W pierwszym podejściu na robota przeniesiono sekwencję chodu opracowaną w środowisku Webots, zaadaptowaną na język C, bez żadnego sprzężenia zwrotnego. IMU pełniło jedynie funkcję zabezpieczenia, czyli zatrzymywało ruch po przekroczeniu granicznego kąta pochylenia. W dwóch z siedmiu prób robot wykonał wszystkie pięć faz pierwszego kroku, czyli przeniósł pierwszą nogę. Żadna próba nie objęła jednak pełnego cyklu z przeniesieniem wszystkich czterech nóg. Przykładowy przebieg pokazano na rysunku~\ref{rys:imu_przebiegi}.
 
 \begin{figure}[H]
   \centering
@@ -62,21 +62,22 @@ W pierwszym podejściu na robota przeniesiono sekwencję chodu opracowaną w śr
   \label{rys:imu_przebiegi}
 \end{figure}
 
-Druga wersja również odwzorowywała sekwencje z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. Również ta wersja nie pozwoliła przenieść nóg bez utraty równowagi. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luz i błędy położenia napędów (p.~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka masy względem wielokąta podparcia.
+Druga wersja również odwzorowywała sekwencje z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. W tej wersji robot przenosił pojedyncze nogi, ale bez korekt korpus przechylał się w kolejnych fazach coraz bardziej i ruch trzeba było przerywać. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luz i błędy położenia napędów (p.~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka masy względem wielokąta podparcia.
 
 \subsection{Ręczne dopasowywanie sekwencji}
 \label{subsec:reczne_dopasowanie}
 
-W kolejnym kroku sekwencję poprawiano ręcznie, metodą prób i błędów. Do programu dodano:
+Poprawę przyniosło ręczne dopasowywanie sekwencji metodą prób i błędów. Do programu dodano:
 \begin{itemize}
   \item zapas na histerezę: noga dojeżdża najpierw nieco dalej, a dopiero potem wraca do celu,
   \item tryb krokowy, w którym przed każdą fazą operator mógł wpisać korektę położenia wybranej nogi.
 \end{itemize}
+Dzięki ręcznym poprawkom robot wykonał krok, choć ruch był chwiejny. Zapisane korekty pokazały, w których fazach i dla których nóg rozkład ciężaru odbiega od zakładanego. Na tej podstawie zmieniono algorytm w kolejnym etapie. Zamiast stałych poprawek wpisywanych przez operatora korekty miał wyznaczać program z odczytów IMU.
 
 \subsection{Balansowanie korpusu z wykorzystaniem IMU}
 \label{subsec:balansowanie_imu}
 
-Następnie do pętli sterowania dodano IMU. Między fazami sekwencji program mierzył przechył korpusu i korygował wysokość nóg aż do uzyskania zadanego położenia. Kolejne wersje różniły się sposobem przenoszenia ciężaru z nogi przenoszonej:
+Kierując się ręcznymi poprawkami z poprzedniego etapu, do pętli sterowania dodano IMU. Między fazami sekwencji program mierzył przechył korpusu i korygował wysokość nóg aż do uzyskania zadanego położenia. Kolejne wersje różniły się sposobem przenoszenia ciężaru z nogi przenoszonej:
 \begin{itemize}
   \item \textbf{przechył na bok z pętlą IMU}: po przechyle i po przysiadzie wprowadzano poprawki wysokości nóg z tolerancją, ograniczoną liczbą iteracji i przeregulowaniem małych poprawek, tak aby skompensować luzy,
   \item \textbf{pochylenie po przekątnej}: zamiast przechyłu na bok skracano nogę leżącą na przekątnej i jednocześnie wypychano w dół nogę przenoszoną. Wartość skrócenia dobierała pętla z IMU tak, aby korpus pochylił się o zadany kąt wokół przekątnej łączącej dwie pozostałe nogi. Dodano także wykrywanie kontaktu stopy z podłożem przy opuszczaniu (zmiana przechyłu o więcej niż $0{,}6^\circ$ zatrzymuje opuszczanie) oraz poziomowanie korpusu po każdym kroku,
@@ -95,9 +96,9 @@ Kąt pochylenia potrzebny do oderwania nogi wyznaczono doświadczalnie. Korpus p
 Wyniki dla nóg przednich i tylnych były bardzo zbliżone, więc zdecydowano się przedstawić je na jednym wykresie. Z wykresów można wywnioskować, że środek ciężkości przesunięty jest odrobinę w tył robota, co spowodowane jest obecnością ramienia.
 Nogę udawało się unieść przy $\theta_u = 2{,}5$-$4{,}8^\circ$, a wcześniejsze przesunięcie korpusu zmniejszało potrzebne skrócenie nogi.
 
-Nie wszystkie ruchy wskazywane przez algorytm sterujący były możliwe do wykonania przez napędy. Zaobserwowano następujące ograniczenia:
+W tym etapie robot był w stanie wykonać krok z balansowaniem korpusu, jednak wymagał jeszcze dużych poprawek, które wprowadzono w kolejnym etapie (p.~\ref{subsec:chod_koncowy}). Część ruchów, których wymagał algorytm, przekraczała możliwości napędów. Zaobserwowano następujące ograniczenia:
 \begin{itemize}
-  \item \textbf{moment i pobór prądu}: podniesienie robota z pochylenia większego niż około $10^\circ$ wymagało większego prądu, niż mogły dostarczyć zasilacze laboratoryjne i akumulator, co było nieefektywne energetycznie i niebezpieczne dla napędów i zasilania. Dlatego wprowadzono ostrożne dochodzenie do zadanego kąta od dołu oraz natychmiastowy powrót do pozy stania, gdy pochylenie przekroczy cel o więcej niż $2{,}5^\circ$,
+  \item \textbf{moment napędów}: podniesienie robota z przechyłu większego niż około $9^\circ$ przekraczało możliwości serwomechanizmów. Nie ograniczało tego zasilanie, bo pobór prądu nie doszedł do limitu zasilacza laboratoryjnego ($10\,\mathrm{A}$), lecz zbyt mały moment napędów. Praca serwomechanizmów w takim położeniu była dla nich niebezpieczna i groziła ich uszkodzeniem. Dlatego wprowadzono ostrożne dochodzenie do zadanego kąta od dołu oraz natychmiastowy powrót do pozy stania, gdy pochylenie przekroczy cel o więcej niż $2{,}5^\circ$,
   \item \textbf{nagrzewanie serwomechanizmów}: serwomechanizmy DS3240 bez problemu utrzymywały robota w pozie stania, ale przy dużej liczbie częstych, drobnych korekt silnie się nagrzewały, co ograniczało liczbę i częstotliwość poprawek wprowadzanych przez regulator a przez to jakość regulacji,
   \item \textbf{luzy}: regulator nie mógł skorygować błędu mniejszego niż strefa martwa wynikająca z luzów, dlatego małe poprawki wykonywano z celowym przeregulowaniem.
 \end{itemize}
@@ -105,4 +106,4 @@ Nie wszystkie ruchy wskazywane przez algorytm sterujący były możliwe do wykon
 \subsection{Chód z balansowaniem i ręcznym dopasowaniem sekwencji}
 \label{subsec:chod_koncowy}
 
-Ostatecznie połączono balansowanie korpusu z IMU z ręcznym dopasowywaniem sekwencji, co pozwoliło robotowi wykonać trzy kroki z rzędu. Chód był jednak bardzo nierówny, a wynik zależał od ręcznych poprawek operatora. Ze względu na powyższe ograniczenia sekwencji obrótu nie próbowano.
+Ostatecznie połączono balansowanie korpusu z IMU z ręcznym dopasowywaniem sekwencji, czyli wprowadzono poprawki, których wymagała poprzednia wersja.
