@@ -13,15 +13,13 @@
   \toprule
   Skrót & Znaczenie \\
   \midrule
-  PL, PP, TL, TP & nogi robota: przednia lewa, przednia prawa, tylna lewa i tylna prawa; w oprogramowaniu mają numery 0, 1, 2 i 3 (kolejno PL, PP, TL, TP) \\
+  PL, PP, TL, TP & nogi robota: przednia lewa, przednia prawa, tylna lewa i tylna prawa \\
   RPi & mikrokomputer Raspberry Pi 5, jednostka nadrzędna układu sterowania \\
-  Pico 0, Pico 1 & mikrokontrolery Raspberry Pi Pico sterujące serwomechanizmami: Pico 0 obsługuje przednią parę nóg (PL, PP), Pico 1 tylną (TL, TP) \\
-  IMU & jednostka inercyjna (ang.\ \textit{Inertial Measurement Unit}), w robocie układ GY-BMI160 \\
-  PWM & modulacja szerokości impulsów (ang.\ \textit{Pulse-Width Modulation}), sygnał sterujący serwomechanizmami \\
+  Pico 0, Pico 1 & mikrokontrolery Raspberry Pi Pico sterujące serwomechanizmami: Pico 0 obsługuje przednią parę nóg, Pico 1 tylną \\
+  IMU & jednostka inercyjna (ang.\ \textit{Inertial Measurement Unit}) \\
+  PWM & modulacja szerokości impulsów (ang.\ \textit{Pulse-Width Modulation}) \\
   USB & magistrala szeregowa łącząca RPi z Pico \\
-  I$^2$C & dwuprzewodowa magistrala szeregowa (ang.\ \textit{Inter-Integrated Circuit}), do której podłączono IMU i enkodery \\
-  AS5600 & 12-bitowy magnetyczny enkoder położenia kątowego \\
-  TCA9548A & multiplekser magistrali I$^2$C, umożliwiający odczyt kilku enkoderów o tym samym adresie \\
+  I$^2$C & dwuprzewodowa magistrala szeregowa (ang.\ \textit{Inter-Integrated Circuit}) \\
   SSH & protokół zdalnego dostępu do konsoli RPi (ang.\ \textit{Secure Shell}) \\
   LiDAR & skaner laserowy (ang.\ \textit{Light Detection and Ranging}) \\
   \bottomrule
@@ -37,8 +35,8 @@
   \toprule
   Symbol & Znaczenie \\
   \midrule
-  $A$ & długość członu napędzanego (uda) \\
-  $B$ & długość członu dolnego (łydki) \\
+  $A$ & długość górnej części kończyny robota (uda) \\
+  $B$ & długość dolnej części kończyny robota (łydki) \\
   $C$ & rozstaw osi serwomechanizmów ud \\
   $d_S$ & przesunięcie środka kuli stopy względem przegubu łydek \\
   $R$ & promień kuli stopy \\
@@ -50,14 +48,14 @@
   $\alpha_L$, $\alpha_R$ & kąty napędów ud w mechanizmie płaskim \\
   $\sigma_L$, $\sigma_R$ & kąty zadane serwomechanizmów ud w implementacji, liczone względem położenia domowego \\
   $\gamma$ & kąt napędu biodrowego \\
-  $S_F$, $S_T$ & serwomechanizmy uda przedniego (F) i tylnego (T); w oprogramowaniu serwa nogi nazwano \textit{b} (biodro), \textit{f} (udo przednie) i \textit{t} (udo tylne) \\
+  $S_F$, $S_T$ & serwomechanizmy uda przedniego (F) i tylnego (T) \\
   $K$ & kołyska, wspólna ruchoma rama obu serwomechanizmów ud \\
   $S$ & środek kuli stopy \\
   $D$, $E$ & przesunięcia osi mechanizmu płaskiego względem osi biodra \\
   $HXYZ$ & globalny układ odniesienia związany z osią napędu biodrowego \\
   $Oxy$ & lokalny układ współrzędnych mechanizmu płaskiego, obracający się wraz z nogą \\
   $\mathcal{W}_{2D}$ & zbiór dopuszczalnych położeń stopy w płaszczyźnie nogi \\
-  $\Phi$, $\Theta$ & kąty przechyłu (\textit{roll}) i pochylenia (\textit{pitch}) korpusu wyznaczane z IMU \\
+  $\Phi$, $\Theta$ & kąty przechyłu (\textit{roll}) i pochylenia (\textit{pitch}) \\
   $\xi_k$ & kąt estymowany przez filtr komplementarny w kroku $k$ \\
   $\alpha_{\mathrm{f}}$ & współczynnik wagowy filtra komplementarnego \\
   \bottomrule

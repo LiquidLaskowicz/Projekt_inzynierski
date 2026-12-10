@@ -113,11 +113,11 @@ Przykład takiego rzutowania przedstawiono na rysunku~\ref{rys:wielokat_podparci
         node[above left=1pt, font=\scriptsize\bfseries] {$\text{CG}'$};
 
       % Rysowanie stóp
-      \fill[black] (T3) circle (3pt) node[above left=1pt, font=\scriptsize] {3 (LT)};
-      \fill[black] (T1) circle (3pt) node[above right=1pt, font=\scriptsize] {1 (LP)};
-      \fill[black] (T4) circle (3pt) node[below left=1pt, font=\scriptsize] {4 (PT)};
+      \fill[black] (T3) circle (3pt) node[above left=1pt, font=\scriptsize] {3 (TL)};
+      \fill[black] (T1) circle (3pt) node[above right=1pt, font=\scriptsize] {1 (PL)};
+      \fill[black] (T4) circle (3pt) node[below left=1pt, font=\scriptsize] {4 (TP)};
       \draw[black, fill=white, thick, densely dashed] (T2) circle (3pt)
-        node[below=2pt, font=\scriptsize] {2 (PP -- uniesiona)};
+        node[below=2pt, font=\scriptsize] {2 (PP - uniesiona)};
     \end{scope}
 
   \end{tikzpicture}
@@ -134,7 +134,7 @@ Warunek ten dotyczy modelu idealnego, który zakłada: ciało sztywne, pozbawion
 Do określenia zapasu stabilności stosuje się margines stabilności, definiowany jako najmniejsza odległość między rzutem środka ciężkości na płaszczyznę podparcia a krawędzią wielokąta podparcia~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 4]
 Aby robot był stabilny, wartość ta musi być dodatnia. Margines stabilności może być wielokierunkowy lub wzdłużny, czyli rozpatrywany wyłącznie równolegle do kierunku ruchu przód–tył~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 10]
 Teoretyczną wartość marginesu wyraża się w funkcji współczynnika wypełnienia cyklu $\beta$, definiowanego jako ułamek czasu pełnego cyklu chodu, w którym pojedyncza kończyna pozostaje w kontakcie z podłożem~\cite{mcghee1968}. Teoretyczne wartości marginesu wzdłużnego, które zestawiono w tabeli~\ref{tab:marginesy_stabilnosci}, mają postać bezwymiarową~\cite{mcghee1968}. % [McGhee i Frank 1968, Tab. I]
-Rzeczywisty margines jest iloczynem wartości bezwymiarowej z tabeli oraz kroku cyklu $\lambda$, będącego odległością, o jaką robot przemieszcza się w czasie jednego pełnego cyklu~\cite{mcghee1968}.
+Rzeczywisty margines jest iloczynem wartości bezwymiarowej z tabeli oraz długości kroku $\lambda$, będącej odległością, o jaką robot przemieszcza się w czasie jednego pełnego cyklu~\cite{mcghee1968}.
 
 \subsection{Chody czworonożne}
 \label{subsec:chody_czworonozne}
@@ -156,16 +156,16 @@ Istnieją jeszcze dwa chody pełzające: 1342 oraz 1243, które są stabilne dla
 
     % === Część górna: Oznaczenia stóp i kierunek ruchu ===
     \begin{scope}[shift={(3.2, 2.7)}]
-      \node[openfoot, label={[font=\footnotesize]above:lewa tylna}] (L3) at (0, 0.6) {};
+      \node[openfoot, label={[font=\footnotesize]above:tylna lewa}] (L3) at (0, 0.6) {};
       \node[left=2pt of L3, font=\small\bfseries] {3};
 
-      \node[openfoot, label={[font=\footnotesize]above:lewa przednia}] (L1) at (2.4, 0.6) {};
+      \node[openfoot, label={[font=\footnotesize]above:przednia lewa}] (L1) at (2.4, 0.6) {};
       \node[right=2pt of L1, font=\small\bfseries] {1};
 
-      \node[openfoot, label={[font=\footnotesize]below:prawa tylna}] (L4) at (0, -0.6) {};
+      \node[openfoot, label={[font=\footnotesize]below:tylna prawa}] (L4) at (0, -0.6) {};
       \node[left=2pt of L4, font=\small\bfseries] {4};
 
-      \node[openfoot, label={[font=\footnotesize]below:prawa przednia}] (L2) at (2.4, -0.6) {};
+      \node[openfoot, label={[font=\footnotesize]below:przednia prawa}] (L2) at (2.4, -0.6) {};
       \node[right=2pt of L2, font=\small\bfseries] {2};
 
       \draw[->, line width=1.5pt] (1.6, 0) -- (4.2, 0)
@@ -197,7 +197,7 @@ Istnieją jeszcze dwa chody pełzające: 1342 oraz 1243, które są stabilne dla
       \draw[gaitarrow, very thick] (n1) -- (n4);
       \draw[gaitarrow, very thick] (n4) -- (n2);
       \draw[gaitarrow, very thick] (n2) -- (n3);
-      \node[font=\small\bfseries] at (0, -1.15) {Crawl -- 1423};
+      \node[font=\small\bfseries] at (0, -1.15) {Crawl - 1423};
       \node[font=\footnotesize\bfseries] at (0, -1.55) {(stabilny)};
     \end{scope}
 
@@ -305,16 +305,16 @@ w~\cite{mcghee1968}.
 
     % Węzły nóg
     \node[legnode, fill=blue!10] (N3) at (-2.2, 1.0) {3};
-    \node[left=4pt of N3, align=right, font=\small] {Lewy\\tył};
+    \node[left=4pt of N3, align=right, font=\small] {Tył\\lewy};
 
     \node[legnode] (N1) at (2.2, 1.0) {1};
-    \node[right=4pt of N1, align=left, font=\small] {Lewy\\przód};
+    \node[right=4pt of N1, align=left, font=\small] {Przód\\lewy};
 
     \node[legnode] (N4) at (-2.2, -1.2) {4};
-    \node[left=4pt of N4, align=right, font=\small] {Prawy\\tył};
+    \node[left=4pt of N4, align=right, font=\small] {Tył\\Prawy};
 
     \node[legnode] (N2) at (2.2, -1.2) {2};
-    \node[right=4pt of N2, align=left, font=\small] {Prawy\\przód};
+    \node[right=4pt of N2, align=left, font=\small] {Przód\\prawy};
 
     % Strzałki sekwencji 3 -> 1 -> 4 -> 2 -> 3
     \draw[steparrow] (N3) -- (N1)

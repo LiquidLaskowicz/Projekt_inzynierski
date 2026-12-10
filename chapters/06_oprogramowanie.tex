@@ -9,7 +9,7 @@ W poniższym rozdziale przedstawiono architekturę oprogramowania sterującego r
 \subsection{Architektura i podział zadań}
 \label{subsec:architektura_sw}
 
-Oprogramowanie zostało napisane w języku C, a zadania zostały rozdzielone pomiędzy poszczególne jednostki sterujące połączone poprzez magistralę szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU, generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie za pomocą aplikacji Blynk na telefonie osobistym.
+Oprogramowanie zostało napisane w języku C, a zadania zostały rozdzielone pomiędzy poszczególne jednostki sterujące połączone magistralą szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU, generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie za pomocą aplikacji Blynk na telefonie osobistym.
 
 Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico. Każde Pico obsługuje jedną parę nóg (Pico 0 - parę przednią, Pico 1 - parę tylną), czyli sześć serwomechanizmów i odpowiada również za przekaźniki załączające zasilanie tych nóg. Mikrokontrolery Pico nie biorą udziału w przeliczaniu kinematyki, a jedynie przetwarzają ramki z zadaną wartością kąta na sygnały PWM, dzięki czemu generowanie tych sygnałów nie zależy od obciążenia mikrokomputera. Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}.
 
@@ -32,25 +32,24 @@ Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mi
   \node[wiz, right=7mm of blynk] (kam) {System wizyjny};
   \node[blok, left=7mm of tel] (lap) {Komputer\\};
 
-  % Raspberry Pi
-  \node[glowny, below=16mm of blynk, minimum width=56mm, minimum height=22mm] (rpi)
-    {\textbf{Raspberry Pi 5}\\ jednostka nadrzędna \\[1pt]
-     \footnotesize sekwencer chodu, kinematyka,\\ \footnotesize sprawdzanie obszaru nóg};
-  \node[blok, right=10mm of rpi] (imu) {IMU\\ \footnotesize I$^2$C};
+ % Raspberry Pi
+\node[glowny, below=16mm of blynk, minimum width=56mm, minimum height=22mm] (rpi)
+  {\textbf{Raspberry Pi 5}};
+\node[blok, right=10mm of rpi] (imu) {IMU};
 
   % Pico
   \node[glowny, below left=22mm and -4mm of rpi, minimum width=62mm] (p0) {\textbf{Pico 0}\\ przód (PL, PP)};
   \node[glowny, below right=22mm and -4mm of rpi, minimum width=62mm] (p1) {\textbf{Pico 1}\\ tył (TL, TP)};
 
   % enkodery (tylko przy Pico 1)
-  \node[blok, right=12mm of p1] (enk) {Enkodery AS5600\\ \footnotesize 6 szt.};
+  \node[blok, right=12mm of p1] (enk) {Enkodery};
 
   % serwa i przekaźniki
   \node[blok, below=18mm of p0, xshift=-25mm, minimum width=30mm] (s0) {6 serwomechanizmów};
   \node[blok, below=18mm of p0, xshift=24mm, minimum width=22mm] (r0) {Przekaźniki sterowanych\\ nóg};
   \node[blok, below=18mm of p1, xshift=25mm, minimum width=30mm] (s1) {6 serwomechanizmów};
   \node[blok, below=18mm of p1, xshift=-24mm, minimum width=22mm] (r1) {Przekaźniki sterowanych\\ nóg};
-  \node[blok, left=12mm of p0] (enk0) {Enkodery AS5600\\ \footnotesize 6 szt.};
+  \node[blok, left=12mm of p0] (enk0) {Enkodery};
 
   % połączenia
   \draw[mag] (tel) -- (blynk);
@@ -61,9 +60,9 @@ Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mi
   \draw[jed] (enk) -- node[etyk]{I$^2$C} (p1.east);
   \draw[mag] (rpi.south) ++(-10mm,0) -- node[etyk, pos=.5, xshift=-8mm]{USB} (p0.north);
   \draw[mag] (rpi.south) ++(10mm,0) -- node[etyk, pos=.5, xshift=8mm]{USB} (p1.north);
-  \draw[ster] (p0.south) ++(-25mm,0) -- node[etyk]{PWM} (s0.north);
+  \draw[ster] (p0.south) ++(-25mm,0) -- node[etyk]{6xPWM} (s0.north);
   \draw[ster] (p0.south) ++(24mm,0) -- (r0.north);
-  \draw[ster] (p1.south) ++(25mm,0) -- node[etyk]{PWM} (s1.north);
+  \draw[ster] (p1.south) ++(25mm,0) -- node[etyk]{6xPWM} (s1.north);
   \draw[ster] (p1.south) ++(-24mm,0) -- (r1.north);
   \draw[jed] (enk0) -- node[etyk]{I$^2$C} (p0.west);
   \end{tikzpicture}}
@@ -74,7 +73,7 @@ Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mi
 \subsection{Protokół komunikacji i zabezpieczenia programowe}
 \label{subsec:protokol_komunikacji}
 
-Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki tekstowe. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwa. Każda poprawnie odebrana ramka jest potwierdzana przez Pico komunikatem zwrotnym wysyłanym do Raspberry Pi tym samym łączem USB, zawierającym treść odebranej ramki (np.\ \texttt{Odebrano: S 4 12.50}), co ułatwia debuggowanie.
+Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki tekstowe. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwa. Pico nie potwierdza każdej ramki osobno. Gdy wszystkie trzy serwomechanizmy danej nogi osiągną zadane położenie, Pico wysyła do Raspberry Pi tym samym łączem USB ramkę \texttt{G} z numerem nogi. Raspberry Pi wykorzystuje ją m.in.\ do decyzji o załączeniu zasilania nogi.
 
 Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_komunikacji}.
 
@@ -87,13 +86,11 @@ Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_ko
     \toprule
     Format ramki & Parametry & Funkcja \\
     \midrule
-    \texttt{S <kanał> <kąt>} & numer kanału PWM (0-5), zadany kąt docelowy [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu (RPi $\to$ Pico) \\
+    \texttt{S <kanał> <kąt>} & numer kanału PWM (0--5), zadany kąt docelowy [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego serwomechanizmu (RPi $\to$ Pico) \\
     \addlinespace
-    \texttt{Z <noga> <stan>} & numer nogi obsługiwanej przez dane Pico (0 lub 1), stan: 0 - odcięte, 1 - załączone & Sterowanie zasilaniem wybranej kończyny (RPi $\to$ Pico) \\
+    \texttt{Z <przekaźnik> <stan>} & numer przekaźnika: 0 lub 1 - noga obsługiwana przez dane Pico, 2 - przekaźnik główny; stan: 0 - odcięte, 1 - załączone & Sterowanie zasilaniem wybranej kończyny lub całego układu wykonawczego \\
     \addlinespace
-    \texttt{E} & brak & Żądanie odczytu wszystkich sześciu enkoderów. Odpowiedzią jest ramka \texttt{E} z sześcioma wartościami surowymi (RPi $\to$ Pico, odpowiedź Pico $\to$ RPi) \\
-    \addlinespace
-    \texttt{<t>,<zad>,<zm>,<raw>} & czas [$\mu$s], kąt zadany [$^\circ$], kąt zmierzony [$^\circ$], odczyt surowy enkodera & Telemetria wysyłana okresowo w trybie pomiarowym (Pico $\to$ RPi) \\
+    \texttt{G <noga>} & numer nogi obsługiwanej przez dane Pico (0 lub 1) & Zgłoszenie, że wszystkie serwomechanizmy nogi osiągnęły zadane położenie (Pico $\to$ RPi) \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -102,12 +99,12 @@ W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w opr
 
 \begin{itemize}
     \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$, w celu eliminacji nagłych skoków momentu i szarpnięć korpusu.
-    \item \textbf{Limity kątowe:} każda zadana pozycja jest ograniczana do dozwolonego obszaru ruchu przegubów, a szerokość impulsu PWM do zakresu dopuszczalnego dla serwomechanizmu.
-    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki, jego przepełnienie powoduje odrzucenie całej ramki.
+    \item \textbf{Ograniczenie impulsu PWM:} szerokość impulsu sterującego jest ograniczana do zakresu dopuszczalnego dla serwomechanizmu.
+    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki, jego przepełnienie powoduje odrzucenie całej ramki, aż do najbliższego znaku nowej linii.
     \item \textbf{Zasilanie nóg:} po uruchomieniu przekaźniki wszystkich nóg są odcięte, a zasilanie załączane jest dopiero ramką \texttt{Z} wysłaną przez Raspberry Pi. Pozwala to uniknąć nagłego skoku do pozycji po załączeniu robota.
 \end{itemize}
 
-Oprócz zabezpieczeń na poziomie mikrokontrolerów Raspberry Pi sprawdza każdą zadaną pozycję stopy względem zmierzonego obszaru roboczego nogi, zanim wyśle ją do Pico.
+Limity kątowe przegubów są sprawdzane po stronie Raspberry Pi. Przed wysłaniem do Pico każda zadana pozycja nogi jest weryfikowana pod kątem zakresów serwomechanizmów wyznaczonych pomiarowo dla każdej nogi, dopuszczalnego wychylenia barku oraz położenia stopy względem obszaru roboczego nogi wynikającego z jej modelu geometrycznego. Dla całego robota sprawdzany jest dodatkowo margines stabilności statycznej. Ruch, w którym którykolwiek z kroków nie spełnia tych warunków, nie jest wykonywany.
 
 \subsection{Czujniki}
 \label{subsec:czujniki}
@@ -179,7 +176,7 @@ W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla 
 
 Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego. Położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
 
-Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $A$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wymiki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
+Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $A$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wyniki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
 
 \begin{table}[htbp]
   \centering
@@ -211,50 +208,153 @@ Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomec
 Kinematykę odwrotną nogi zaimplementowano zgodnie z modelem z podrozdziału~\ref{sec:kinematyka_odwrotna}, z następującymi różnicami:
 \begin{itemize}
   \item zadawane jest położenie środka kuli stopy $S$, który jest przesunięty względem przegubu łydek $P$ o stały wektor o długości $d_S$ (tabela~\ref{tab:wymiary_nogi}), obracający się razem z łydką,
-  \item kąty ud $\sigma_i$ liczone są względem położenia domowego serwomechanizmu, a nie osi $x$ jak kąty $\alpha_i$ w modelu,
-  \item serwomechanizm uda przedniego (F) napędza udo o osi $O_R$, a uda tylnego (T) udo o osi $O_L$, a kąt serwomechanizmu wynosi $\sigma_{\mathrm{serwa}}=90^\circ+z\,\sigma_i$, gdzie $z=\pm1$ zależy od strony robota.
+  \item kąty ud $\sigma_i$ liczone są względem pozycji domowej serwomechanizmu, a nie osi $x$ jak kąty $\alpha_i$ w modelu,
 \end{itemize}
 
 \subsection{Kalibracja i wyznaczanie rzeczywistego obszaru roboczego}
 \label{subsec:kalibracja_obszaru}
 
-Ze względu na luzy mechaniczne, tolerancje druku 3D oraz odchyłki montażu orczyków serwomechanizmów, rzeczywisty obszar osiągalny przez kończyny odbiegał od idealnego modelu kinematycznego. W celu bezpiecznego zaplanowania trajektorii chodu przeprowadzono procedurę kalibracji, w ramach której dla każdej nogi eksperymentalnie wyznaczono:
+Ze względu na luzy mechaniczne, tolerancje druku 3D oraz odchyłki montażu orczyków serwomechanizmów, rzeczywisty obszar osiągalny przez kończyny różnił się od idealnego modelu kinematycznego. Dlatego przeprowadzono procedurę kalibracji, w ramach której dla każdej nogi wyznaczono:
 \begin{itemize}
-    \item położenie zerowe każdego serwomechanizmu oraz położenie, w którym dane udo jest ustawione pionowo w dół,
-    \item graniczne położenia każdego uda: skrajne zewnętrzne, wyznaczone ogranicznikiem mechanicznym, i skrajne wewnętrzne,
+    \item położenie, w którym dane udo jest ustawione pionowo w dół,
+    \item graniczne położenia każdego uda: skrajne zewnętrzne, wyznaczone ogranicznikiem mechanicznym, i skrajne wewnętrzne ograniczone limitem zginania przy stopie,
     \item kąt przy stopie, przy którym łydki zaczynają się stykać lub rozwierają zbyt szeroko,
-    \item kierunek obrotu każdego serwomechanizmu względem przyjętej konwencji kątów (dodatni -- na zewnątrz robota).
+    \item kierunek obrotu każdego serwomechanizmu względem przyjętej konwencji kątów (dodatni ruch w kierunku przeciwnym do sąsiedniego serwomechanizmu dla ud i na zewnątrz korpusu dla bioder).
 \end{itemize}
-Na podstawie tych pomiarów i modelu obszaru osiągalnego przeprowadzano następnie ruch kontrolny po zakresie: stopa z położenia zerowego jedzie bardzo wolno w kilku kierunkach ku granicy modelu, zatrzymując się po 50, 75, 90 i 100\% drogi, a operator potwierdza swobodny ruch albo zgłasza zahaczanie członów, które trzeba uwzględnić jako strefę zabronioną. Dopiero nogi z kompletną i ukończoną bez zahaczeń kalibracją mogą być sterowane we współrzędnych stopy. Wyznaczone granice, położenie zerowe i pozy stania zapisano w pliku konfiguracyjnym, stanowiącym bazę dla ograniczeń programowych w sterowniku głównym: każda faza ruchu jest sprawdzana na całej drodze względem zmierzonego obszaru jeszcze przed wysłaniem do Pico, a ruch wychodzący poza obszar nie jest wykonywany.
-
-\opis{krótkie zestawienie wyników kalibracji: różnice między modelem idealnym a rzeczywistym zakresem ruchu poszczególnych kończyn oraz ewentualny wykres obszaru roboczego wygenerowany z plików JSON}
+Wyznaczone granice i pozy stania zapisano w pliku konfiguracyjnym, stanowiącym podstawę dla ograniczeń programowych.
 
 \section{Symulacja w środowisku Webots}
 \label{sec:symulacja}
 
-Równolegle z pracami mechanicznymi i montażem prototypu opracowano model symulacyjny czworonoga w środowisku Webots. Pozwoliło to na niezależne rozwijanie i testowanie kodu sterującego w języku C jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
+Przed wzbudowaniem fizycznej konstrukcji opracowano model symulacyjny czworonoga w środowisku Webots. Umożliwiło to na napisanie i testowanie algorytmu sterującego jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
 
-Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej, kolejności faz chodu statycznego oraz ogólnej logiki przełączania stanów sterownika bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie -- w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach i wydrukach 3D, a także ograniczeń prądowych oraz ścinania orczyków pod obciążeniem. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację algorytmu przed testami na rzeczywistym robocie. Wybrane ujęcia z przeprowadzonych symulacji przedstawiono na rysunkach~\ref{fig:webots_1} oraz~\ref{fig:webots_2}.
+Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej oraz poprawności sekwencji chodu statycznego bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie, w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach napędów i wydrukach 3D, a także ograniczeń prądowych. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację poprawności algorytmu a nie całej konstrukcji. Model czworonoga przedstawiono na rysunku ~\ref{fig:webots_1}.
 
-\foto{zrzut ekranu z Webots: widok całego modelu robota na płaskiej scenie}{Model czworonoga w środowisku symulacyjnym Webots}{fig:webots_1}
-
-\foto{zrzut ekranu z Webots: robot w trakcie fazy przenoszenia kończyny (chód statyczny)}{Weryfikacja sekwencji chodu statycznego w symulacji Webots}{fig:webots_2}
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{Webots.png}
+    \caption{Widok z profilu}
+    \label{fig:webots_1a}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{Webots2.png}
+    \caption{Widok z góry}
+    \label{fig:webots_1b}
+  \end{subfigure}
+  \caption{Model robota w~środowisku symulacyjnym Webots}
+  \label{fig:webots_1}
+\end{figure}
 
 \section{Algorytm chodu statycznego}
 \label{sec:implementacja_chodu}
 
-\subsection{Sekwencja chodu i wykorzystanie danych z IMU}
-\label{subsec:sekwencja_i_imu}
+Algorytm sterowania oparty jest na sekwencerze, czyli cyklicznym wykonywaniu zdefiniowanej wcześniej sekwencji kroków dla danego typu ruchu. Każdy krok opisany jest pojedynczą czynnością (przechył korpusu w bok, przeniesienie nogi do przodu, odepchnięcie), numerem nogi, wartością docelową i czasem trwania. W trakcie kroku sterowana wielkość zmienia się płynnie według funkcji
+\begin{equation}
+  s(p)=\tfrac{1}{2}\bigl(1-\cos \pi p\bigr), \qquad p=\frac{t}{t_{\mathrm{krok}}}\in[0,1],
+  \label{eq:wygladzanie}
+\end{equation}
+której pochodna jest zerowa na początku i na końcu kroku, więc przejścia między krokami nie wprowadzają skokowych zmian prędkości serwomechanizmów.
 
-W układzie sterowania zaimplementowano chód pełzający oparty na sekwencji omówionej w podrozdziale~\ref{sec:stabilnosc_statyczna} -- przenoszenie kończyn odbywa się w kolejności o indeksach programowych $2 \to 0 \to 3 \to 1$ (co przy indeksowaniu od zera odpowiada dokładnie sekwencji $3 \to 1 \to 4 \to 2$ z rysunku~\ref{rys:sekwencja_robota}).
+W najprostszej postaci jest to ruch krokowy, w którym kolejno porusza się każda noga. Przy ruchu do przodu sekwencja wygląda następująco: przechył korpusu nad nogi prawe, przeniesienie nogi TL, a potem PL do przodu o długość kroku, powrót korpusu na środek i odepchnięcie, czyli cofnięcie wszystkich stóp względem korpusu o długość kroku. Następnie to samo po drugiej stronie: przechył nad nogi lewe, przeniesienie nogi TP i PP oraz powrót na środek. Kolejność przenoszenia nóg jest zgodna z rysunkiem~\ref{rys:sekwencja_robota}, a kolejne fazy pokazano na rysunku~\ref{fig:chod_fazy}.
 
-\opis{SEKCJA ALGORYTMU -- DO NAPISANIA PO ZAKOŃCZENIU RUCHU. Plan: (1) zasada chodu bez znajomości środka ciężkości: zamiast przesuwać korpus nad trójkąt podparcia, robot pochyla się ku nodze po przekątnej (przy kącie ok.\ 4$^\circ$ dla nóg przednich i 8$^\circ$ dla tylnych) i dopiero wtedy unosi nogę; (2) pochylenie dochodzone stopniowo z regulacją IMU (zysk st./mm mierzony na robocie, dochodzenie od dołu, przerwanie przy przekroczeniu kąta); (3) uniesienie, przeniesienie o 30 mm, opuszczanie z wykrywaniem kontaktu stopy z podłożem na podstawie IMU; (4) poziomowanie korpusu po kroku; (5) odepchnięcie czterema stopami po drugiej nodze i powrót o zapas; (6) zabezpieczenia: progi IMU, sprawdzanie obszaru nóg przed ruchem, powrót do pozy stania; (7) tabela parametrów; (8) rysunki w TikZ: schemat jednego kroku i pętla regulacji; wykres roll/pitch z logu IMU z zaznaczonymi fazami}
+Przechył korpusu w~stronę nóg podpierających wprowadzono w~celu zwiększenia zapasu stabilności. Teoretyczny wzdłużny margines stabilności chodu pełzającego w~modelu idealnym jest niewielki (podrozdz.~\ref{subsec:wnioski_stabilnosc}), a~rzeczywisty robot odbiega od tego modelu. Przesunięcie rzutu środka ciężkości w~głąb trójkąta podparcia przed oderwaniem nogi zapewnia dodatkowy margines bezpieczeństwa.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    x=0.85cm, y=0.85cm, font=\scriptsize,
+    stopa/.style={circle, fill=black, inner sep=1.5pt},
+    powietrze/.style={circle, draw, dashed, fill=white, inner sep=2.2pt},
+    wiel/.style={fill=blue!12, draw=blue!60!black, thin},
+    korpus/.style={fill=gray!15, draw=gray!70}
+  ]
+  % panel: #1 przesunięcie panelu, #2 przesunięcie korpusu w osi y, #3 wielokąt podparcia, #4 stopa w powietrzu (kod), #5 podpis
+  \newcommand{\panelfazy}[5]{%
+    \begin{scope}[shift={(#1,0)}]
+      \coordinate (PL) at (1,.8);  \coordinate (PP) at (1,-.8);
+      \coordinate (TL) at (-1,.8); \coordinate (TP) at (-1,-.8);
+      \draw[korpus] (-1.15,{-.6+#2}) rectangle (1.15,{.6+#2});
+      \path[wiel, fill opacity=0.5] #3 -- cycle;
+      \node[stopa] at (PL) {}; \node[stopa] at (PP) {};
+      \node[stopa] at (TL) {}; \node[stopa] at (TP) {};
+      #4
+      \draw[red!70!black, very thick] (-.1,{#2-.1}) -- (.1,{#2+.1}) (-.1,{#2+.1}) -- (.1,{#2-.1});
+      \node[align=center, anchor=north] at (0,-1.15) {#5};
+    \end{scope}}
+  \panelfazy{0}{-0.35}{(PL)--(PP)--(TP)}{\node[powietrze] at (TL) {};}{1. lot TL}
+  \panelfazy{3.5}{-0.35}{(PP)--(TL)--(TP)}{\node[powietrze] at (PL) {};}{2. lot PL}
+  \panelfazy{7}{0}{(PL)--(PP)--(TP)--(TL)}{}{3. przejście\\ w prawo}
+  \panelfazy{10.5}{0.35}{(PL)--(PP)--(TL)}{\node[powietrze] at (TP) {};}{4. lot TP}
+  \panelfazy{14}{0.35}{(PL)--(TL)--(TP)}{\node[powietrze] at (PP) {};}{5. lot PP}
+  \draw[->, >=Stealth, thick] (-1.1,1.6) -- (0.4,1.6) node[right] {przód};
+  \end{tikzpicture}
+  \caption{Rzut z góry kolejnych faz chodu. Czarne kropki oznaczają stopy na podłożu, kropka przerywana stopę w powietrzu, krzyżyk rzut środka ciężkości, niebieski obszar wielokąt podparcia, a szary prostokąt korpus wychylony względem stóp. Rysunek poglądowy, bez zachowania skali.}
+  \label{fig:chod_fazy}
+\end{figure}
+
+Założono, że środek ciężkości leży w pobliżu środka geometrycznego korpusu, ponieważ rozmieszczenie elementów projektowano tak, aby najcięższe z nich (akumulator i mikrokomputer) znajdowały się pośrodku, a elementy o równej masie były rozkładane symetrycznie względem środka. Dzięki temu algorytm nie wyznacza położenia środka ciężkości a jedynie wylicza jego pozycje w odniesieniu do stóp.
+
+Rozwinięciem ruchu krokowego jest chód ciągły, w którym korpus jest stale w ruchu, a odepchnięcie nie jest osobnym krokiem. Cykl o okresie $T=3$~s składa się z czterech lotów nóg po $0{,}48$~s (w tej samej kolejności co wyżej) oraz dwóch przejść przechyłu między stroną lewą i prawą, wykonywanych w przerwach między lotami. W locie stopa przesuwa się do przodu i unosi na wysokość do $50$~mm, a w podparciu wszystkie stopy stojące na podłożu cofają się względem korpusu ze stałą prędkością, dzięki czemu korpus przesuwa się do przodu bez zatrzymań. Skręt uzyskuje się przez boczne przesunięcie stóp przednich i tylnych w przeciwne strony, a kurs utrzymywany jest korekcją na podstawie kąta odchylenia z czujnika IMU. Zgodnie z tą samą zasadą robot może również obracać się w miejscu. Główne parametry chodu ciągłego przyjęte w symulacji zestawiono w tabeli~\ref{tab:parametry_webots}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Parametry chodu ciągłego w symulacji.}
+  \label{tab:parametry_webots}
+  \begin{tabular}{@{} l c @{}}
+    \toprule
+    Parametr & Wartość \\
+    \midrule
+    Okres cyklu ruchu                         & 3~s \\
+    Czas lotu jednej nogi                     & 0,48~s \\
+    Długość kroku                             & ok.\ 111~mm \\
+    Wysokość podniesienia stopy               & 50~mm \\
+    Amplituda przechyłu korpusu               & 70~mm \\
+    Prędkość postępowa robota                 & ok.\ 4,4~cm/s \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{Integracja modułu manipulatora}
 \label{sec:manipulator_sw}
 
-% TODO [DECYZJA O ZAKRESIE PRACY Z PROMOTOREM I TYMONEM]:
-% Nie zostawiaj pustego nagłówka sekcji! Wybierz jedną z opcji:
-% Opcja 1 (część Tymona): Zostaw sekcję i wstaw odwołanie do rozdziału/sekcji Tymona opisującej ramię i wizję.
-% Opcja 2 (poza zakresem prototypu): Usuń całą sekcję poniżej, a integrację ramienia i wizji opisz w podsumowaniu pracy jako kierunek dalszego rozwoju (i dopasuj wstęp/zakres).
-\opis{UZUPEŁNIĆ PO USTALENIU Z PROMOTOREM I TYMONEM: albo krótkie odesłanie do sekcji opisującej sterowanie ramieniem i wizją, albo usunąć tę sekcję i przenieść temat do kierunków dalszego rozwoju w podsumowaniu}
+Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny mikrokontroler ESP32. Wykonuje on komendy otrzymywane od Raspberry Pi i nie realizuje samodzielnie żadnej logiki ruchu. Raspberry Pi pełni rolę punktu dostępowego i udostępnia własną sieć Wi-Fi, z którą po uruchomieniu łączy się ESP32 manipulatora. Komunikacja w tej sieci odbywa się bez nawiązywania połączenia, protokołem UDP: Raspberry Pi wysyła każdą komendę jako osobny datagram na stały adres IP i port modułu. Komendy mają postać krótkich ramek tekstowych, w tym samym stylu co ramki wysyłane do Pico (tabela~\ref{tab:protokol_manipulatora}). Moduł nie odsyła potwierdzeń, więc Raspberry Pi wykrywa jedynie błąd wysłania datagramu, np.\ przy braku połączenia z siecią. Jeżeli gniazda UDP nie uda się utworzyć, program robota działa dalej bez manipulatora.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Ramki komunikacyjne wysyłane przez Raspberry Pi do modułu manipulatora (ESP32).}
+  \label{tab:protokol_manipulatora}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.2cm} @{}}
+    \toprule
+    Format ramki & Parametry & Funkcja \\
+    \midrule
+    \texttt{R <przegub> <kąt>} & numer przegubu (0 -- górny, 1 -- dolny), zadany kąt [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego przegubu manipulatora \\
+    \addlinespace
+    \texttt{RO <stan>} & 1 -- chwyć, 0 -- puść & Zamknięcie lub otwarcie chwytaka \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Blynk}
+\label{sec:blynk}
+
+Do zdalnego sterowania robotem wykorzystano platformę Blynk. Operator obsługuje robota z aplikacji mobilnej (rys.~\ref{fig:blynk_app}), a zmiany wartości widżetów trafiają do chmury Blynk jako wartości tzw.\ wirtualnych pinów. Na Raspberry Pi działa skrypt napisany w Pythonie, który łączy się z chmurą Blynk i przekazuje odczytane wartości do programu sterującego robotem w postaci linii tekstowej, np.\ \texttt{V10 45}. Program sterujący czyta te linie bez blokowania pętli ruchu. Po utracie połączenia z chmurą skrypt wysyła informację o rozłączeniu, co zatrzymuje chód robota.
+
+Aplikacja ma trzy tryby pracy:
+\begin{itemize}
+    \item \textbf{Test} - ręczne sterowanie serwami jednej wybranej nogi.
+    \item \textbf{Manual} - chód sterowany przyciskami kierunku.
+    \item \textbf{Automatic} - tryb do pracy autonomicznej zintegrowany z systemem wizyjnym.
+\end{itemize}
+Suwaki \texttt{Chwytak\_gora} i \texttt{Chwytak\_dol} oraz przycisk \texttt{Grab} sterują manipulatorem (sekcja~\ref{sec:manipulator_sw}), a przycisk \texttt{zas} załącza lub odcina przekaźnik główny zasilania serwomechanizmów.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[height=0.55\textheight]{Blynk.PNG}
+  \caption{Interfejs aplikacji Blynk do sterowania robotem.}
+  \label{fig:blynk_app}
+\end{figure}

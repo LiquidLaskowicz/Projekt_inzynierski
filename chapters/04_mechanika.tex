@@ -12,15 +12,15 @@ obciążeń.
 Podczas projektowania struktury mechanicznej kierowano się następującymi
 założeniami:
 \begin{itemize}
-    \item \textbf{Minimalizacja masy konstrukcji} -- aby uprościć sterowanie,
+    \item \textbf{Minimalizacja masy konstrukcji} - aby uprościć sterowanie,
     zastosowano serwomechanizmy modelarskie z~wbudowaną pętlą regulacji
     położenia, co eliminuje konieczność jej implementacji w~oprogramowaniu.
     Ich wadą jest stosunkowo niewielki moment wyjściowy, dlatego konieczne było
     maksymalne odciążenie całej konstrukcji.
-    \item \textbf{Modułowość} -- konstrukcja powinna umożliwiać szybki montaż
+    \item \textbf{Modułowość} - konstrukcja powinna umożliwiać szybki montaż
     i~demontaż elementów (m.in. wymianę stóp jak i~całych kończyn) oraz rozbudowę
     o~dodatkowe moduły m.in. dołączane ramię z manipulatorem.
-    \item \textbf{Odpowiednie gabaryty} -- robot powinien być na tyle duży, aby
+    \item \textbf{Odpowiednie gabaryty} - robot powinien być na tyle duży, aby
     docelowo pokonywać ~schody o~wysokości stopnia do około
     16~cm, co wymagało kompromisu między wymiarami konstrukcji a~możliwościami napędów.
 \end{itemize}
@@ -33,7 +33,7 @@ Dalsze decyzje konstrukcyjne wynikają w~dużej mierze z~powyższych założeń.
 \subsection{Przegląd konstrukcji}
 \label{subsec:przeglad_i_oznaczenia}
 
-Robot w konfiguracji podstawowej składa się z ramy stanowiącej kadłub (bazę, na której zamontowane są pozostałe elementy konstrukcji) oraz dwóch symetrycznych par kończyn. Każda noga ma trzy stopnie swobody napędzane niezależnymi serwomechanizmami, co daje łącznie 12 napędów odpowiedzialnych za lokomocję. Dodatkowym elementem jest ramię manipulacyjne, które zaprojektowano jako opcjonalny, odłączany moduł i nie stanowi stałego elementu struktury bazowej.
+Robot w konfiguracji podstawowej składa się z ramy stanowiącej kadłub (bazę, na której zamontowane są pozostałe elementy konstrukcji) oraz dwóch symetrycznych par kończyn. Każda noga ma trzy stopnie swobody napędzane niezależnymi serwomechanizmami, co daje łącznie 12 napędów odpowiedzialnych za lokomocję. Dodatkowym elementem jest ramię manipulacyjne, które zaprojektowano jako opcjonalny, dołączany moduł i nie stanowi stałego elementu struktury bazowej.
 
 Nogi oznaczono skrótami: PL - przednia lewa, PP - przednia
 prawa, TL - tylna lewa, TP - tylna prawa (rys.~\ref{rys:sekwencja_robota}).
@@ -78,7 +78,7 @@ luzy w~połączeniach. Aby ograniczyć ich wpływ, wydrukowano elementy próbne,
 co pozwoliło poznać charakterystykę używanych drukarek i~skorygować luzy
 pasowań bezpośrednio w~modelach. Niedokładności druku i~ręcznej obróbki części
 metalowych wprowadzają jednak pewne luzy mechaniczne, szczególnie duże
-w~połączeniach bioder z~osiami serw, które należało uwzględnić w~układzie sterowania.
+w~połączeniach bioder z~osiami serw oraz ud z łydkami, co należało uwzględnić w~układzie sterowania.
 
 \subsection{Kadłub}
 \label{subsec:kadlub}
@@ -89,12 +89,12 @@ Początkowo planowano zbudować ramę w~formie prostopadłościanu, jednak
 ostatecznie zdecydowano się na płaską, prostokątną ramę zbudowaną z~czterech
 profili. Rozwiązanie to jest znacznie lżejsze i pozwala obniżyć położenie środka ciężkości, co poprawia stabilność robota podczas ruchu. Sztywność tak wykonanej ramy okazała się wystarczająca (nie zaobserwowano widocznych ugięć pod obciążeniem), a jej powierzchnia zapewnia wystarczającą ilość miejsca na rozmieszczenie elektroniki. Wadą otwartej, płaskiej ramy jest brak mechanicznej osłony elektroniki w przypadku upadku robota, co nakładało konieczność ciągłej asekuracji podczas testów.
 
-Kadłub z zainstalowaną elektroniką przedstawiono na rys.~\ref{fig:kadlub}.
+Kadłub z zamontowanymi kończynami przedstawiono na rys.~\ref{fig:kadlub}.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\textwidth]{Robopies_no_elektronika.PNG}
-  \caption{Kadłub robota wykonany z profili V-slot z~zamontowaną elektroniką}
+  \caption{Kadłub robota wykonany z profili V-slot z zamontowanymi kończynami}
   \label{fig:kadlub}
 \end{figure}
 
@@ -204,26 +204,35 @@ powierzchnię o~niskiej przyczepności, kule pokryto warstwą lateksu, co zwięk
 
 Wszystkie elementy zostały zważone, a ich zestawienie przedstawiono
 w tabeli~\ref{tab:masy}. Całkowita masa robota bez ramienia manipulacyjnego
-wynosi ok. \SI{4.5}{kg}.
+wynosi ok. \SI{4.85}{kg}.
 
 \begin{table}[htbp]
   \centering
   \small
   \caption{Zestawienie mas elementów składowych robota.}
   \label{tab:masy}
-  \begin{tabular}{@{}p{0.40\textwidth}ccc@{}}
+  \begin{tabular}{@{}p{0.48\textwidth}ccc@{}}
     \toprule
     Element & Liczba [szt.] & Masa jednostkowa [g] & Masa łączna [g] \\
     \midrule
-    Serwomechanizmy & 12 & 69,0 & 828 \\
-    Elementy drukowane & 28 & 76,1 & 2132 \\
-    Wałki z kołnierzami & 4 & 42,0 & 168 \\
+    Serwo z orczykiem & 12 & 69 & 828 \\
+    Udo z wałkami i łożyskami & 8 & 57 & 456 \\
+    Łydka z łącznikiem stopy z wałkami i łożyskami & 4 & 77 & 308 \\
+    Łydka bez łącznika stopy z wałkami i łożyskami & 4 & 62 & 248 \\
+    Stopa & 4 & 37 & 148 \\
+    Kołyska biodra & 4 & 109 & 436 \\
+    Biodro, część górna & 4 & 131 & 524 \\
+    Sprzęgło wałka $\phi 8$ z serwem & 4 & 3 & 12 \\
+    Wałek $\phi 8$ z kołnierzami & 4 & 42 & 168 \\
     Rama & 1 & 820 & 820 \\
     Akumulator & 1 & 421 & 421 \\
-    Elektronika & -- & -- & 124 \\
-    Śruby i łączniki & -- & -- & 10 \\
+    Raspberry Pi 5 & 1 & 53 & 53 \\
+    Raspberry Pi Pico & 2 & 3 & 6 \\
+    LiDAR & 1 & 45 & 45 \\
+    Przetwornice, okablowanie, pozostała elektronika & -- & -- & 220 \\
+    Śruby i łączniki & -- & -- & 160 \\
     \midrule
-    \textbf{Suma} & & & \textbf{4503} \\
+    \textbf{Suma} & & & \textbf{4853} \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -244,12 +253,12 @@ wale, dlatego porównano z~nią momenty występujące w~stanie statycznym.
   \label{fig:serwo}
 \end{figure}
 
-Ciężar robota o~masie \SI{4.5}{kg} wynosi ok.~\SI{44.2}{N}. Przy staniu na
-czterech nogach na jedną stopę przypada więc w~przybliżeniu \SI{11.1}{N}, a~przy
-podparciu na trzech nogach ok.~\SI{14.7}{N}. W~rzeczywistości ciężar nie rozkłada się na trzy nogi
+Ciężar robota o~masie \SI{4.85}{kg} wynosi ok.~\SI{47.6}{N}. Przy staniu na
+czterech nogach na jedną stopę przypada więc w~przybliżeniu \SI{11.9}{N}, a~przy
+podparciu na trzech nogach ok.~\SI{15.9}{N}. W~rzeczywistości ciężar nie rozkłada się na trzy nogi
 równomiernie, ponieważ środek ciężkości przesuwa się wewnątrz trójkąta
 podparcia. Dlatego sprawdzono teoretycznie również
-obciążenie o~połowę większe, czyli \SI{22.1}{N} na stopę.
+obciążenie o~połowę większe, czyli \SI{23.8}{N} na stopę.
 
 Momenty na serwach ud wyznaczono z~modelu statycznego pięcioboku
 przegubowego o~wymiarach z~tabeli~\ref{tab:wymiary_nogi} dla
@@ -264,9 +273,9 @@ pozy stania, w~której przegub łydek leży \SI{340}{mm} poniżej osi serw ud. W
     \toprule
     Przypadek & Siła na stopę [N] & Siła w kolanie [N] & Moment [N$\cdot$m] & Zapas \\
     \midrule
-    4 nogi, równy podział                       & 11,1 & 6,8  & 1,21 & 3,3 \\
-    3 nogi, równy podział                       & 14,7 & 9,1  & 1,61 & 2,5 \\
-    3 nogi, nierówny podział & 22,1 & 13,6 & 2,42 & 1,7 \\
+    4 nogi, równy podział    & 11,9 & 7,3  & 1,30 & 3,1 \\
+    3 nogi, równy podział    & 15,9 & 9,8  & 1,74 & 2,3 \\
+    3 nogi, nierówny podział & 23,8 & 14,7 & 2,61 & 1,5 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -277,37 +286,37 @@ moment wynosi ok.~0~N$\cdot$m. Podczas przenoszenia
 nogi korpus przechylany jest o~\SI{40}{mm} w~stronę nóg podpierających, co
 odpowiada wychyleniu barku o~ok.~5,2$^\circ$ i~zwiększa to ramię do
 maksymalnie ok.~\SI{64}{mm}. Moment na serwie barku nie przekracza wtedy
-0,9~N$\cdot$m dla siły \SI{14.7}{N}, czyli jest co najmniej 2,8 razy mniejszy od
+1,5~N$\cdot$m dla siły \SI{23.8}{N}, czyli jest co najmniej 2,6 raza mniejszy od
 momentu zatrzymania serwa.
 
 Z~obliczeń wynika, że w~pozie stania i~podczas przenoszenia nogi
-moment obciążający serwa ud jest co najmniej 1,7 razy, a~serwa barku co
-najmniej 2,8 razy mniejszy od momentu zatrzymania serwa. Potwierdziły to
+moment obciążający serwa ud jest co najmniej 1,5 raza, a~serwa barku co
+najmniej 2,6 raza mniejszy od momentu zatrzymania serwa. Potwierdziły to
 testy, w~których robot samodzielnie utrzymywał pozę stojącą na czterech i trzech nogach.
 
 \subsection{Wytrzymałość konstrukcji}
 \label{subsec:wytrzymalosc}
 
 Wytrzymałość uda i łydki sprawdzono
-w programie Autodesk Fusion. Badano wpływ obciążenia ~\SI{13.6}{N}. Dla każdego elementu rozpatrzono dwa przypadki
+w programie Autodesk Fusion. Badano wpływ obciążenia~\SI{14.7}{N}, odpowiadającego sile w kolanie w najgorszym przypadku z tabeli~\ref{tab:momenty}. Dla każdego elementu rozpatrzono dwa przypadki
 graniczne: zginanie (siła prostopadła do osi) i~ściskanie
 (siła wzdłuż osi). Współczynnik bezpieczeństwa $n$ obliczono
 względem granicy plastyczności PETG równej \SI{39}{MPa} \cite{prusament_petg},
 przyjętej z~karty katalogowej, ponieważ producent użytego filamentu nie podaje
 danych wytrzymałościowych.
 
-Największe naprężenia wystąpiły przy zginaniu: \SI{8.4}{MPa} w udzie
-($n=4{,}7$) i~\SI{10.4}{MPa} w łydce ($n=3{,}7$). Przy ściskaniu naprężenia
-wynoszą odpowiednio \SI{1.4}{MPa} i~\SI{1.1}{MPa}, a~współczynnik
-bezpieczeństwa jest nie mniejszy niż 27.
+Największe naprężenia wystąpiły przy zginaniu: \SI{9,1}{MPa} w udzie
+($n=4{,}3$) i~\SI{11,2}{MPa} w łydce ($n=3{,}5$). Przy ściskaniu naprężenia
+wynoszą odpowiednio \SI{1,5}{MPa} i~\SI{1,2}{MPa}, a~współczynnik
+bezpieczeństwa jest nie mniejszy niż 25.
 
 Połączenia przegubowe ud i~łydek zrealizowano za pomocą wałków ze stali
 nierdzewnej 1.4301 \cite{swisssteel4301} o~średnicy \SI{4}{mm}, ścinanych
 w~dwóch przekrojach. Ich graniczna siła ścinająca wynosi ok.~\SI{7.5}{kN},
-czyli ok.~170 razy więcej niż ciężar całego robota. Wałek biodra
+czyli ok.~160 razy więcej niż ciężar całego robota. Wałek biodra
 o~średnicy \SI{8}{mm} wykonano z~aluminium EN~AW-6060~T6
 \cite{wieland6060}. Przy maksymalnym momencie serwa (ok.~\SI{4}{\newton\meter})
-naprężenia skręcające wynoszą ok.~\SI{40}{MPa}, czyli mniej niż połowę
+naprężenia skręcające wynoszą ok.~\SI{40}{MPa}, czyli mniej niż połowa
 granicy plastyczności tego stopu przy ścinaniu.
 
 \section{Podsumowanie}
