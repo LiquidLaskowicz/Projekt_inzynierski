@@ -96,7 +96,7 @@ Kąt pochylenia potrzebny do oderwania nogi wyznaczono doświadczalnie. Korpus p
 Wyniki dla nóg przednich i tylnych były bardzo zbliżone, więc zdecydowano się przedstawić je na jednym wykresie. Z wykresów można wywnioskować, że środek ciężkości przesunięty jest odrobinę w tył robota, co spowodowane jest obecnością ramienia.
 Nogę udawało się unieść przy $\theta_u = 2{,}5$-$4{,}8^\circ$, a wcześniejsze przesunięcie korpusu zmniejszało potrzebne skrócenie nogi.
 
-W tym etapie robot był w stanie wykonać krok z balansowaniem korpusu, jednak wymagał jeszcze dużych poprawek, które wprowadzono w kolejnym etapie (p.~\ref{subsec:chod_koncowy}). Część ruchów, których wymagał algorytm, przekraczała możliwości napędów. Zaobserwowano następujące ograniczenia:
+W tym etapie robot był w stanie wykonać krok z balansowaniem korpusu, jednak wymagał jeszcze poprawek, które wprowadzono w kolejnym etapie. Część ruchów, których wymagał algorytm, przekraczała możliwości napędów. Zaobserwowano następujące ograniczenia:
 \begin{itemize}
   \item \textbf{moment napędów}: podniesienie robota z przechyłu większego niż około $9^\circ$ przekraczało możliwości serwomechanizmów. Nie ograniczało tego zasilanie, bo pobór prądu nie doszedł do limitu zasilacza laboratoryjnego ($10\,\mathrm{A}$), lecz zbyt mały moment napędów. Praca serwomechanizmów w takim położeniu była dla nich niebezpieczna i groziła ich uszkodzeniem. Dlatego wprowadzono ostrożne dochodzenie do zadanego kąta od dołu oraz natychmiastowy powrót do pozy stania, gdy pochylenie przekroczy cel o więcej niż $2{,}5^\circ$,
   \item \textbf{nagrzewanie serwomechanizmów}: serwomechanizmy DS3240 bez problemu utrzymywały robota w pozie stania, ale przy dużej liczbie częstych, drobnych korekt silnie się nagrzewały, co ograniczało liczbę i częstotliwość poprawek wprowadzanych przez regulator a przez to jakość regulacji,
@@ -106,4 +106,4 @@ W tym etapie robot był w stanie wykonać krok z balansowaniem korpusu, jednak w
 \subsection{Chód z balansowaniem i ręcznym dopasowaniem sekwencji}
 \label{subsec:chod_koncowy}
 
-Ostatecznie połączono balansowanie korpusu z IMU z ręcznym dopasowywaniem sekwencji, czyli wprowadzono poprawki, których wymagała poprzednia wersja.
+Ostatecznie połączono balansowanie korpusu z~wykorzystaniem IMU z~ręcznym dopasowywaniem sekwencji, wprowadzając poprawki, których wymagała poprzednia wersja. W~tej konfiguracji robot wykonał trzy kolejne kroki bez przewrócenia się. Chód był jednak nierówny, a~sekwencja wymagała ręcznych korekt dobranych do konkretnej próby. Ze względu na ograniczenia napędów opisane w~p.~\ref{subsec:balansowanie_imu} nie podejmowano prób obrotu robota.
