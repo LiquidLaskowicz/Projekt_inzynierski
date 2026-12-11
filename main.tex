@@ -29,11 +29,11 @@
 \newcommand{\mm}{\,\mathrm{mm}}
 \newcommand{\rysPCB}[3]{\begin{figure}[htbp]\centering
   \includegraphics[width=\linewidth,height=.41\textheight,keepaspectratio]{#1}
-  \caption{#2}\label{#1}\end{figure}}
+  \caption{#2}\label{#3}\end{figure}}
 
 \newcommand{\panel}[3]{\begin{figure}[!htbp]\centering
 \IfFileExists{zdjecia/#1}{\includegraphics[width=.96\linewidth,height=#3,keepaspectratio]{#1}}{\fbox{\parbox[c][48mm][c]{.85\linewidth}{\centering Miejsce na zdjęcie}}}
-\caption{#2}\end{figure}}
+\caption{#2}\label{#1}\end{figure}}
 
 %% Makra-zaślepki używane w tekście, a wcześniej niezdefiniowane:
 %% \foto{opis rysunku do zrobienia}{podpis}{etykieta} – ramka w miejscu rysunku
