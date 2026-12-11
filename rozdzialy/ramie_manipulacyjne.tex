@@ -86,13 +86,14 @@ od profilu na czas prac serwisowych.
 \section{Napędy, zasilanie i~sterowanie}
 \label{sec:ramie_sterowanie}
 
-Ruch w~obu osiach realizują serwomechanizmy pozycyjne DS3240. Zastosowano je
-również w~kończynach robota~\cite{ds3240}. Chwytak napędza serwomechanizm FS90R
-o~obrocie ciągłym~\cite{fs90r}. Trzy serwomechanizmy zasila przetwornica
-o~napięciu wyjściowym 5~V. Moduł ESP32 ma oddzielną przetwornicę zasilającą.
-Mikrokontroler odbiera bezprzewodowo polecenia z~komputera pokładowego
-Raspberry~Pi. Dla napędów przegubów zadaje położenia kątowe, a~dla chwytaka
-realizuje czasowe polecenia otwarcia lub zamknięcia.
+Ruch w obu osiach realizują serwomechanizmy pozycyjne DS3240, stosowane również w kończynach 
+robota \cite{ds3240}. Chwytak napędza serwomechanizm FS90R o obrocie ciągłym \cite{fs90r}.
+Wszystkie trzy serwomechanizmy zasilano z przetwornicy o napięciu wyjściowym 5 V.
+
+Moduł ESP32 połączono z hubem USB przewodem ze złączem micro-USB. Przez to 
+połączenie moduł pobiera zasilanie i odbiera polecenia sterujące. Na 
+ich podstawie mikrokontroler zadaje położenia kątowe obu przegubów oraz uruchamia 
+napęd chwytaka na ustalony czas w kierunku otwierania lub zamykania szczęk.
 
 \section{Kinematyka ramienia i~chwytaka}
 \label{sec:ramie_kinematyka}
