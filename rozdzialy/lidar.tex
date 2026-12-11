@@ -299,9 +299,12 @@ z~bieżącą mapą.
 \label{sec:lidar-planowanie}
 
 Mapę planowania tworzy się z~siatki zajętości przez dodanie
-marginesu wokół przeszkód i~obszarów nieznanych. W~symulacji
-zastosowano promień $0{,}15~\mathrm{m}$, a~wariant z~zapasem
-jednej komórki zwiększa go do $0{,}20~\mathrm{m}$.
+marginesu wokół przeszkód i~obszarów nieznanych. W~symulacji przy promieniu
+$0{,}15~\mathrm{m}$ robot przejeżdżał tuż przy przeszkodach.
+Aby zwiększyć odstęp i~uwzględnić możliwość niedoszacowania obrysu
+przeszkód na mapie ze skanów LiDAR-u, w~wariancie z~dodatkowym zapasem
+zwiększono promień do $0{,}20~\mathrm{m}$. Przyrost o~$0{,}05~\mathrm{m}$
+odpowiadał szerokości jednej komórki siatki.
 Izolowane pojedyncze luki otoczone komórkami wolnymi wypełnia
 się na potrzeby planowania. Na rysunku~\ref{fig:lidar-mapa-wczesna}
 zestawiono mapę zajętości i~wyznaczoną z~niej mapę przejezdności.
