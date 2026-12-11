@@ -1,0 +1,28 @@
+\chapter{Podsumowanie}
+\label{chap:podsumowanie}
+
+\section{Podsumowanie wykonanych prac}
+
+W~ramach pracy zaprojektowano, zbudowano i~uruchomiono prototyp czworonożnego robota kroczącego. Opracowano modułową konstrukcję mechaniczną oraz powtarzalne układy zasilania i~sterowania napędami. Komputer pokładowy Raspberry Pi~5 wykonywał obliczenia związane z~ruchem robota i~wymieniał dane z~mikrokontrolerami sterującymi napędami za pomocą opracowanego protokołu. Zaimplementowano kinematykę odwrotną do wyznaczania kątów przegubów na podstawie zadanych położeń stóp oraz algorytm realizujący kolejne fazy chodu. Sekwencję chodu przygotowaną dla modelu robota w~środowisku Webots przeniesiono na prototyp. Po jej dostrojeniu robot wykonał serię kroków.
+
+W~środowisku Webots skany LiDAR-u wykorzystano do lokalizacji robota i~tworzenia mapy otoczenia. Aktualizacja mapy pozwoliła wyznaczyć objazd przeszkody oraz trasę do punktu docelowego niewidocznego z~pozycji startowej. W~próbie stanowiskowej z~fizycznym skanerem utworzono mapę pomieszczenia. Na stojącym czworonogu potwierdzono poprawny odbiór i~przetwarzanie skanów przez Raspberry Pi~5 oraz wykorzystanie ich do wyznaczania poleceń ruchu.
+
+Próby stanowiskowe ramienia potwierdziły możliwość podnoszenia przedmiotu i~utrzymania go podczas ruchu.
+
+\section{Wnioski}
+
+Gabaryty robota i~długość nóg dobrano z~myślą o~docelowym pokonywaniu schodów. Ograniczone doświadczenie zespołu w~projektowaniu robotów kroczących utrudniło ocenę wpływu luzów i~tolerancji wykonania na położenie stóp oraz oszacowanie obciążeń napędów w~przyjętej geometrii. Próby chodu na prototypie wykazały, że luzy w~przegubach i~histereza napędów powodowały odchylenia od zadanych położeń stóp, co utrudniało przeniesienie ciężaru na nogi podpierające przed uniesieniem kolejnej nogi.
+
+Korekcja ustawienia korpusu na podstawie pomiarów z~IMU oraz ręczne dostrojenie sekwencji poprawiły stabilność chodu. Trudności z~przenoszeniem ciężaru zaobserwowane w~próbach wskazały, że pokonywanie schodów było zbyt ambitnym wymaganiem dla pierwszego prototypu. Dlatego dalsze prace należy rozpocząć od uzyskania powtarzalnego chodu po płaskim podłożu, a~następnie przejść do prób pokonywania coraz trudniejszych przeszkód.
+
+Aby odciążyć Raspberry Pi~5, sterowanie napędami powierzono mikrokontrolerom. Rozdzielenie układów sterowania i~zasilania między kilka niewielkich płytek zwiększyło liczbę połączeń, co utrudniało montaż elektroniki i~prowadzenie przewodów w~kadłubie. Rozmieszczenie tych elementów również komplikowało oszacowanie położenia środka masy robota.
+
+\section{Kierunki dalszego rozwoju}
+
+Przeprojektowanie nóg ograniczy luzy w~przegubach, zwłaszcza w~biodrach, oraz poprawi współosiowość magnesów względem enkoderów. Skrócenie nóg obniży kadłub i~środek masy robota. Zmiana geometrii nóg pozwoli na wydłużenie kroku przy mniejszych wychyleniach przegubów i~mniejszych momentach obciążających serwomechanizmy.
+
+Dodanie możliwości pomiaru prądu i~temperatury serwomechanizmów pozwoli określić, które napędy są najbardziej obciążone w~poszczególnych fazach chodu, oraz wcześnie wykryć ich nadmierne nagrzewanie się. Wyniki pomiarów posłużą do doboru parametrów chodu ograniczających obciążenie napędów przy zachowaniu stabilności robota.
+
+Próby nawigacji na poruszającym się czworonogu pozwolą dopracować kalibrację skanera względem kadłuba i~powiązać aktualizację mapy z~poleceniami chodu. Dane z~IMU uzupełnią odometrię wyznaczaną przez dopasowanie kolejnych skanów LiDAR-u o~niezależne źródło informacji o~ruchu robota. Pomiary prędkości kątowej z~żyroskopu pozwolą dokładniej wyznaczać zmianę orientacji robota między kolejnymi skanami, szczególnie podczas obrotów ze zmienną prędkością. Dodanie czujników ultradźwiękowych poprawi wykrywanie szyb i~luster, uzupełniając pomiary LiDAR-u o~pomiary odległości oparte na odbiciu fali akustycznej.
+
+Zastosowanie w~chwytaku serwomechanizmu o~większym momencie obrotowym zwiększy siłę zacisku szczęk, co pozwoli na podnoszenie przedmiotów o~większej masie. Dodanie kamery oraz algorytmu wyznaczania położenia przedmiotów względem ramienia umożliwi ich automatyczne chwytanie w~jego obszarze roboczym.
