@@ -1,180 +1,305 @@
-% Plik rozdziału w UTF-8. W dokumencie głównym: \input{rozdzialy/ramie_manipulacyjne}
-% Rozdział korzysta z pakietu graphicx. Wpisy z bibliografia_ramie.bib
-% można dołączyć do bibliografii pracy. Pliki ilustracji znajdują się w zdjecia/.
-% Polecenie \input zakłada kompilację z katalogu głównego projektu.
-
-% Wgraj plik o nazwie wyświetlanej w ramce do katalogu zdjecia/.
-% Zawartość ramki jest wtedy automatycznie zastępowana ilustracją.
-\newcommand{\ramieIlustracja}[2]{%
-  \IfFileExists{zdjecia/#1}{%
-    \includegraphics[width=\linewidth,height=#2,keepaspectratio]{zdjecia/#1}%
-  }{%
-    \fbox{\parbox[c][#2][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
-      \centering\small Miejsce na ilustrację\par
-      \texttt{\detokenize{#1}}}}%
-  }%
-}
-
-% Blok rysunku lub tabeli z numerowanym podpisem w bieżącym miejscu.
-\makeatletter
-\newenvironment{ramieBlok}[1]{%
-  \par\addvspace{\medskipamount}%
-  \noindent\begin{minipage}{\linewidth}%
-  \def\@captype{#1}%
-}{%
-  \end{minipage}\par\addvspace{\medskipamount}%
-}
-\makeatother
-
 \chapter[Ramię manipulacyjne (T.~Królikowski)]{Ramię manipulacyjne}
 \label{chap:ramie_manipulacyjne}
 
 Ramię manipulacyjne zaprojektowano jako odłączany moduł robota czworonożnego. Jego
 zadaniem jest doprowadzenie chwytaka do przedmiotu znajdującego się w~zasięgu
-ramienia, uchwycenie go i~przemieszczenie. Przyjęto dwie osie ruchu ramienia oraz
+ramienia, uchwycenie go i~przemieszczenie. Ramię ma dwa przeguby obrotowe oraz
 oddzielny napęd zmieniający rozwarcie szczęk. Model opracowano w~programie
-Autodesk Fusion i~na jego podstawie wykonano prototyp ramienia.
+Autodesk Fusion i~na jego podstawie wykonano prototyp.
 
 \section{Założenia projektowe}
 
-Najważniejszym wymaganiem była mała masa modułu. Dodatkowe obciążenie wpływa na
-pracę napędów nóg, a~przemieszczenie ramienia względem kadłuba zmienia położenie
-środka masy robota. Przy podparciu na trzech nogach taka zmiana może zmniejszać
-margines stabilności statycznej. Istotna jest także masa samego chwytaka i~części
-położonych w~pobliżu końca ramienia. Im dalej w~poziomie od osi przegubu
-unoszącego znajduje się element, tym większy moment od jego ciężaru musi przenieść
-napęd. Dlatego zmniejszono masę podłużnych członów i~zastosowano niewielki
-serwomechanizm w~chwytaku.
-
-\begin{ramieBlok}{figure}
-  \centering
-  \ramieIlustracja{ramie_widok_ogolny.png}{65mm}
-  \caption{Model ramienia manipulacyjnego z~chwytakiem w~Autodesk Fusion.}
-  \label{fig:ramie_widok_ogolny}
-\end{ramieBlok}
+Podczas projektowania dążono do ograniczenia masy modułu i~uproszczenia montażu.
+Dodatkowa masa zwiększa obciążenie kończyn, a~ruch ramienia względem kadłuba
+zmienia położenie środka masy robota. Przy podparciu na trzech nogach może to
+zmniejszyć margines stabilności statycznej. Istotna jest także masa samego
+chwytaka. Im większa pozioma odległość środka masy od osi przegubu unoszącego,
+tym większy moment od ciężaru musi przenieść napęd. Dlatego ograniczono masę
+członów i~zastosowano niewielki serwomechanizm w~chwytaku.
 
 \section{Konstrukcja mechaniczna}
 
-Ramię składa się z~podstawy, dwóch członów nośnych i~chwytaka. Napęd umieszczony
-przy podstawie zmienia ustawienie ramienia względem kadłuba. Drugi napęd zmienia
-wzajemne ustawienie członów. Ruch tych dwóch osi pozwala ustawić chwytak
-w~obszarze roboczym.
+Główne części ramienia to podstawa, dwa człony nośne i~chwytak
+(rys.~\ref{fig:ramie_widok_ogolny}). Napęd przy podstawie obraca oba człony
+wokół osi pionowej, realizując ruch prawo--lewo. Drugi serwomechanizm
+umieszczono w~połączeniu członów. Obraca on człon końcowy wraz z~chwytakiem
+wokół osi poziomej, realizując ruch góra--dół. Oba człony nośne mają postać
+belek kratownicowych z~trójkątnymi otworami. Na końcach belek pozostawiono
+więcej materiału w~obszarach mocowań.
 
-Oba człony nośne mają postać belek kratownicowych z~powtarzającymi się trójkątnymi
-otworami. Otwory przechodzą przez całą grubość belek i~zmniejszają ilość tworzywa
-na odcinkach między mocowaniami. Na końcach członów pozostawiono więcej materiału
-w~miejscach mocowania napędów i~łączenia z~pozostałymi częściami.
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.86\linewidth,height=56mm,keepaspectratio]{ramie_widok_ogolny.png}
+  \caption{Model ramienia manipulacyjnego z~chwytakiem w~Autodesk Fusion.}
+  \label{fig:ramie_widok_ogolny}
+\end{figure}
 
 Chwytak ma dwie przesuwne szczęki osadzone na wspólnej prowadnicy. Ruch z~wału
 serwomechanizmu jest przekazywany przez orczyk i~dwa łączniki, po jednym dla
-każdej szczęki. Obrót orczyka w~zakresie roboczym powoduje zbliżanie się lub
-oddalanie szczęk. Obie szczęki są poruszane przez jeden napęd, co pozwala
-ograniczyć masę mechanizmu na końcu ramienia.
+każdej szczęki (rys.~\ref{fig:ramie_chwytak}). Obrót orczyka powoduje zbliżanie
+się lub oddalanie szczęk. Wewnętrzne powierzchnie palców pokryto gumą w~celu
+zwiększenia tarcia i~ograniczenia poślizgu przedmiotu podczas chwytania.
 
-Wewnętrzne powierzchnie szczęk chwytaka pokryto materiałem gumowym, aby 
-zwiększyć tarcie i ograniczyć ryzyko wyślizgnięcia się przedmiotu podczas 
-podnoszenia i przenoszenia.
-
-\begin{ramieBlok}{figure}
+\begin{figure}[!htbp]
   \centering
-  \ramieIlustracja{ramie_chwytak.png}{61mm}
+  \includegraphics[width=.82\linewidth,height=53mm,keepaspectratio]{ramie_chwytak.png}
   \caption{Model chwytaka z~prowadnicą szczęk, orczykiem i~łącznikami.}
   \label{fig:ramie_chwytak}
-\end{ramieBlok}
+\end{figure}
 
 \section{Druk 3D i~montaż}
 
-Elementy konstrukcyjne wydrukowano z~PETG. Podział na osobne
-wydruki ułatwia ponowne wykonanie pojedynczej części, gdy jej wymiary wymagają
-korekty lub gdy część ulegnie uszkodzeniu.
-
-Serwomechanizmy osadzono w~gniazdach przygotowanych w~wydrukach. Chwytak
+Elementy konstrukcyjne wydrukowano z~PETG. Podział na osobne wydruki ułatwia
+ponowne wykonanie pojedynczej części w~razie korekty wymiarów lub uszkodzenia.
+Serwomechanizmy osadzono w~gniazdach wydrukowanych części. Chwytak
 zmontowano jako osobny podzespół i~połączono z~końcowym członem ramienia.
 
-\begin{ramieBlok}{figure}
+\begin{figure}[!htbp]
   \centering
-  \begin{minipage}[c]{.42\linewidth}
-    \centering
-    \ramieIlustracja{ramie_od_przodu.png}{60mm}
-  \end{minipage}\hspace{.04\linewidth}%
-  \begin{minipage}[c]{.45\linewidth}
-    \centering
-    \ramieIlustracja{ramie_od_boku.png}{60mm}
-  \end{minipage}
+  \includegraphics[width=.45\linewidth,height=54mm,keepaspectratio]{ramie_od_przodu.png}
+  \hspace{.04\linewidth}%
+  \includegraphics[width=.45\linewidth,height=54mm,keepaspectratio]{ramie_od_boku.png}
   \caption{Prototyp ramienia widziany od przodu (po lewej) i~z~boku (po prawej).}
   \label{fig:ramie_prototyp}
-\end{ramieBlok}
+\end{figure}
 
 Podstawa służy do mocowania ramienia na aluminiowym profilu V-slot 2020
-w~kadłubie robota. Model podstawy przedstawiono na rys.~\ref{fig:ramie_mocowanie},
-a~ramię na robocie pokazano na rys.~\ref{fig:ramie_na_robocie}. Cały moduł
-można odłączyć od profilu na czas prac serwisowych.
+w~kadłubie robota (rys.~\ref{fig:ramie_mocowanie}). Cały moduł można odłączyć
+od profilu na czas prac serwisowych.
 
-\begin{ramieBlok}{figure}
+\begin{figure}[!htbp]
   \centering
-  \begin{minipage}[t]{.43\linewidth}
-    \vspace{0pt}
+  \includegraphics[width=.72\linewidth,height=33mm,keepaspectratio]{ramie_mocowanie.png}
+  \caption{Model podstawy mocowanej do profilu V-slot 2020.}
+  \label{fig:ramie_mocowanie}
+\end{figure}
+
+\IfFileExists{zdjecia/ramie_na_robocie.jpg}{%
+  \begin{figure}[!htbp]
     \centering
-    \ramieIlustracja{ramie_mocowanie.png}{46mm}
-    \caption{Model podstawy.}
-    \label{fig:ramie_mocowanie}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{.51\linewidth}
-    \vspace{0pt}
-    \centering
-    \ramieIlustracja{ramie_na_robocie.jpg}{46mm}
-    \caption{Ramię na robocie kroczącym.}
+    \includegraphics[width=.86\linewidth,height=55mm,keepaspectratio]{ramie_na_robocie.jpg}
+    \caption{Ramię zamontowane na kadłubie robota kroczącego.}
     \label{fig:ramie_na_robocie}
-  \end{minipage}
-\end{ramieBlok}
+  \end{figure}
+}{}
 
 \section{Napędy, zasilanie i~sterowanie}
 \label{sec:ramie_sterowanie}
 
-Dwie osie ramienia obsługują serwomechanizmy DS3240, stosowane również
-w~kończynach robota~\cite{ds3240}. Ujednolicenie napędów ułatwia ich wymianę
-i~ogranicza liczbę typów części zamiennych. Chwytak napędza serwomechanizm FS90R
-o~obrocie ciągłym~\cite{fs90r}.
+Ruch w~obu osiach realizują serwomechanizmy pozycyjne DS3240. Zastosowano je
+również w~kończynach robota~\cite{ds3240}. Chwytak napędza serwomechanizm FS90R
+o~obrocie ciągłym~\cite{fs90r}. Trzy serwomechanizmy zasila przetwornica
+o~napięciu wyjściowym 5~V. Moduł ESP32 ma oddzielną przetwornicę zasilającą.
+Mikrokontroler odbiera bezprzewodowo polecenia z~komputera pokładowego
+Raspberry~Pi. Dla napędów przegubów zadaje położenia kątowe, a~dla chwytaka
+realizuje czasowe polecenia otwarcia lub zamknięcia.
 
-Trzy serwomechanizmy i~moduł ESP zasila wspólna przetwornica o~napięciu
-wyjściowym 5~V. Mikrokontroler ESP odbiera bezprzewodowo polecenia z~komputera
-pokładowego Raspberry~Pi i~steruje ruchem obu osi oraz chwytaka.
+\section{Kinematyka ramienia i~chwytaka}
+\label{sec:ramie_kinematyka}
+
+\subsection{Układy współrzędnych i~parametry modelu}
+
+Przyjęto sztywne człony i~bezluzowe przeguby. Punkt $O_1$, początek układu
+podstawy, leży na pionowej osi obrotu $z$ na wysokości górnego czoła
+pierwszego członu. Kąt obrotu $\psi$ mierzono od osi $x$ w~kierunku $y$.
+Z~pierwszym członem obraca się układ $x'y'z$, w~którym dodatni kierunek $x'$
+jest skierowany do przodu, a~$y'$ w~lewo. Punkt $O_2$ wyznaczono jako
+przecięcie płaszczyzny $x'z$ z~osią przegubu unoszenia, równoległą do $y'$.
+W~sterowniku kąt $\theta=0^\circ$ odpowiada poziomemu ustawieniu członu
+końcowego. Dodatni kąt oznacza unoszenie, a~zakres ruchu wynosi od
+$-45^\circ$ do $+45^\circ$.
+
+Nominalny punkt chwytu oznaczono przez $P$, a~jego położenie przy poziomym
+członie przez $P_0$.  Wektor $\overrightarrow{O_2P_0}$ ma składowe $(L,s,0)$.
+Składowa $s<0$ oznacza przesunięcie środka chwytu w~prawo względem
+płaszczyzny $x'z$. Wymiar $H$ jest pionową różnicą wysokości punktów $O_1$
+i~$O_2$ (rys.~\ref{fig:ramie_schemat_kinematyczny}).
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[font=\small,>=stealth]
+    \begin{scope}
+      \coordinate (O1) at (0,3.21);
+      \coordinate (O2) at (.64,.48);
+      \coordinate (P0) at ($(O2)+(3.40,0)$);
+      \pgfmathsetmacro{\shownpitch}{29}
+      \coordinate (P) at ($(O2)+(\shownpitch:3.40)$);
+      \draw[->] (O1) -- (0,3.87) node[above] {$z$};
+      \draw[->,gray!75!black] (O2) -- (4.86,.48) node[right] {$x'$};
+      \draw[semithick] (O1) -- (.64,3.21) -- (O2);
+      \draw[semithick,dashed] (O2) -- node[pos=.64,above] {$\theta=0^\circ$} (P0);
+      \draw[thick] (O2) -- (P);
+      \draw[->] ($(O2)+(1.14,0)$)
+        arc[start angle=0,end angle=\shownpitch,radius=1.14];
+      \node[right] at (1.84,.81) {$\theta$};
+      \draw[thin,dotted] (O1) -- (-.46,3.21) (O2) -- (-.46,.48);
+      \draw[<->] (-.45,.48) -- node[left] {$H$} (-.45,3.21);
+      \draw[thin,dotted] (0,.48) -- (0,-.07) (O2) -- (.64,-.07);
+      \draw[<->] (0,.03) -- node[below] {$e$} (.64,.03);
+      \draw[thin,dotted] (P0) -- (4.04,.03);
+      \draw[<->] (.64,.03) -- node[below] {$L$} (4.04,.03);
+      \fill (O1) circle (1.5pt) node[above left] {$O_1$};
+      \fill (O2) circle (1.5pt) node[below right] {$O_2$};
+      \fill (P0) circle (1.5pt) node[above right] {$P_0$};
+      \fill (P) circle (1.5pt) node[above right] {$P$};
+      \node at (2.05,-.56) {(a) Widok z~boku};
+    \end{scope}
+    \begin{scope}[shift={(6.65,.48)}]
+      \coordinate (Otop) at (0,0);
+      \coordinate (U) at (29:3.10);
+      \coordinate (Pxy) at ($(U)+(-61:.57)$);
+      \draw[->] (Otop) -- (4.03,0) node[right] {$x$};
+      \draw[->] (Otop) -- (0,2.60) node[above] {$y$};
+      \draw[->,gray!75!black] (Otop) -- (29:4.04) node[right] {$x'$};
+      \draw[->,gray!75!black] (Otop) -- (119:1.55) node[above left] {$y'$};
+      \draw[semithick] (Otop) -- node[above left] {$u$} (U);
+      \draw[->,dashed] (U) -- node[right] {$s<0$} (Pxy);
+      \draw[->] (.91,0) arc[start angle=0,end angle=29,radius=.91];
+      \node[right] at (.99,.25) {$\psi$};
+      \fill (Otop) circle (1.5pt) node[below left] {$O_1$};
+      \fill (Pxy) circle (1.5pt) node[below right] {$P_{xy}$};
+      \node at (2.02,-1.04) {(b) Widok z~góry};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Geometria modelu ramienia. W~układzie $x'y'z$ wektor
+  $\overrightarrow{O_1O_2}=(e,0,-H)$. Wymiary z~modelu konstrukcji wynoszą
+  $e=23{,}2$~mm, $H=211{,}3$~mm, $L=353{,}5$~mm oraz $s=-44{,}8$~mm.
+  Schemat bez skali.}
+  \label{fig:ramie_schemat_kinematyczny}
+\end{figure}
+
+\subsection{Kinematyka prosta i~odwrotna}
+
+Po obrocie o~kąty $\theta$ i~$\psi$ współrzędne nominalnego punktu $P$
+przy ustalonym rozwarciu szczęk w~układzie podstawy wynoszą
+\begin{align}
+  u&=e+L\cos\theta, & z&=-H+L\sin\theta,
+    \label{eq:ramie_rzut_pionowy}\\
+  x&=u\cos\psi-s\sin\psi, & y&=u\sin\psi+s\cos\psi.
+    \label{eq:ramie_kinematyka_prosta}
+\end{align}
+
+\begin{samepage}
+W~zadaniu odwrotnym dla ramienia skierowanego do przodu otrzymuje się
+\begin{equation}
+  \begin{aligned}
+    u &= \sqrt{x^2+y^2-s^2}>0,\\
+    \psi &= \operatorname{atan2}(y,x)-\operatorname{atan2}(s,u),\\
+    \theta &= \operatorname{atan2}(z+H,u-e).
+  \end{aligned}
+  \label{eq:ramie_kinematyka_odwrotna}
+\end{equation}
+Punkt jest osiągalny w~modelu, gdy $(u-e)^2+(z+H)^2=L^2$ i~otrzymane
+kąty mieszczą się w~zakresach przegubów.
+\end{samepage}
+
+\subsection{Zmiana rozwarcia szczęk}
+
+Obrót orczyka o~kąt $\varphi$ zmienia rozwarcie $b$ między powierzchniami
+szczęk. Odległość od osi orczyka do osi każdego sworznia wynosi 18~mm.
+Rozstaw osi sworzni w~każdym łączniku wynosi około 30~mm. Przełożenie
+mechanizmu zmienia się wraz z~rozwarciem.
+
+\section{Momenty obciążające i~teoretyczny udźwig}
+\label{sec:ramie_udzwig}
+
+Analizę wykonano dla poziomej, nieruchomej podstawy, przyjmując
+$g=9{,}81\,\mathrm{m/s^2}$. Siły ciężkości są wówczas równoległe do pionowej
+osi obrotu, więc moment od ciężaru wokół tej osi wynosi zero. W~przegubie
+unoszenia moment obciążający jest sumą momentu od masy własnej
+$M_{\mathrm w}$ i~momentu od ładunku o~masie $m$.
+\begin{equation}
+  M_{\theta}=M_{\mathrm w}+mg\,d_G,
+  \qquad M_{\mathrm w}=g\sum_i m_i d_i.
+  \label{eq:ramie_moment_obciazenia}
+\end{equation}
+Odległości $d_i$ i~$d_G$ są składowymi wzdłuż $x'$ położenia środków masy
+unoszonych części i~ładunku względem $O_2$. Masa zespołu unoszonego, czyli
+członu końcowego z~chwytakiem, wyniosła około 140~g. Na podstawie obrysu
+tego zespołu przyjęto zastępcze ramię ciężaru równe 390~mm, zaokrąglając
+w~górę największą odległość od osi unoszenia w~modelu. Przypisanie całej
+masy do tego ramienia daje zachowawcze oszacowanie momentu od masy własnej
+$M_{\mathrm w}\approx0{,}54\,\mathrm{N{\cdot}m}$.
+
+Położenie środka masy ładunku zależy od sposobu uchwycenia przedmiotu.
+W~obliczeniach przyjęto jego położenie w~punkcie $P$. Ramię ciężaru
+$d_G=L\cos\theta$ osiąga największą wartość $L=353{,}5$~mm przy poziomym
+członie końcowym. Granicę masy wynikającą z~momentu zatrzymania napędu
+unoszenia obliczono ze wzoru
+$m_{\theta,\mathrm{gr}}=(M_{\mathrm{DS}}-M_{\mathrm w})/(g\,d_G)$.
+
+W~chwycie ciernym rozpatrzono przedmiot wycentrowany między szczękami, na
+który ciężar działa równolegle do powierzchni styku. Przy rozwarciu modelowym
+40~mm geometria łączników daje $k_b=|\mathrm{d}b/\mathrm{d}\varphi|\approx
+42\,\mathrm{mm/rad}$. W~modelu siłę docisku jednej szczęki wyznacza
+zależność $N=\eta M_{\mathrm F}/k_b$, gdzie $M_{\mathrm F}$ oznacza moment
+na wale FS90R, a~$\eta$ sprawność mechanizmu. Granica masy utrzymywanej przez
+tarcie wynika z~warunku $mg\leq 2\mu N$, gdzie $\mu$ jest współczynnikiem
+tarcia statycznego między okładziną a~przedmiotem.
+
+Wyniki przy zasilaniu 5~V zestawiono w~tabeli~\ref{tab:ramie_limity_serw}.
+Moment zatrzymania DS3240 przyjęto z~karty katalogowej~\cite{ds3240}.
+Wartość dla FS90R oszacowano liniowo pomiędzy wartościami podanymi
+dla 4,8~V i~6~V~\cite{fs90r}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Teoretyczne granice wynikające z~momentu zatrzymania napędów przy 5~V.}
+  \label{tab:ramie_limity_serw}
+  \begin{tabularx}{\linewidth}{@{}p{.21\linewidth}p{.20\linewidth}X@{}}
+    \toprule
+    Napęd & Moment zatrzymania & Wynik modelu statycznego \\
+    \midrule
+    DS3240 (obrót) & $3{,}53\,\mathrm{N{\cdot}m}$ &
+      Moment grawitacyjny wokół osi pionowej wynosi $0\,\mathrm{N{\cdot}m}$. \\
+    DS3240 (unoszenie) & $3{,}53\,\mathrm{N{\cdot}m}$ &
+      Graniczna masa ładunku ok.~0,86~kg przy $d_G=353{,}5$~mm
+      i~$M_{\mathrm w}\approx0{,}54\,\mathrm{N{\cdot}m}$. \\
+    FS90R (szczęki) & ok.~$0{,}131\,\mathrm{N{\cdot}m}$ &
+      Graniczny docisk w~modelu idealnym ok.~3,1~N na szczękę
+      przy $b=40$~mm i~$\eta=1$. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Masa 0,86~kg odpowiada granicy momentowej przegubu unoszenia przy przyjętej
+geometrii i~momencie zatrzymania serwomechanizmu. O~utrzymaniu przedmiotu
+w~szczękach decydują również docisk i~tarcie. Działanie chwytaka sprawdzono
+w~próbach stanowiskowych.
 
 \section{Próby działania ramienia}
 \label{sec:ramie_proby}
 
-Próby przeprowadzono na stanowisku. Ramię zamocowano do takiego samego elementu
-konstrukcyjnego jak w~kadłubie robota. Zakresy ruchu podane
-w~tabeli~\ref{tab:ramie_proby} odnoszą się do położenia środkowego każdej osi.
+Próby przeprowadzono na stanowisku z~mocowaniem odpowiadającym profilowi
+kadłuba. Masa kompletnego modułu wraz z~zasilaniem i~sterowaniem wyniosła
+460~g. Zakresy kątów w~tabeli~\ref{tab:ramie_proby} odniesiono do położeń
+środkowych serwomechanizmów.
 
-\begin{ramieBlok}{table}
+\begin{table}[htbp]
   \centering\small
   \caption{Zestawienie prób ramienia manipulacyjnego.}
   \label{tab:ramie_proby}
   \renewcommand{\arraystretch}{1.2}
-  \begin{tabular}{@{}p{.31\linewidth}p{.63\linewidth}@{}}
-    \hline
+  \begin{tabularx}{\linewidth}{@{}p{.30\linewidth}X@{}}
+    \toprule
     Sprawdzana funkcja & Wynik \\
-    \hline
+    \midrule
     Ruch góra--dół & Od $-45^\circ$ do $+45^\circ$. \\
     Ruch prawo--lewo & Od $-45^\circ$ do $+45^\circ$. \\
     Rozwarcie szczęk & Od 16 do 60~mm. \\
     Chwyt podczas ruchu &
-    Chwytak utrzymał wydrukowaną w~3D kostkę o~wymiarach
-    \mbox{$40 \times 40 \times 40~\mathrm{mm}$} i~masie 10~g podczas szybkich
-    ruchów w~obu osiach. \\
+      Utrzymano wydrukowaną kostkę o~wymiarach
+      $40\times40\times40\,\mathrm{mm}$ i~masie 10~g podczas szybkich ruchów
+      w~obu osiach. \\
     Podnoszenie z~zaciskiem &
-    Chwytak uchwycił, podniósł i~utrzymał przedmiot o~masie 60~g. \\
+      Uchwycono, podniesiono i~utrzymano przedmiot o~masie 60~g. \\
     Podnoszenie z~podparciem &
-    Podniesiono przedmiot o~masie 200~g oparty na zamkniętych szczękach.
-    Była to największa masa użyta w~próbach. \\
-    \hline
-  \end{tabular}
-\end{ramieBlok}
+      Podniesiono przedmiot o~masie 200~g oparty na zamkniętych szczękach.
+      Była to największa masa użyta w~próbach. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-W~próbie z~kostką oceniono stabilność chwytu podczas ruchu. Przy podnoszeniu
-przedmiotów trzymanych między szczękami ograniczeniem była siła zacisku
-wytwarzana przez serwomechanizm chwytaka.
-
-Masa kompletnego modułu ramienia wraz z~układem zasilania i~sterowania
-wyniosła 460~g.
+W~próbie z~podparciem ciężar przedmiotu był przenoszony przez oparcie
+na szczękach, co pozwoliło sprawdzić ruch unoszenia przy większym
+obciążeniu. Próbę chwytu ciernego oceniono na podstawie podniesienia
+i~utrzymania przedmiotu między powierzchniami szczęk.
