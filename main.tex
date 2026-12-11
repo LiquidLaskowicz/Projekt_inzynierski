@@ -23,6 +23,9 @@
 \graphicspath{{zdjecia/}}
 \usepackage{siunitx}
 \sisetup{output-decimal-marker={,}}
+%% cyfry, przecinek i kropka w trybie matematycznym (także w \SI) krojem Arial,
+%% tak samo jak liczby w zwykłym tekście
+\setmathfont{arial.ttf}[Path=fonts/, range={up/num, "2C, "2E}]
 
 \DeclareMathOperator{\atanTwo}{atan2}
 \DeclareMathOperator{\sgn}{sgn}
