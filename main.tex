@@ -11,6 +11,18 @@
 %% bibliografia: pozycje literatury w formacie BibTeX
 \addbibresource{_bibliography.bib}
 
+%% napisy w bibliografii po polsku także dla pozycji z langid=english
+%% (langid zmienia wtedy tylko dzielenie wyrazów w tytułach)
+\ExecuteBibliographyOptions{autolang=hyphen}
+%% adresy URL łamią się po dowolnym znaku i nie są rozciągane
+\setcounter{biburlnumpenalty}{9000}
+\setcounter{biburlucpenalty}{9000}
+\setcounter{biburllcpenalty}{9000}
+\biburlnumskip=0mu
+\biburlucskip=0mu
+\biburllcskip=0mu
+\biburlbigskip=0mu
+
 %% -------------------- Pakiety i makra pracy -----------------
 %% (przeniesione z dotychczasowej preambuły; inputenc, fontenc, babel,
 %% geometry i hyperref usunięto, bo zapewnia je klasa _formatting)
