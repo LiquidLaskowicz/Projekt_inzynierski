@@ -300,7 +300,7 @@ Rozwinięciem ruchu krokowego jest chód ciągły, w którym korpus jest stale w
 \section{Integracja modułu manipulatora}
 \label{sec:manipulator_sw}
 
-Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny mikrokontroler ESP32. Wykonuje on komendy otrzymywane od Raspberry Pi i nie realizuje samodzielnie żadnej logiki ruchu. Raspberry Pi pełni rolę punktu dostępowego i udostępnia własną sieć Wi-Fi, z którą po uruchomieniu łączy się ESP32 manipulatora. Komunikacja w tej sieci odbywa się bez nawiązywania połączenia, protokołem UDP: Raspberry Pi wysyła każdą komendę jako osobny datagram na stały adres IP i port modułu. Komendy mają postać krótkich ramek tekstowych, w tym samym stylu co ramki wysyłane do Pico (tabela~\ref{tab:protokol_manipulatora}). Moduł nie odsyła potwierdzeń, więc Raspberry Pi wykrywa jedynie błąd wysłania datagramu, np.\ przy braku połączenia z siecią. Jeżeli gniazda UDP nie uda się utworzyć, program robota działa dalej bez manipulatora.
+Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny mikrokontroler ESP32. Wykonuje on komendy otrzymywane od Raspberry Pi i nie realizuje samodzielnie żadnej logiki ruchu, poza doprowadzaniem przegubów do zadanego kąta. Moduł ESP32 podłączony jest przewodem do koncentratora USB Raspberry Pi i jest widoczny w systemie jako port szeregowy. Komendy mają postać krótkich ramek tekstowych, w tym samym stylu co ramki wysyłane do Pico (tabela~\ref{tab:protokol_manipulatora}). Przed wysłaniem Raspberry Pi ogranicza zadany kąt przegubu do zakresu $\pm 45^\circ$ od położenia środkowego, w~którym pierwszy człon ramienia jest skierowany pionowo w~dół, a~drugi człon ustawiony równolegle do kadłuba robota. Jeżeli portu nie ma przy uruchomieniu albo moduł zostanie odłączony w trakcie pracy, program robota działa dalej bez manipulatora i co 2~s ponawia próbę otwarcia portu, więc moduł można podłączyć bez ponownego uruchamiania programu.
 
 \begin{table}[htbp]
   \centering
@@ -311,7 +311,7 @@ Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny 
     \toprule
     Format ramki & Parametry & Funkcja \\
     \midrule
-    \texttt{R <przegub> <kąt>} & numer przegubu (0 -- górny, 1 -- dolny), zadany kąt [$^\circ$] & Ustawienie zadanej pozycji kątowej wybranego przegubu manipulatora \\
+    \texttt{R <przegub> <kąt> <prędkość>} & numer przegubu (0 -- górny, 1 -- dolny), zadany kąt [$^\circ$], prędkość ruchu przegubu [$^\circ$/s] & Płynne przestawienie wybranego przegubu manipulatora do zadanej pozycji kątowej z~zadaną prędkością \\
     \addlinespace
     \texttt{RO <stan>} & 1 -- chwyć, 0 -- puść & Zamknięcie lub otwarcie chwytaka \\
     \bottomrule
