@@ -55,14 +55,14 @@ W tej części opisano podejścia do realizacji chodu na rzeczywistym robocie. K
 
 W pierwszym podejściu na robota przeniesiono sekwencję chodu opracowaną w środowisku Webots, zaadaptowaną na język C, bez żadnego sprzężenia zwrotnego. IMU pełniło jedynie funkcję zabezpieczenia, czyli zatrzymywało ruch po przekroczeniu granicznego kąta pochylenia. W dwóch z siedmiu prób robot wykonał wszystkie pięć faz pierwszego kroku, czyli przeniósł pierwszą nogę. Żadna próba nie objęła jednak pełnego cyklu z przeniesieniem wszystkich czterech nóg. Przykładowy przebieg pokazano na rysunku~\ref{rys:imu_przebiegi}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{wyk_imu_przebiegi.pdf}
   \caption{Przechył i~pochylenie korpusu względem pozy stania podczas próby z~sekwencją przeniesioną z~symulacji, bez sprzężenia z~IMU.}
   \label{rys:imu_przebiegi}
 \end{figure}
 
-Druga wersja również odwzorowywała sekwencje z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. W tej wersji robot przenosił pojedyncze nogi, ale bez korekt korpus przechylał się w kolejnych fazach coraz bardziej i ruch trzeba było przerywać. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luz i błędy położenia napędów (p.~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka masy względem wielokąta podparcia.
+Druga wersja również odwzorowywała sekwencje z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. W tej wersji robot przenosił pojedyncze nogi, ale bez korekt korpus przechylał się w kolejnych fazach coraz bardziej i ruch trzeba było przerywać. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luz i błędy położenia napędów (podrozdział~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka masy względem wielokąta podparcia.
 
 \subsection{Ręczne dopasowywanie sekwencji}
 \label{subsec:reczne_dopasowanie}
@@ -86,7 +86,7 @@ Kierując się ręcznymi poprawkami z poprzedniego etapu, do pętli sterowania d
 
 Kąt pochylenia potrzebny do oderwania nogi wyznaczono doświadczalnie. Korpus przesuwano wzdłuż przekątnej o $t \in \{0, 20, 40, 60\}\,\mathrm{mm}$, a następnie skracano wybraną nogę o $5\,\mathrm{mm}$ na krok. W każdym kroku próbowano unieść nogę leżącą naprzeciw po przekątnej, a seria kończyła się, gdy robot uniósł nogę. Wyniki przedstawiono na rysunku~\ref{rys:pochylenie_cog}.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{wyk_pochylenie_cog.pdf}
   \caption{Pochylenie korpusu $\theta_u$ wzdłuż przekątnej w~funkcji skrócenia $h$ nogi leżącej po przekątnej dla różnych przesunięć korpusu $t$. Okręgi oznaczają położenie, w~którym robot uniósł nogę.}
@@ -106,4 +106,4 @@ W tym etapie robot był w stanie wykonać krok z balansowaniem korpusu, jednak w
 \subsection{Chód z balansowaniem i ręcznym dopasowaniem sekwencji}
 \label{subsec:chod_koncowy}
 
-Ostatecznie połączono balansowanie korpusu z~wykorzystaniem IMU z~ręcznym dopasowywaniem sekwencji, wprowadzając poprawki, których wymagała poprzednia wersja. W~tej konfiguracji robot wykonał trzy kolejne kroki bez przewrócenia się. Chód był jednak nierówny, a~sekwencja wymagała ręcznych korekt dobranych do konkretnej próby. Ze względu na ograniczenia napędów opisane w~p.~\ref{subsec:balansowanie_imu} nie podejmowano prób obrotu robota.
+Ostatecznie połączono balansowanie korpusu z~wykorzystaniem IMU z~ręcznym dopasowywaniem sekwencji, wprowadzając poprawki, których wymagała poprzednia wersja. W~tej konfiguracji robot wykonał trzy kolejne kroki bez przewrócenia się. Chód był jednak nierówny, a~sekwencja wymagała ręcznych korekt dobranych do konkretnej próby. Ze względu na ograniczenia napędów opisane w~podrozdziale~\ref{subsec:balansowanie_imu} nie podejmowano prób obrotu robota.

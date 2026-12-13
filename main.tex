@@ -39,6 +39,19 @@
 %% tak samo jak liczby w zwykłym tekście
 \setmathfont{arial.ttf}[Path=fonts/, range={up/num, "2C, "2E}]
 
+%% rozmieszczenie rysunków i tabel: rysunki mogą zająć większą część strony
+%% razem z tekstem, a strona z samymi rysunkami powstaje dopiero, gdy są
+%% one wypełnione co najmniej w 75% (bez stron z jednym małym rysunkiem)
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\widowpenalty=10000
+\clubpenalty=10000
+
 \DeclareMathOperator{\atanTwo}{atan2}
 \DeclareMathOperator{\sgn}{sgn}
 \newcommand{\mm}{\,\mathrm{mm}}

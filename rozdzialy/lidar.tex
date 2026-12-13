@@ -20,16 +20,14 @@
   \includegraphics[width=\linewidth,trim=54bp 5bp 86bp 16bp,clip]{zdjecia/#1}%
 }
 
-% Blok rysunku lub tabeli z numerowanym podpisem w bieżącym miejscu.
-\makeatletter
+% Blok rysunku lub tabeli jako zwykły obiekt pływający (figure/table),
+% dzięki czemu LaTeX sam dobiera miejsce i nie zostawia pustych dziur.
 \newenvironment{lidarBlok}[1]{%
-  \par\addvspace{\medskipamount}%
-  \noindent\begin{minipage}{\linewidth}%
-  \def\@captype{#1}%
+  \def\lidarBlokTyp{#1}%
+  \begin{#1}[htbp]\centering
 }{%
-  \end{minipage}\par\addvspace{\medskipamount}%
+  \expandafter\end\expandafter{\lidarBlokTyp}%
 }
-\makeatother
 
 \chapter[Projekt systemu wizyjnego robota kroczącego z wykorzystaniem LiDAR-u 2D (T.~Królikowski)]{Projekt systemu wizyjnego robota kroczącego z wykorzystaniem LiDAR-u 2D}
 \label{chap:lidar}
@@ -469,8 +467,7 @@ bezpośrednio do celu (rys.~\ref{fig:lidar-eksploracja}).
   \label{fig:lidar-eksploracja}
 \end{lidarBlok}
 
-\begin{lidarBlok}{table}
-  \subsection*{Podsumowanie prób}
+\subsection*{Podsumowanie prób}
 
   W~obu próbach nawigacyjnych robot zatrzymał się około
   $8~\mathrm{cm}$ od celu według pozy referencyjnej Webots.
@@ -483,6 +480,7 @@ bezpośrednio do celu (rys.~\ref{fig:lidar-eksploracja}).
   oddzielnie dla położenia i~orientacji ze skanów, w~których
   zaakceptowano ocenianą składową pozy.
 
+  \begin{lidarBlok}{table}
 % Źródła tabeli: poza_webots.csv z sesja_3s93_b_1, przejazd_001_reczny.
 % Jazda: 001, 002, 005--015. Obrót: 020--030.
 % Objazd: poza_webots.csv z sesja_gythfnky, przejazd_001_J, skany 001--151.

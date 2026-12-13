@@ -14,7 +14,7 @@ Początek globalnego układu odniesienia $HXYZ$ umieszczono na osi  napędu biod
 
 W położeniu zerowym  napędu biodrowego osie $y$ i $Y$ są zgodne, a położenie początku lokalnego układu wynosi $O_0=(0,D,-E)$. Parametry $D$ i $E$ opisują przesunięcia wynikające z mocowania mechanizmu. Kąt $\gamma$ jest dodatni przy obrocie od dodatniej osi $Y$ w kierunku ujemnej osi $Z$. Zerowe kierunki ramion dwóch pozostałych napędów są skierowane poziomo na zewnątrz mechanizmu.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[height=72mm, trim={0mm 0mm 0mm 0mm}, clip]{zdjecia/schemat_przestrzenny_pop.pdf}
   \caption{Układ przestrzenny nogi w położeniu $\gamma=0$. Rysunek wykonano bez zachowania skali.}
@@ -43,7 +43,7 @@ Kąty pomocnicze $\theta$ i $\delta$ wyznaczono zgodnie z rysunkiem~\ref{fig:yz}
 \end{equation}
 Funkcja $\atanTwo$ uwzględnia znaki obu argumentów, co pozwala na jednoznaczne określenie ćwiartki kąta i rozwiązuje typowy dla zadania kinematyki odwrotnej problem wielokrotnych rozwiązań trygonometrycznych \cite{craig1993}. Spośród wartości równoważnych $\gamma+2k\pi$, gdzie $k\in\mathbb{Z}$, należy wybrać wartość należącą do dopuszczalnego zakresu napędu i zachowującą ciągłość zadawanej trajektorii.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[height=80mm, trim={0mm 0mm 0mm 0mm}, clip]{zdjecia/schemat_YZ.pdf}
   \caption{Rzut na płaszczyznę $YZ$ z odcinkami pomocniczymi. Symbol $\perp$ oznacza rzut punktu, a $T$ jest punktem konstrukcyjnym trójkąta o bokach $s$, $E$ i $\rho$.}
@@ -55,7 +55,7 @@ Warunek $y>0$, przy $D\geq0$, wymaga $Y^2+Z^2>D^2+E^2$. Po jego sprawdzeniu wsp�
 \subsection{Kinematyka odwrotna mechanizmu płaskiego}
 W lokalnym układzie osie napędów znajdują się w punktach $O_L=(-C/2,0)$ oraz $O_R=(C/2,0)$. Długość członów napędzanych oznaczono przez $A$, a dolnych przez $B$. Punkty $E_L$ i $E_R$ oznaczają przeguby kolanowe. Indeksy $L$ i $R$ odnoszą się odpowiednio do lewej i prawej strony mechanizmu.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[height=68mm, trim={0mm 0mm 0mm 8mm}, clip]{zdjecia/schemat_lokalny.pdf}
   \caption{Geometria lokalnego mechanizmu z kątami napędów i odcinkami pomocniczymi. Położenia zerowe napędów są skierowane na zewnątrz.}
@@ -141,7 +141,7 @@ gdzie $\mathcal{T}_\gamma$ jest przekształceniem określonym równaniem~\eqref{
 \subsection{Parametry i wizualizacja obszaru osiągalnego}
 Do obliczeń przyjęto parametry zestawione w tabeli~\ref{tab:parametry}. Limity odnoszą się do kątów geometrycznych zdefiniowanych na schematach. Przeliczenie ich na sygnały sterujące serwomechanizmami wymaga uwzględnienia kierunków obrotu i kalibracji położeń zerowych.
 
-\begin{table}[H]
+\begin{table}[htbp]
   \centering
   \caption{Parametry modelu nogi.}
   \label{tab:parametry}
@@ -166,7 +166,7 @@ Do obliczeń przyjęto parametry zestawione w tabeli~\ref{tab:parametry}. Limity
 
 Zakres kąta biodrowego przyjęto demonstracyjnie do symulacji przestrzennej. Mapa z rysunku~\ref{fig:workspace} przedstawia położenia stopy w płaszczyźnie lokalnej i jest niezależna od wartości $\gamma$. Obliczenia wykonano na siatce o kroku $2\mm$. Każdy punkt oznaczono kolorem odpowiadającym pierwszemu niespełnionemu warunkowi. Białe tło oznacza punkty poza rozpatrywanym zasięgiem geometrycznym, szare -- przekroczenie zakresu co najmniej jednego napędu, a pomarańczowe -- niespełnienie warunku położenia względem prostej kolan. Czerwony kolor oznacza konfiguracje spełniające wcześniejsze warunki, w których co najmniej jeden kąt wewnętrzny jest zbyt mały. Punkty niebieskie spełniają wszystkie warunki modelu.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{zdjecia/obszarosigalnosci_pop_zmechanicz.png}
   \caption{Lokalny obszar osiągalny stopy. Przykładowa konfiguracja odpowiada punktowi $P=(0;\,300)\mm$.}
