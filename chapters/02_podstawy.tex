@@ -38,7 +38,7 @@ Zestawienie omówionych właściwości przedstawiono w tabeli~\ref{tab:porownani
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Porównanie właściwości robotów kroczących w zależności od liczby kończyn]{Porównanie właściwości robotów kroczących w zależności od liczby kończyn. Opracowanie własne na podstawie~\cite{majithia, mcghee1968, todd1985}.}
+  \caption[Porównanie właściwości robotów kroczących w zależności od liczby kończyn.]{Porównanie właściwości robotów kroczących w zależności od liczby kończyn. Opracowanie własne na podstawie~\cite{majithia, mcghee1968, todd1985}.}
   % Opracowanie własne na podstawie majithia, raibert1986, mcghee1968.
   \label{tab:porownanie_liczby_nog}
   \begin{tabular}{@{}L{3.4cm}L{3.2cm}L{3.2cm}L{3.5cm}@{}}
@@ -66,11 +66,11 @@ Do napędzania robotów kroczących wykorzystuje się trzy główne typy układ�
 \subsubsection{Hydrauliczny}
 Napędy hydrauliczne cechują się bardzo wysokim stosunkiem mocy do masy w porównaniu z silnikami elektrycznymi~\cite{pratt2004}, % [Pratt i Krupp 2004, s. 5]
 dzięki czemu znajdują zastosowanie w ciężkich maszynach kroczących. % [Wniosek własny; por. Todd s. 83]
-Przykładem historycznym jest sterowany przez operatora, ważący ponad 1300 kg % [Raibert 1986, s. 8: 3000 lb (ok. 1360 kg, przeliczenie własne)]
-pojazd GE Walking Truck~\cite{raibert1986}. % [Raibert 1986, s. 8]
-Wśród nowszych czworonogów układ hydrauliczny wykorzystano m.in. w opracowanym przez firmę Boston Dynamics robocie BigDog, służącym do przenoszenia dużych ładunków w trudnym terenie~\cite{raibert2008}, a także (w połączeniu z napędami elektrycznymi) w rozwijanym w instytucie IIT robocie HyQ, zaprojektowanym do dynamicznego poruszania się po bardzo trudnym terenie~\cite{semini2011}. % [Raibert i in. 2008, s. s; Semini i in. 2011, streszczenie, s. 1, 4--5 preprintu]
+Przykładem historycznym jest sterowany przez operatora, ważący ponad 1300~kg % [Raibert 1986, s. 8: 3000 lb (ok. 1360 kg, przeliczenie własne)]
+pojazd GE Walking Truck~\cite{raibert1986} (rys.~\ref{fig:ge_truck}). % [Raibert 1986, s. 8]
+Wśród nowszych czworonogów napęd hydrauliczny wykorzystano m.in. w opracowanym przez firmę Boston Dynamics robocie BigDog, służącym do przenoszenia dużych ładunków w trudnym terenie~\cite{raibert2008}, a także (w połączeniu z napędami elektrycznymi) w rozwijanym w instytucie IIT robocie HyQ (rys.~\ref{fig:hyq}), zaprojektowanym do dynamicznego poruszania się po bardzo trudnym terenie~\cite{semini2011}. % [Raibert i in. 2008, s. s; Semini i in. 2011, streszczenie, s. 1, 4--5 preprintu]
 Istotną wadą hydrauliki jest duża impedancja wyjściowa i związana z nią słaba odwracalność (ang. \textit{backdrivability}), czyli możliwość poruszania wyjściem napędu przez zewnętrzne obciążenie. Wynika to z tarcia uszczelnień oraz bezwładności płynu~\cite{pratt2004}. % [Pratt i Krupp 2004, s. 1--2, 5--6]
-Dodatkowymi ograniczeniami są niska sprawność energetyczna oraz rozbudowany i ciężki układ zasilania~\cite{semini2011, hutter2016}, wysoki koszt komponentów i generowany hałas. % [Semini i in. 2011, s. 15 (układ zasilania); hutter s. 3; hałas: wniosek własny]
+Dodatkowymi ograniczeniami są niska sprawność energetyczna, rozbudowany i ciężki układ zasilania~\cite{semini2011, hutter2016}, wysoki koszt komponentów oraz generowany hałas. % [Semini i in. 2011, s. 15 (układ zasilania); hutter s. 3; hałas: wniosek własny]
 
 \begin{figure}[htbp]
   \centering
@@ -86,7 +86,7 @@ Dodatkowymi ograniczeniami są niska sprawność energetyczna oraz rozbudowany i
     \caption{HyQ}
     \label{fig:hyq}
   \end{subfigure}
-  \caption[Przykłady robotów kroczących z napędem hydraulicznym]%
+  \caption[Przykłady robotów kroczących z napędem hydraulicznym.]%
     {Przykłady robotów kroczących z~napędem hydraulicznym. Źródło: (a)~\cite{raibert1986}, (b)~\cite{semini2011}.}
   \label{fig:hydraulika}
 \end{figure}
@@ -96,14 +96,14 @@ Układy pneumatyczne stosuje się w robotach kroczących rzadziej niż napędy e
 Klasyczne siłowniki pneumatyczne wykazują niską gęstość mocy oraz sprawiają trudności w sterowaniu pozycją~\cite{pratt2004}. % [Pratt i Krupp 2004, s. 2]
 Innym stosowanym rozwiązaniem są sztuczne mięśnie pneumatyczne~\cite{semini2011}. % [Semini 2011, s. 2]
 Klasyczne mięśnie fluidyczne typu McKibbena cechują się jednak nieliniową odpowiedzią, histerezą oraz małym stosunkiem skoku roboczego do długości, przez co słabo nadają się do dokładnego sterowania siłą~\cite{pratt2004}. % [Pratt i Krupp 2004, s. 2--3]
-Część z ograniczeń mięśni McKibbena (takich jak tarcie suche i wysoki próg ciśnienia) starano się zniwelować poprzez zastosowanie plisowanych mięśni pneumatycznych typu PPAM, wykorzystanych m.in. w dwunożnym robocie kroczącym Lucy, które osiągają bardzo wysoki stosunek mocy do masy~\cite{vanderborght_lucy}. % [Lucy, s. 1]
+Część ograniczeń mięśni McKibbena (takich jak tarcie suche i wysoki próg ciśnienia) starano się zniwelować poprzez zastosowanie plisowanych mięśni pneumatycznych typu PPAM, wykorzystanych m.in. w dwunożnym robocie kroczącym Lucy (rys.~\ref{fig:lucy}), które osiągają bardzo wysoki stosunek mocy do masy~\cite{vanderborght_lucy}. % [Lucy, s. 1]
 Nadal wykazują one podatność spowodowaną ściśliwością gazu oraz spadkiem siły wraz ze skurczem mięśni~\cite{vanderborght_lucy}, % [Lucy, s. 2]
 co utrudnia precyzyjne sterowanie. % [Wniosek własny: utrudnione sterowanie jako konsekwencja obu źródeł podatności w PPAM]
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[height=0.45\textwidth]{Lucy.jpg}
-  \caption[Dwunożny robot Lucy]%
+  \caption[Dwunożny robot Lucy.]%
     {Dwunożny robot Lucy napędzany plisowanymi mięśniami pneumatycznymi. Źródło:~\cite{vanderborght_lucy}.}
   \label{fig:lucy}
 \end{figure}
@@ -117,21 +117,21 @@ W grupie napędów elektrycznych można wyróżnić następujące podgrupy:
 \begin{itemize}
     
     \item Napędy bezpośrednie (DD) i quasi-bezpośrednie (QDD) wykorzystują bezszczotkowe silniki prądu stałego o dużym momencie obrotowym. Mogą być połączone z przegubem bezpośrednio, jak w robocie Minitaur~\cite{kenneally2016}, % [Kenneally 2016, s. 1]
-    lub przez przekładnię o małym przełożeniu, np. 1:7{,}67 w robocie MIT Cheetah 3~\cite{bledt2018} % [II-B, s. 3 PDF]
+    lub przez przekładnię o małym przełożeniu, np. 7{,}67:1 w robocie MIT Cheetah 3~\cite{bledt2018} (rys.~\ref{fig:cheetah3}) % [II-B, s. 3 PDF]
     (podczas gdy typowe przełożenia w robotach kroczących mieszczą się w przedziale od 20:1 do 300:1~\cite{kenneally2016}). % [Kenneally 2016, s. 2]
     W wariancie bezpośrednim rezygnacja z przekładni zapewnia większą odporność mechaniczną na obciążenia udarowe, dynamiczną izolację korpusu, wyższą sprawność mechaniczną i moc właściwą napędu oraz prostsze sterowanie~\cite{kenneally2016}. % [Kenneally 2016, s. 1]
 
     Ograniczeniem tego rozwiązania jest konieczność pracy silników przy małej prędkości kątowej, z dala od punktu ich maksymalnej mocy i sprawności~\cite{kenneally2016}, % [Kenneally 2016, s. 1]
     a stosunek momentu obrotowego do masy samego silnika stanowi główną barierę konstrukcyjną~\cite{kenneally2016}, % [Kenneally 2016, s. 2]
     przez co klasyczne napędy bezpośrednie bywają duże i ciężkie~\cite{pratt2004}. % [Pratt i Krupp 2004, s. 2]
-        \item Napędy szeregowo-sprężyste (ang. \textit{Series Elastic Actuators}, SEA), stosowane m.in. w robocie ANYmal~\cite{hutter2016}, % [Hutter i in. 2016, s. 4]
+        \item Napędy szeregowo-sprężyste (ang. \textit{Series Elastic Actuators}, SEA), stosowane m.in. w robocie ANYmal~\cite{hutter2016} (rys.~\ref{fig:anymal}), % [Hutter i in. 2016, s. 4]
     posiadają element sprężysty umieszczony między wyjściem przekładni a obciążeniem~\cite{pratt2004}. % [Pratt i Krupp 2004, s. 1]
     Pozwala to wyznaczać siłę na podstawie ugięcia sprężyny oraz chroni przekładnię przed uderzeniami~\cite{pratt2004}. % [Pratt i Krupp 2004, s. 1, 3]
     Wadą tego rozwiązania jest to, że sprężyna zmusza do obniżenia pasma regulowanego układu i utrudnia dokładne sterowanie podczas wykonywania ruchów dynamicznych~\cite{semini2011}. % [Semini 2011, s. 2 preprintu: elastyczność w transmisji ogranicza pasmo regulatora i utrudnia sterowanie w ruchach dynamicznych]
     \item Zintegrowane serwomechanizmy modelarskie i robotyczne zawierają wbudowaną wielostopniową przekładnię zębatą o dużym przełożeniu.
     Małe silniki z dużą przekładnią są w stanie zapewnić na wale duży moment, natomiast dzieje się to kosztem prędkości~\cite{pratt2004}. % [Pratt s. 2]
     W napędach o dużym stopniu redukcji bezwładność odbita wirnika rośnie proporcjonalnie do kwadratu przełożenia~\cite{pratt2004}, % [Pratt i Krupp 2004, s. 2]
-    a przy przełożeniach przekraczających 1:100 układ staje się nieodwracalny~\cite{todd1985, seok2012} i mało sprawny~\cite{seok2012}. % [Seok 2012, s. 3, Todd s. 83]
+    a przy przełożeniach przekraczających 100:1 układ staje się nieodwracalny~\cite{todd1985, seok2012} i mało sprawny~\cite{seok2012}. % [Seok 2012, s. 3, Todd s. 83]
     Ze względu na wynikającą z dużego przełożenia słabą odwracalność, ograniczoną prędkość kątową~\cite{semini2011, hutter2016} oraz wrażliwość na obciążenia udarowe~\cite{hutter2016} zintegrowane serwomechanizmy najlepiej nadają się do wolniejszych chodów statycznych. % [Wniosek własny: przeniesienie właściwości przekładni >1:100 z Seok 2012 na serwomechanizmy; chody statyczne przy dużych przełożeniach: Semini 2011, s. 1, Hutter rozdział III, A]
 \end{itemize}
 
@@ -149,7 +149,7 @@ W grupie napędów elektrycznych można wyróżnić następujące podgrupy:
     \caption{ANYmal (napędy SEA)}
     \label{fig:anymal}
   \end{subfigure}
-  \caption[Przykłady robotów kroczących z napędem elektrycznym]%
+  \caption[Przykłady robotów kroczących z napędem elektrycznym.]%
     {Przykłady robotów kroczących z~napędem elektrycznym. Źródło: (a)~\cite{bledt2018}, (b)~\cite{hutter2016}.}
   \label{fig:elektryczne}
 \end{figure}
@@ -159,7 +159,7 @@ Zestawienie właściwości napędów przedstawiono w tabeli~\ref{tab:porownanie_
 \begin{table}[htbp]
   \centering
   \small
-  \caption[Porównanie właściwości głównych układów napędowych stosowanych w robotach kroczących]{Porównanie właściwości głównych układów napędowych stosowanych w robotach kroczących. Opracowanie własne na podstawie~\cite{pratt2004, semini2011, hutter2016, vanderborght_lucy, kenneally2016, seok2012}.}
+  \caption[Porównanie właściwości głównych układów napędowych stosowanych w robotach kroczących.]{Porównanie właściwości głównych układów napędowych stosowanych w robotach kroczących. Opracowanie własne na podstawie~\cite{pratt2004, semini2011, hutter2016, vanderborght_lucy, kenneally2016, seok2012}.}
   \label{tab:porownanie_napedow}
   \begin{tabular}{@{} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{2.8cm} @{}}
     \toprule
@@ -186,9 +186,7 @@ Roboty bez zdolności postrzegania lub oddziaływania na świat zewnętrzny maj�
 
 Platformy badawcze, służące do rozwijania mechanizmów lokomocji, takie jak Minitaur~\cite{kenneally2016} czy robot MIT Cheetah 3~\cite{bledt2018}, koncentrują się na propriocepcji, czyli zdolności robota do postrzegania własnego stanu wewnętrznego. Konstrukcje te są w stanie odczytywać swój stan dzięki właściwościom napędów bezpośrednich i quasi-bezpośrednich~\cite{kenneally2016, bledt2018}.
 
-Z kolei roboty przeznaczone do pracy w nieprzewidywalnym terenie doposaża się w czujniki eksteroceptywne. Przykładowo robot ANYmal posiada obrotowy skaner laserowy (LiDAR) umożliwiający trójwymiarowe postrzeganie  otoczenia, 
-
-oraz wymienialną głowę z różnymi zestawami sensorów m.in. kamerą termowizyjną, czujnikami gazu oraz mikrofonami do identyfikacji dźwięku~\cite{hutter2016}.
+Z kolei roboty przeznaczone do pracy w nieprzewidywalnym terenie doposaża się w czujniki eksteroceptywne. Przykładowo robot ANYmal posiada obrotowy skaner laserowy (LiDAR) umożliwiający trójwymiarowe postrzeganie otoczenia oraz wymienialną głowicę z różnymi zestawami czujników, m.in. kamerą termowizyjną, czujnikami gazu oraz mikrofonami do identyfikacji dźwięku~\cite{hutter2016}.
 
  W bardziej złożonych konstrukcjach kroczących stosuje się również ramiona manipulacyjne, co pozwala robotowi nie tylko obserwować, ale również wpływać na otoczenie. 
  
@@ -233,7 +231,7 @@ Zestawienie wybranych robotów kroczących, reprezentujących odmienne koncepcje
     \addlinespace
     ANYmal~\cite{hutter2016} & 4 & Dynamiczny i statyczny & Elektryczny (SEA) \\
     \addlinespace
-    MIT Cheetah 3~\cite{bledt2018} & 4 & Ruch dynamiczny (bieg skokowy, trucht, pacing) & Elektryczny (QDD) \\
+    MIT Cheetah 3~\cite{bledt2018} & 4 & Dynamiczny (bieg skokowy, kłus, inochód) & Elektryczny (QDD) \\
     \addlinespace
     Minitaur~\cite{kenneally2016} & 4 & Dynamiczny & Elektryczny (DD) \\
     \addlinespace
@@ -263,7 +261,7 @@ Zestawienie wybranych robotów kroczących, reprezentujących odmienne koncepcje
     \addlinespace
     Minitaur~\cite{kenneally2016} & Stan estymowany z propriocepcji napędów & Nie opisano & Nie opisano \\
     \addlinespace
-    \textbf{Konstrukcja własna} & \textbf{Enkodery magnetyczne, IMU} & \textbf{LiDAR} & \textbf{Zrobotyzowane ramię} \\
+    \textbf{Konstrukcja własna} & \textbf{Enkodery magnetyczne, IMU} & \textbf{LiDAR} & \textbf{Ramię manipulacyjne} \\
     \bottomrule
   \end{tabular}
 \end{table}

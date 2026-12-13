@@ -11,7 +11,7 @@ W tym rozdziale przedstawiono architekturę oprogramowania sterującego robotem,
 
 Oprogramowanie zostało napisane w języku C, a zadania zostały rozdzielone pomiędzy poszczególne jednostki sterujące połączone magistralą szeregową USB. Jednostkę główną stanowi mikrokomputer Raspberry Pi, który oblicza kinematykę odwrotną, przetwarza informacje z IMU, generuje sekwencje chodu oraz steruje zasilaniem głównym. Dodatkowo umożliwia użytkownikowi sterowanie robotem oraz wyświetlanie danych o robocie za pomocą aplikacji Blynk na telefonie osobistym.
 
-Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico. Każde Pico obsługuje jedną parę nóg (Pico 0 - parę przednią, Pico 1 - parę tylną), czyli sześć serwomechanizmów i odpowiada również za przekaźniki załączające zasilanie tych nóg. Mikrokontrolery Pico nie biorą udziału w przeliczaniu kinematyki, a jedynie przetwarzają ramki z zadaną wartością kąta na sygnały PWM, dzięki czemu generowanie tych sygnałów nie zależy od obciążenia mikrokomputera. Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}.
+Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mikrokontrolery Raspberry Pi Pico. Każde Pico obsługuje jedną parę nóg (Pico 0 - parę przednią, Pico 1 - parę tylną), czyli sześć serwomechanizmów, i odpowiada również za przekaźniki załączające zasilanie tych nóg. Mikrokontrolery Pico nie biorą udziału w przeliczaniu kinematyki, a jedynie przetwarzają ramki z zadaną wartością kąta na sygnały PWM, dzięki czemu generowanie tych sygnałów nie zależy od obciążenia mikrokomputera. Ogólną architekturę przedstawiono na rysunku~\ref{fig:schemat_systemu}.
 
 \begin{figure}[htbp]
   \centering
@@ -60,9 +60,9 @@ Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mi
   \draw[jed] (enk) -- node[etyk]{I$^2$C} (p1.east);
   \draw[mag] (rpi.south) ++(-10mm,0) -- node[etyk, pos=.5, xshift=-8mm]{USB} (p0.north);
   \draw[mag] (rpi.south) ++(10mm,0) -- node[etyk, pos=.5, xshift=8mm]{USB} (p1.north);
-  \draw[ster] (p0.south) ++(-25mm,0) -- node[etyk]{6xPWM} (s0.north);
+  \draw[ster] (p0.south) ++(-25mm,0) -- node[etyk]{6$\times$PWM} (s0.north);
   \draw[ster] (p0.south) ++(24mm,0) -- (r0.north);
-  \draw[ster] (p1.south) ++(25mm,0) -- node[etyk]{6xPWM} (s1.north);
+  \draw[ster] (p1.south) ++(25mm,0) -- node[etyk]{6$\times$PWM} (s1.north);
   \draw[ster] (p1.south) ++(-24mm,0) -- (r1.north);
   \draw[jed] (enk0) -- node[etyk]{I$^2$C} (p0.west);
   \end{tikzpicture}}
@@ -73,7 +73,7 @@ Za generowanie sygnałów PWM sterujących serwomechanizmami odpowiadają dwa mi
 \subsection{Protokół komunikacji i zabezpieczenia programowe}
 \label{subsec:protokol_komunikacji}
 
-Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki tekstowe. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwo, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwa. Pico nie potwierdza każdej ramki osobno. Gdy wszystkie trzy serwomechanizmy danej nogi osiągną zadane położenie, Pico wysyła do Raspberry Pi tym samym łączem USB ramkę \texttt{G} z numerem nogi. Raspberry Pi wykorzystuje ją m.in.\ do decyzji o załączeniu zasilania nogi.
+Nadrzędny mikrokomputer wymienia informacje z mikrokontrolerami poprzez uprzednio zdefiniowane ramki tekstowe. Ramki, po odebraniu, są parsowane w zależności od pierwszego znaku rozkazowego. Przykładowo dla komendy zaczynającej się od \texttt{S} parser oczekuje kolejno liczby całkowitej oznaczającej numer kanału PWM, na którym znajduje się serwomechanizm, oraz liczby typu \texttt{float} oznaczającej zadany kąt ustawienia serwomechanizmu. Pico nie potwierdza każdej ramki osobno. Gdy wszystkie trzy serwomechanizmy danej nogi osiągną zadane położenie, Pico wysyła do Raspberry Pi tym samym łączem USB ramkę \texttt{G} z numerem nogi. Raspberry Pi wykorzystuje ją m.in.\ do decyzji o załączeniu zasilania nogi.
 
 Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_komunikacji}.
 
@@ -95,16 +95,16 @@ Zestawienie zaimplementowanych ramek przedstawiono w tabeli~\ref{tab:protokol_ko
   \end{tabular}
 \end{table}
 
-W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w oprogramowaniu mikrokontrolerów wprowadzono pewne zabezpieczenia, z których część wylistowano poniżej.
+W związku z ograniczeniami wprowadzanymi przez konstrukcję mechaniczną, w oprogramowaniu mikrokontrolerów wprowadzono pewne zabezpieczenia, z których część wymieniono poniżej.
 
 \begin{itemize}
     \item \textbf{Rampa prędkości:} zmiana zadanego kąta na wyjściu każdego kanału ograniczona jest programowo do prędkości $30^\circ/\text{s}$, w celu eliminacji nagłych skoków momentu i szarpnięć korpusu.
     \item \textbf{Ograniczenie impulsu PWM:} szerokość impulsu sterującego jest ograniczana do zakresu dopuszczalnego dla serwomechanizmu.
-    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki, jego przepełnienie powoduje odrzucenie całej ramki, aż do najbliższego znaku nowej linii.
+    \item \textbf{Weryfikacja ramek:} ramka \texttt{S} jest akceptowana tylko dla istniejącego kanału i skończonej wartości kąta, a ramka \texttt{Z} wyłącznie dla poprawnego numeru nogi i stanu, bez dodatkowych znaków. Bufor wejściowy ma 32 znaki; jego przepełnienie powoduje odrzucenie całej ramki, aż do najbliższego znaku nowej linii.
     \item \textbf{Zasilanie nóg:} po uruchomieniu przekaźniki wszystkich nóg są odcięte, a zasilanie załączane jest dopiero ramką \texttt{Z} wysłaną przez Raspberry Pi. Pozwala to uniknąć nagłego skoku do pozycji po załączeniu robota.
 \end{itemize}
 
-Limity kątowe przegubów są sprawdzane po stronie Raspberry Pi. Przed wysłaniem do Pico każda zadana pozycja nogi jest weryfikowana pod kątem zakresów serwomechanizmów wyznaczonych pomiarowo dla każdej nogi, dopuszczalnego wychylenia barku oraz położenia stopy względem obszaru roboczego nogi wynikającego z jej modelu geometrycznego. Dla całego robota sprawdzany jest dodatkowo margines stabilności statycznej. Ruch, w którym którykolwiek z kroków nie spełnia tych warunków, nie jest wykonywany.
+Limity kątowe przegubów są sprawdzane po stronie Raspberry Pi. Przed wysłaniem do Pico każda zadana pozycja nogi jest weryfikowana pod kątem zakresów serwomechanizmów wyznaczonych pomiarowo dla każdej nogi, dopuszczalnego wychylenia biodra oraz położenia stopy względem obszaru roboczego nogi wynikającego z jej modelu geometrycznego. Dla całego robota sprawdzany jest dodatkowo margines stabilności statycznej. Ruch, w którym którykolwiek z kroków nie spełnia tych warunków, nie jest wykonywany.
 
 \subsection{Czujniki}
 \label{subsec:czujniki}
@@ -114,7 +114,7 @@ Limity kątowe przegubów są sprawdzane po stronie Raspberry Pi. Przed wysłani
 
 Do pomiaru orientacji korpusu (kąty przechyłu \textit{roll} i pochylenia \textit{pitch}) wykorzystano układ inercyjny BMI160, który komunikuje się z Raspberry Pi poprzez magistralę szeregową I$^2$C. Kąta odchylenia (\textit{yaw}) nie mierzono, ponieważ nie jest potrzebny do poziomowania korpusu robota. Przyjęto, że dodatni \textit{roll} oznacza uniesioną lewą stronę korpusu, a dodatni \textit{pitch} oznacza nos skierowany w dół.
 
-Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu 200 próbek z żyroskopu w spoczynku robota (ok. 1~s), aby ustalić offset położenia zerowego wynikający z niedokładności montażu czujnika. Kąty początkowe wyznaczane są wyłącznie z akcelerometru, a następnie uzyskuje się je poprzez syntezę danych z żyroskopu i akcelerometru w postaci filtru komplementarnego, opisanego zależnością:
+Po uruchomieniu robota wykonywana jest procedura kalibracji, polegająca na uśrednieniu 200 próbek z żyroskopu w spoczynku robota (ok.~1~s), aby ustalić offset położenia zerowego wynikający z niedokładności montażu czujnika. Kąty początkowe wyznaczane są wyłącznie z akcelerometru, a następnie uzyskuje się je poprzez syntezę danych z żyroskopu i akcelerometru w postaci filtra komplementarnego, opisanego zależnością:
 \begin{equation}
   \xi_k = \alpha_{\mathrm{f}} \left( \xi_{k-1} + \omega_k \Delta t \right) + (1 - \alpha_{\mathrm{f}})\,\xi_{\text{acc},k},
   \label{eq:filtr_komplementarny}
@@ -127,7 +127,7 @@ gdzie $\xi_k$ oznacza estymowany kąt w kroku $k$, $\omega_k$ jest zmierzoną pr
 \end{equation}
 gdzie $\Phi_{\text{acc}}$ jest kątem przechyłu, a $\Theta_{\text{acc}}$ kątem pochylenia.
 
-W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, a niewielki udział akcelerometru ($1-\alpha_{\mathrm{f}} = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Przy okresie próbkowania ok.\ 50~ms stała czasowa korekty wynosi ok. 2,5~s. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
+W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla tej wartości w krótkim horyzoncie czasowym estymacja opiera się głównie na całkowaniu wskazań żyroskopu, co skutecznie tłumi wysokoczęstotliwościowe drgania i szumy akcelerometru powstające podczas stawiania stóp, a niewielki udział akcelerometru ($1-\alpha_{\mathrm{f}} = 0{,}02$) na bieżąco koryguje długoterminowy dryft żyroskopu. Przy okresie próbkowania ok.\ 50~ms stała czasowa korekty wynosi ok.~2,5~s. Schemat blokowy działania filtra przedstawiono na rysunku~\ref{fig:filtr_imu}.
 
 \begin{figure}[htbp]
   \centering
@@ -167,7 +167,7 @@ W układzie przyjęto współczynnik wagowy $\alpha_{\mathrm{f}} = 0{,}98$. Dla 
   \draw[thick] (odg) |- (z.east);
   \draw[sygn] (z.west) -| (s1);
   \end{tikzpicture}
-  \caption{Schemat blokowy filtru komplementarnego estymującego kąty przechyłu i pochylenia z prędkości kątowych żyroskopu i wektora przyspieszenia z akcelerometru.}
+  \caption{Schemat blokowy filtra komplementarnego estymującego kąty przechyłu i pochylenia z prędkości kątowych żyroskopu i wektora przyspieszenia z akcelerometru.}
   \label{fig:filtr_imu}
 \end{figure}
 
@@ -186,8 +186,8 @@ Pico odczytuje enkodery po otrzymaniu polecenia z Raspberry Pi. Po otrzymaniu ra
 
 Kinematykę odwrotną nogi zaimplementowano zgodnie z modelem z podrozdziału~\ref{sec:kinematyka_odwrotna}, z następującymi różnicami:
 \begin{itemize}
-  \item zadawane jest położenie środka kuli stopy $S$, który jest przesunięty względem przegubu łydek $P$ o stały wektor o długości $d_S$ (tabela~\ref{tab:wymiary_nogi}), obracający się razem z łydką,
-  \item kąty ud $\sigma_i$ liczone są względem pozycji domowej serwomechanizmu, a nie osi $x$ jak kąty $\alpha_i$ w modelu,
+  \item zadawane jest położenie środka kuli stopy $S$, który jest przesunięty względem przegubu łydek $P$ o stały wektor o długości $d_S$ (tab.~\ref{tab:wymiary_nogi}), obracający się razem z łydką,
+  \item kąty ud $\sigma_i$ liczone są względem pozycji domowej serwomechanizmu, a nie osi $x$ jak kąty $\alpha_i$ w modelu.
 \end{itemize}
 
 \subsection{Kalibracja i wyznaczanie rzeczywistego obszaru roboczego}
@@ -205,9 +205,9 @@ Wyznaczone granice i pozy stania zapisano w pliku konfiguracyjnym, stanowiącym 
 \section{Symulacja w środowisku Webots}
 \label{sec:symulacja}
 
-Przed wzbudowaniem fizycznej konstrukcji opracowano model symulacyjny czworonoga w środowisku Webots. Umożliwiło to na napisanie i testowanie algorytmu sterującego jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
+Przed zbudowaniem fizycznej konstrukcji opracowano model symulacyjny czworonoga w środowisku Webots. Umożliwiło to napisanie i testowanie algorytmu sterującego jeszcze przed fizycznym uruchomieniem kompletnej konstrukcji.
 
-Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej oraz poprawności sekwencji chodu statycznego bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie, w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach napędów i wydrukach 3D, a także ograniczeń prądowych. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację poprawności algorytmu a nie całej konstrukcji. Model czworonoga przedstawiono na rysunku ~\ref{fig:webots_1}.
+Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrotnej oraz poprawności sekwencji chodu statycznego bez ryzyka mechanicznego uszkodzenia serwomechanizmów. Jednocześnie środowisko symulacyjne nie odwzorowywało w pełni zjawisk występujących w rzeczywistym prototypie, w szczególności nieliniowego tarcia stóp o podłoże, luzów w przekładniach napędów i wydrukach 3D, a także ograniczeń prądowych. Z tego względu pozytywny wynik symulacji traktowano wyłącznie jako weryfikację poprawności algorytmu, a nie całej konstrukcji. Model czworonoga przedstawiono na rysunku~\ref{fig:webots_1}.
 
 \begin{figure}[htbp]
   \centering
@@ -223,7 +223,7 @@ Symulacja umożliwiła weryfikację poprawności implementacji kinematyki odwrot
     \caption{Widok z góry}
     \label{fig:webots_1b}
   \end{subfigure}
-  \caption{Model robota w~środowisku symulacyjnym Webots}
+  \caption{Model robota w~środowisku symulacyjnym Webots.}
   \label{fig:webots_1}
 \end{figure}
 
@@ -300,7 +300,7 @@ Rozwinięciem ruchu krokowego jest chód ciągły, w którym korpus jest stale w
 \section{Integracja modułu manipulatora}
 \label{sec:manipulator_sw}
 
-Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny mikrokontroler ESP32. Wykonuje on komendy otrzymywane od Raspberry Pi i nie realizuje samodzielnie żadnej logiki ruchu, poza doprowadzaniem przegubów do zadanego kąta. Moduł ESP32 podłączony jest przewodem do koncentratora USB Raspberry Pi i jest widoczny w systemie jako port szeregowy. Komendy mają postać krótkich ramek tekstowych, w tym samym stylu co ramki wysyłane do Pico (tabela~\ref{tab:protokol_manipulatora}). Przed wysłaniem Raspberry Pi ogranicza zadany kąt przegubu do zakresu $\pm 45^\circ$ od położenia środkowego, w~którym pierwszy człon ramienia jest skierowany pionowo w~dół, a~drugi człon ustawiony równolegle do kadłuba robota. Jeżeli portu nie ma przy uruchomieniu albo moduł zostanie odłączony w trakcie pracy, program robota działa dalej bez manipulatora i co 2~s ponawia próbę otwarcia portu, więc moduł można podłączyć bez konieczności ponownego uruchomienia programu.
+Manipulator jest niezależnym modułem, a jego serwomechanizmami steruje osobny mikrokontroler ESP32. Wykonuje on komendy otrzymywane od Raspberry Pi i nie realizuje samodzielnie żadnej logiki ruchu, poza doprowadzaniem przegubów do zadanego kąta. Moduł ESP32 podłączony jest przewodem do koncentratora USB Raspberry Pi i jest widoczny w systemie jako port szeregowy. Komendy mają postać krótkich ramek tekstowych, w tym samym stylu co ramki wysyłane do Pico (tab.~\ref{tab:protokol_manipulatora}). Przed wysłaniem Raspberry Pi ogranicza zadany kąt przegubu do zakresu $\pm 45^\circ$ od położenia środkowego, w~którym pierwszy człon ramienia jest skierowany pionowo w~dół, a~drugi człon ustawiony równolegle do kadłuba robota. Jeżeli portu nie ma przy uruchomieniu albo moduł zostanie odłączony w trakcie pracy, program robota działa dalej bez manipulatora i co 2~s ponawia próbę otwarcia portu, więc moduł można podłączyć bez konieczności ponownego uruchomienia programu.
 
 \begin{table}[htbp]
   \centering
@@ -325,7 +325,7 @@ Do zdalnego sterowania robotem wykorzystano platformę Blynk. Operator obsługuj
 
 Aplikacja ma trzy tryby pracy:
 \begin{itemize}
-    \item \textbf{Test} - ręczne sterowanie serwami jednej wybranej nogi.
+    \item \textbf{Test} - ręczne sterowanie serwomechanizmami jednej wybranej nogi.
     \item \textbf{Manual} - chód sterowany przyciskami kierunku.
     \item \textbf{Automatic} - tryb do pracy autonomicznej zintegrowany z systemem wizyjnym.
 \end{itemize}

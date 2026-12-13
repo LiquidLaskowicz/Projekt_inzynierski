@@ -1,6 +1,6 @@
 \chapter[Przeprowadzone testy i wyniki pracy (D.~Łaskowski)]{Przeprowadzone testy i wyniki pracy}
 \label{chap:testy}
-W tym rozdziale przedstawiono wyniki badań i~testów przeprowadzonych na czworonogu czworonożnym oraz analizę danych zarejestrowanych podczas tych testów przez czujniki robota.
+W tym rozdziale przedstawiono wyniki badań i~testów przeprowadzonych na zbudowanym robocie czworonożnym oraz analizę danych zarejestrowanych podczas tych testów przez czujniki robota.
 
 %% ------------------------------------------------------------
 \section{Badania dokładności pozycjonowania}
@@ -10,7 +10,7 @@ W tym rozdziale przedstawiono wyniki badań i~testów przeprowadzonych na czworo
 \label{subsec:blad_serwa}
 Zastosowane serwomechanizmy mają wewnętrzną pętlę sprzężenia zwrotnego. Położenie wałka mierzone jest w samym serwomechanizmie, a jego sterownik ustawia go zgodnie z szerokością impulsu PWM. Aby sprawdzić, czy to wystarcza, zbadano dokładność i powtarzalność pozycjonowania przy użyciu enkoderów magnetycznych AS5600, których magnesy osadzono na osiach obrotu serwomechanizmów.
 
-Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $A$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+A/2$, $+A$, $+A/2$, $0$, $-A/2$, $-A$, $-A/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wyniki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
+Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej swobodnie, bez obciążenia. Serwomechanizm wychylano wokół pozycji bazowej o kąt $\Delta$ ($15^\circ$ dla biodra, od $10^\circ$ do $25^\circ$ dla ud), dojeżdżając kolejno do punktów $0$, $+\Delta/2$, $+\Delta$, $+\Delta/2$, $0$, $-\Delta/2$, $-\Delta$, $-\Delta/2$, $0$. Przebieg powtórzono czterokrotnie dla prędkości 5, 10, 20 i $30^\circ/\mathrm{s}$, co daje 144 położenia dla każdego przegubu. Uśrednione wyniki zestawiono w tabeli~\ref{tab:dokladnosc_serw}.
 
 \begin{table}[htbp]
   \centering
@@ -38,11 +38,11 @@ Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomec
 \subsection{Położenie stopy}
 \label{subsec:blad_stopy}
 
-Wspomniane w rozdziale dotyczącym mechaniki luzy ograniczały precyzję pozycjonowania robota. Z powodu niedokładności wydruków 3D oraz luzów łożysk ślizgowych różnica rzeczywistego położenia kątowego barku od położenia zadanego dochodziła do około $3{,}6^\circ$. Przy ramieniu biodro-stopa wynoszącym około $520\,\mathrm{mm}$ przekładało się to na przesunięcie stopy w bok dochodzące do około $32\,\mathrm{mm}$. Z tego powodu algorytm chodu dostrajano dalej w kierunku krótkich i powolnych kroków, które pozwalały częściowo skompensować ten błąd.
+Wspomniane w rozdziale~\ref{chap:projekt_mechaniczny} luzy ograniczały precyzję pozycjonowania robota. Z powodu niedokładności wydruków 3D oraz luzów łożysk ślizgowych różnica rzeczywistego położenia kątowego biodra od położenia zadanego dochodziła do około $3{,}6^\circ$. Przy ramieniu biodro-stopa wynoszącym około $520\,\mathrm{mm}$ przekładało się to na przesunięcie stopy w bok dochodzące do około $32\,\mathrm{mm}$. Z tego powodu algorytm chodu dostrajano dalej w kierunku krótkich i powolnych kroków, które pozwalały częściowo skompensować ten błąd.
 % PROPOZYCJA uzupełnienia (test „odcisków stóp”): nałożyć na stopy tusz/kredę,
 % wykonać N jednakowych kroków na arkuszu papieru i zmierzyć rozrzut środków
 % odcisków -- da to bezpośrednią weryfikację powyższego oszacowania pod obciążeniem.
-Wpływ luzów na położenie stopy w płaszczyźnie nogi (osie $x$ i $y$ modelu kinematyki, rozdz.~\ref{sec:kinematyka_odwrotna}) był znacznie mniejszy i nie przekraczał $3\,\mathrm{mm}$.
+Wpływ luzów na położenie stopy w płaszczyźnie nogi (osie $x$ i $y$ modelu kinematyki, podrozdz.~\ref{sec:kinematyka_odwrotna}) był znacznie mniejszy i nie przekraczał $3\,\mathrm{mm}$.
 
 %% ------------------------------------------------------------
 \section{Analiza stabilności}
@@ -62,7 +62,7 @@ W pierwszym podejściu na robota przeniesiono sekwencję chodu opracowaną w śr
   \label{rys:imu_przebiegi}
 \end{figure}
 
-Druga wersja również odwzorowywała sekwencje z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. W tej wersji robot przenosił pojedyncze nogi, ale bez korekt korpus przechylał się w kolejnych fazach coraz bardziej i ruch trzeba było przerywać. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luz i błędy położenia napędów (podrozdział~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka masy względem wielokąta podparcia.
+Druga wersja również odwzorowywała sekwencję z kontrolera Webots, jednak przed uniesieniem nogi skracano dodatkowo nogę leżącą po przekątnej, aby przenieść na nią ciężar. W tej wersji robot przenosił pojedyncze nogi, ale bez korekt korpus przechylał się w kolejnych fazach coraz bardziej i ruch trzeba było przerywać. W symulacji zadane położenia stóp są realizowane dokładnie, natomiast na robocie luzy i błędy położenia napędów (podrozdz.~\ref{subsec:blad_stopy}) przesuwały rzeczywiste położenie środka ciężkości względem wielokąta podparcia.
 
 \subsection{Ręczne dopasowywanie sekwencji}
 \label{subsec:reczne_dopasowanie}
@@ -93,13 +93,13 @@ Kąt pochylenia potrzebny do oderwania nogi wyznaczono doświadczalnie. Korpus p
   \label{rys:pochylenie_cog}
 \end{figure}
 
-Wyniki dla nóg przednich i tylnych były bardzo zbliżone, więc zdecydowano się przedstawić je na jednym wykresie. Z wykresów można wywnioskować, że środek ciężkości przesunięty jest odrobinę w tył robota, co spowodowane jest obecnością ramienia.
+Wyniki dla nóg przednich i tylnych były bardzo zbliżone, więc zdecydowano się przedstawić je na jednym wykresie. Z wykresu można wywnioskować, że środek ciężkości przesunięty jest odrobinę w tył robota, co spowodowane jest obecnością ramienia.
 Nogę udawało się unieść przy $\theta_u = 2{,}5$-$4{,}8^\circ$, a wcześniejsze przesunięcie korpusu zmniejszało potrzebne skrócenie nogi.
 
 W tym etapie robot był w stanie wykonać krok z balansowaniem korpusu, jednak wymagał jeszcze poprawek, które wprowadzono w kolejnym etapie. Część ruchów, których wymagał algorytm, przekraczała możliwości napędów. Zaobserwowano następujące ograniczenia:
 \begin{itemize}
   \item \textbf{moment napędów}: podniesienie robota z przechyłu większego niż około $9^\circ$ przekraczało możliwości serwomechanizmów. Nie ograniczało tego zasilanie, bo pobór prądu nie doszedł do limitu zasilacza laboratoryjnego ($10\,\mathrm{A}$), lecz zbyt mały moment napędów. Praca serwomechanizmów w takim położeniu była dla nich niebezpieczna i groziła ich uszkodzeniem. Dlatego wprowadzono ostrożne dochodzenie do zadanego kąta od dołu oraz natychmiastowy powrót do pozy stania, gdy pochylenie przekroczy cel o więcej niż $2{,}5^\circ$,
-  \item \textbf{nagrzewanie serwomechanizmów}: serwomechanizmy DS3240 bez problemu utrzymywały robota w pozie stania, ale przy dużej liczbie częstych, drobnych korekt silnie się nagrzewały, co ograniczało liczbę i częstotliwość poprawek wprowadzanych przez regulator a przez to jakość regulacji,
+  \item \textbf{nagrzewanie serwomechanizmów}: serwomechanizmy DS3240 bez problemu utrzymywały robota w pozie stania, ale przy dużej liczbie częstych, drobnych korekt silnie się nagrzewały, co ograniczało liczbę i częstotliwość poprawek wprowadzanych przez regulator, a przez to jakość regulacji,
   \item \textbf{luzy}: regulator nie mógł skorygować błędu mniejszego niż strefa martwa wynikająca z luzów, dlatego małe poprawki wykonywano z celowym przeregulowaniem.
 \end{itemize}
 

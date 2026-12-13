@@ -35,7 +35,7 @@
 Aby wyznaczyć trasę do celu, robot kroczący potrzebuje informacji
 o~swoim położeniu i~o~wolnej przestrzeni w~otoczeniu. W~opracowanym
 systemie wizyjnym źródłem tych informacji są pomiary ze skanera
-laserowego LiDAR (\emph{Light Detection and Ranging}). Program
+laserowego LiDAR (ang. \textit{Light Detection and Ranging}). Program
 dopasowuje kolejne skany do tworzonej mapy 2D, dzięki czemu
 szacuje położenie i~orientację robota oraz uzupełnia mapę
 o~nowo zaobserwowane fragmenty otoczenia.
@@ -83,7 +83,7 @@ TurtleBot3.
 
 Zestaw D500 zastosowany w~projekcie robota zawiera skaner STL-19P
 wykonujący pomiary w~pełnym zakresie azymutu. Czujnik wykorzystuje metodę bezpośredniego pomiaru
-czasu przelotu impulsu świetlnego (\emph{direct Time of Flight},
+czasu przelotu impulsu świetlnego (ang. \textit{direct Time of Flight},
 dToF). Odległość od powierzchni odbijającej wynosi w~przybliżeniu
 \begin{equation}
   r = \frac{c\,\Delta t}{2},
@@ -116,8 +116,7 @@ z~Raspberry Pi~5 przez adapter USB--UART zestawu i~koncentrator USB.
 
 Sterownik symulacyjny napisano w~Pythonie z~użyciem interfejsu Webots.
 Model skanera LDS-01 udostępniał w~badanej konfiguracji tablicę 360
-odległości wyrażonych w~metrach
-\cite{cyberbotics-lidar,robotis-lds01}. Po odrzuceniu wartości
+odległości wyrażonych w~metrach~\cite{cyberbotics-lidar,robotis-lds01}. Po odrzuceniu wartości
 nieskończonych i~nieokreślonych odległość $r_i$ przeliczano na
 punkt $\boldsymbol{p}^{\mathrm{L}}_i$ w~układzie skanera za pomocą
 zależności
@@ -132,8 +131,7 @@ zależności
   \label{eq:lidar-polar}
 \end{equation}
 Zależność kąta od indeksu dotyczy skanera w~symulacji.
-W~próbie z~D500 ramki UART odbierano przez adapter USB--UART
-\cite{ldrobot-stl19p,waveshare-d500}. Program sprawdzał sumę kontrolną
+W~próbie z~D500 ramki UART odbierano przez adapter USB--UART~\cite{ldrobot-stl19p,waveshare-d500}. Program sprawdzał sumę kontrolną
 CRC-8 ramki, a~kąty pomiarów wyznaczał przez interpolację pomiędzy
 kątem początkowym i~końcowym ramki. Przejście kąta przez zero
 wyznaczało granicę pełnego obrotu. Kąty podane przez skaner rosną
@@ -160,14 +158,14 @@ Wektor $\boldsymbol{t}_{\mathrm{BL}}$ określa położenie skanera
 w~układzie korpusu $\mathrm{B}$, a~$\vartheta_{\mathrm{BL}}$ jego obrót.
 W~sterowniku Webots osie skanera i~korpusu pokrywały się kierunkowo,
 a~przesunięcie przyjęto jako $\boldsymbol{t}_{\mathrm{BL}} =
-(-0{,}03~\mathrm{m},\,0)^\mathsf{T}$.
+(-0{,}03~\mathrm{m};\,0)^\mathsf{T}$.
 % środka skanowania względem początku
 % układu korpusu i kąt od osi przodu korpusu do kierunku zerowego skanera.
 % Przy przyjętej konwencji +x oznacza przód, +y lewą stronę, a dodatni kąt
 % oznacza obrót przeciwnie do ruchu wskazówek zegara widziany z góry.
 W~robocie kroczącym przesunięcie środka skanowania względem
 układu korpusu wynosi
-$\boldsymbol{t}_{\mathrm{BL}}=(0{,}225~\mathrm{m},\,0{,}14~\mathrm{m})^\mathsf{T}$,
+$\boldsymbol{t}_{\mathrm{BL}}=(0{,}225~\mathrm{m};\,0{,}14~\mathrm{m})^\mathsf{T}$,
 a~kąt montażu $\vartheta_{\mathrm{BL}}= -90^\circ$.
 
 Moduł lokalizacji i~mapowania uzyskuje pozę robota ze skanów
@@ -195,12 +193,10 @@ położeniu. Współrzędne punktów w~obu skanach podano względem czujnika.
 \section{Lokalizacja robota i aktualizacja mapy}
 \label{sec:lidar-mapa}
 
-SLAM (\emph{Simultaneous Localization and Mapping}) polega na
-jednoczesnym szacowaniu położenia robota i~budowaniu mapy otoczenia
-\cite{durrant-whyte-bailey-2006}. W~projekcie mapę aktualizuje się
+SLAM (ang. \textit{Simultaneous Localization and Mapping}) polega na
+jednoczesnym szacowaniu położenia robota i~budowaniu mapy otoczenia~\cite{durrant-whyte-bailey-2006}. W~projekcie mapę aktualizuje się
 przyrostowo. Bieżące położenie wyznacza się poprzez dopasowanie skanu
-do mapy dla dyskretnych hipotez pozycji i~orientacji
-\cite{olson-2009}.
+do mapy dla dyskretnych hipotez pozycji i~orientacji~\cite{olson-2009}.
 
 
 \subsection{Reprezentacja otoczenia}
@@ -283,8 +279,8 @@ pełnej pozy, sprawdza się zakres $360^\circ$ z~krokiem $2^\circ$,
 a~okolice trzech najlepiej ocenionych, rozdzielonych kątowo hipotez
 doprecyzowuje się z~krokiem $0{,}5^\circ$.
 
-Akceptacja pozycji wymaga zgodności co najmniej $60\,\%$,
-przewagi co najmniej jednego punktu procentowego nad najlepszą
+Akceptacja pozycji wymaga zgodności co najmniej $60\,\%$
+oraz przewagi co najmniej jednego punktu procentowego nad najlepszą
 hipotezą o~innej pozycji. W~zakresach $\pm3^\circ$ i~$\pm30^\circ$
 poprawka kąta musi też leżeć dalej niż $1^\circ$ od granicy zakresu.
 Korekta orientacji wymaga tej
@@ -346,8 +342,7 @@ przebiegał w~całości przez komórki dopuszczone do ruchu.
 Gdy wyznaczenie trasy do celu było niemożliwe z~powodu braku
 obserwacji, sterownik szukał osiągalnej wolnej komórki sąsiadującej
 z~obszarem nieznanym. Jest to wariant eksploracji z~wykorzystaniem
-granicy między obszarem wolnym i~nieznanym (\emph{frontier})
-\cite{yamauchi-1997}. Kandydatów oceniano na podstawie ich odległości
+granicy między obszarem wolnym i~nieznanym (ang. \textit{frontier})~\cite{yamauchi-1997}. Kandydatów oceniano na podstawie ich odległości
 od celu i~liczby kroków potrzebnych do dojazdu. Z~wybranego punktu
 obserwacji wykonywano kolejny skan i~ponawiano próbę wyznaczenia
 trasy do celu.
@@ -467,7 +462,7 @@ bezpośrednio do celu (rys.~\ref{fig:lidar-eksploracja}).
   \label{fig:lidar-eksploracja}
 \end{lidarBlok}
 
-\subsection*{Podsumowanie prób}
+\subsection{Podsumowanie prób}
 
   W~obu próbach nawigacyjnych robot zatrzymał się około
   $8~\mathrm{cm}$ od celu według pozy referencyjnej Webots.
@@ -491,19 +486,18 @@ bezpośrednio do celu (rys.~\ref{fig:lidar-eksploracja}).
   \caption{Błędy lokalizacji względem pozy referencyjnej modelu w~Webots.}
   \label{tab:lidar-lokalizacja}
   \begin{tabular}{@{}clrrrr@{}}
-    \hline
-    \noalign{\vskip 2pt}
+    \toprule
     Próba & Przebieg &
       \shortstack{Liczba\\skanów} &
       \shortstack{Liczba\\odrzuceń} &
       \shortstack{RMSE położenia\\{[cm]}} &
       \shortstack{RMSE orientacji\\{[$^\circ$]}} \\
-    \hline
+    \midrule
     1 & Jazda prosta & 13 & 0 & $1{,}42$ & $0{,}55$ \\
       & Obrót w~miejscu & 11 & 0 & $0{,}66$ & $0{,}61$ \\
     2 & Objazd przeszkody & 151 & 5 & $3{,}47$ & $0{,}93$ \\
     3 & Dojazd z~eksploracją & 188 & 37 & $3{,}48$ & $0{,}99$ \\
-    \hline
+    \bottomrule
   \end{tabular}
 \end{lidarBlok}
 

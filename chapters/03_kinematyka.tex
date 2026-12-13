@@ -121,7 +121,7 @@ Przykład takiego rzutowania przedstawiono na rysunku~\ref{rys:wielokat_podparci
     \end{scope}
 
   \end{tikzpicture}
-  \caption{Wielokąt podparcia oraz rzut środka ciężkości na płaszczyznę podparcia: (a)~rzutowanie pionowe w przestrzeni, (b)~interpretacja geometryczna wzdłużnego i wielokierunkowego marginesu stabilności. Opracowano na podstawie~\cite{mcghee1968}.}
+  \caption{Wielokąt podparcia oraz rzut środka ciężkości na płaszczyznę podparcia: (a)~rzutowanie pionowe w przestrzeni, (b)~interpretacja geometryczna wzdłużnego i wielokierunkowego marginesu stabilności. Opracowanie własne na podstawie~\cite{mcghee1968}.}
   \label{rys:wielokat_podparcia}
 \end{figure}
 
@@ -139,7 +139,7 @@ Rzeczywisty margines jest iloczynem wartości bezwymiarowej z tabeli oraz długo
 \subsection{Chody czworonożne}
 \label{subsec:chody_czworonozne}
 
-Dla robota czworonożnego istnieje dokładnie 5040 teoretycznie możliwych chodów nieosobliwych, czyli takich, w których żadne dwie nogi nie są odrywane ani stawiane w tym samym momencie~\cite{mcghee1968}. Spośród tych chodów jedynie 6 można zakwalifikować jako chód pełzający (ang. \textit{creeping gait}), w którym co najmniej 3 z 4 nóg stoją jednocześnie na podłożu~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 5 i Tw. 3]
+Dla robota czworonożnego istnieje dokładnie 5040 teoretycznie możliwych chodów nieosobliwych, czyli takich, w których żadne dwie nogi nie są odrywane ani stawiane w tym samym momencie~\cite{mcghee1968}. Spośród tych chodów jedynie sześć można zakwalifikować jako chód pełzający (ang. \textit{creeping gait}), w którym co najmniej trzy z czterech nóg stoją jednocześnie na podłożu~\cite{mcghee1968}. % [McGhee i Frank 1968, Def. 5 i Tw. 3]
 Przyjmuje się, że omawiane chody są regularne, więc wszystkie nogi mają taki sam współczynnik wypełnienia cyklu $\beta$~\cite{mcghee1968}. W przedziale $\frac{3}{4}<\beta<1$ chodem optymalnym -- czyli zapewniającym największy wzdłużny margines stabilności spośród wszystkich chodów regularnych -- jest chód pełzający 1423~\cite{mcghee1968}. % [McGhee i Frank 1968, Tw. 7]
 Jego bezwymiarowy margines wzdłużny wynosi $\beta-\frac{3}{4}$, a więc chód ten jest stabilny dla każdego współczynnika wypełnienia z przedziału $\frac{3}{4}<\beta<1$~\cite{mcghee1968}. % [McGhee i Frank 1968, Tab. I]
 Istnieją jeszcze dwa chody pełzające: 1342 oraz 1243, które są stabilne dla $\frac{5}{6}<\beta<1$, jednak zapewniają mniejszy zapas stabilności, a wymóg wyższego współczynnika $\beta$ pozostawia krótszy czas na fazę przenoszenia nogi w powietrzu, co wymusza większą prędkość ruchu kończyn. Pozostałe trzy chody przedstawione na rysunku~\ref{rys:chody_pelzajace} (1234, 1324 oraz 1432) mają wzdłużny margines stabilności równy $\beta-1$, więc są niestabilne dla każdego $\beta<1$~\cite{mcghee1968}. % [McGhee i Frank 1968, Tab. I]
@@ -258,14 +258,14 @@ Istnieją jeszcze dwa chody pełzające: 1342 oraz 1243, które są stabilne dla
     \end{scope}
 
   \end{tikzpicture}
-  \caption{Sześć nieosobliwych chodów pełzających czworonoga wraz z oznaczeniem kończyn i wyróżnioną sekwencją \textit{Crawl} -- 1423. Opracowano na podstawie~\cite{mcghee1968}.}
+  \caption{Sześć nieosobliwych chodów pełzających czworonoga wraz z oznaczeniem kończyn i wyróżnioną sekwencją \textit{Crawl} -- 1423. Opracowanie własne na podstawie~\cite{mcghee1968}.}
   \label{rys:chody_pelzajace}
 \end{figure}
 
 % --- Tabela z Tab. I (McGhee i Frank) ---
 \begin{table}[htbp]
   \centering
-  \caption{Porównanie właściwości stabilności czworonożnych chodów pełzających. Opracowano na podstawie~\cite{mcghee1968}.}
+  \caption{Porównanie właściwości stabilności czworonożnych chodów pełzających. Opracowanie własne na podstawie~\cite{mcghee1968}.}
   \label{tab:marginesy_stabilnosci}
   \begin{tabular}{@{}lcc@{}}
     \toprule
@@ -281,11 +281,11 @@ Istnieją jeszcze dwa chody pełzające: 1342 oraz 1243, które są stabilne dla
 \subsection{Wnioski dla projektowanego robota}
 \label{subsec:wnioski_stabilnosc}
 
-Projektowany robot posiada 4~kończyny oraz realizuje chód pełzający 1423
+Projektowany robot ma cztery kończyny oraz realizuje chód pełzający 1423
 przy współczynniku wypełnienia $\beta=0{,}84$. Przy $\beta=0{,}84$ warunek
 $\beta > \frac{3}{4}$ jest spełniony, a teoretyczny wzdłużny margines
 stabilności w~idealnym modelu wynosi maksymalnie
-$\left(\beta - \frac{3}{4}\right)\lambda = 0{,}09\lambda$, czyli 9\%
+$\left(\beta - \frac{3}{4}\right)\lambda = 0{,}09\lambda$, czyli 9\,\%
 przemieszczenia korpusu w~jednym cyklu. Wartość ta jest osiągana przy
 optymalnym przesunięciu faz nóg oraz pozycjach stawiania stóp wyznaczonych
 w~\cite{mcghee1968}.
@@ -311,7 +311,7 @@ w~\cite{mcghee1968}.
     \node[right=4pt of N1, align=left, font=\small] {Przód\\lewy};
 
     \node[legnode] (N4) at (-2.2, -1.2) {4};
-    \node[left=4pt of N4, align=right, font=\small] {Tył\\Prawy};
+    \node[left=4pt of N4, align=right, font=\small] {Tył\\prawy};
 
     \node[legnode] (N2) at (2.2, -1.2) {2};
     \node[right=4pt of N2, align=left, font=\small] {Przód\\prawy};

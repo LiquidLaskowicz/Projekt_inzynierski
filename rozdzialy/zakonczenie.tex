@@ -15,11 +15,11 @@ Gabaryty robota i~długość nóg dobrano z~myślą o~docelowym pokonywaniu scho
 
 Korekcja ustawienia korpusu na podstawie pomiarów z~IMU oraz ręczne dostrojenie sekwencji poprawiły stabilność chodu. Trudności z~przenoszeniem ciężaru zaobserwowane w~próbach wskazały, że pokonywanie schodów było zbyt ambitnym wymaganiem dla pierwszego prototypu. Dlatego dalsze prace należy rozpocząć od uzyskania powtarzalnego chodu po płaskim podłożu, a~następnie przejść do prób pokonywania coraz trudniejszych przeszkód.
 
-Aby odciążyć Raspberry Pi~5, sterowanie napędami powierzono mikrokontrolerom. Rozdzielenie układów sterowania i~zasilania między kilka niewielkich płytek zwiększyło liczbę połączeń, co utrudniało montaż elektroniki i~prowadzenie przewodów w~kadłubie. Rozmieszczenie tych elementów również komplikowało oszacowanie położenia środka masy robota.
+Aby odciążyć Raspberry Pi~5, sterowanie napędami powierzono mikrokontrolerom. Rozdzielenie układów sterowania i~zasilania między kilka niewielkich płytek zwiększyło liczbę połączeń, co utrudniało montaż elektroniki i~prowadzenie przewodów w~kadłubie. Rozmieszczenie tych elementów również komplikowało oszacowanie położenia środka ciężkości robota.
 
 \section{Kierunki dalszego rozwoju}
 
-Przeprojektowanie nóg ograniczy luzy w~przegubach, zwłaszcza w~biodrach, oraz poprawi współosiowość magnesów względem enkoderów. Skrócenie nóg obniży kadłub i~środek masy robota. Zmiana geometrii nóg pozwoli na wydłużenie kroku przy mniejszych wychyleniach przegubów i~mniejszych momentach obciążających serwomechanizmy.
+Przeprojektowanie nóg ograniczy luzy w~przegubach, zwłaszcza w~biodrach, oraz poprawi współosiowość magnesów względem enkoderów. Skrócenie nóg obniży kadłub i~środek ciężkości robota. Zmiana geometrii nóg pozwoli na wydłużenie kroku przy mniejszych wychyleniach przegubów i~mniejszych momentach obciążających serwomechanizmy.
 
 Dodanie możliwości pomiaru prądu i~temperatury serwomechanizmów pozwoli określić, które napędy są najbardziej obciążone w~poszczególnych fazach chodu, oraz wcześnie wykryć ich nadmierne nagrzewanie się. Wyniki pomiarów posłużą do doboru parametrów chodu ograniczających obciążenie napędów przy zachowaniu stabilności robota.
 

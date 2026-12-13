@@ -1,16 +1,16 @@
-\chapter{Kinematyka i stabilność nogi i chodu}
+\chapter{Kinematyka nogi i stabilność chodu}
 \section[Kinematyka odwrotna nogi (T.~Królikowski)]{Kinematyka odwrotna nogi}
 \label{sec:kinematyka_odwrotna}
 Sterowanie ruchem robota kroczącego wymaga przeliczenia zadanej trajektorii stopy na położenia kątowe napędów. Model kinematyczny opisuje te zależności na podstawie geometrii członów i sposobu ich połączenia. 
 
-Kinematyka prosta (ang. \textit{forward kinematics}) definiuje odwzorowanie z przestrzeni konfiguracyjnej robota (przestrzeni współrzędnych złączowych) do przestrzeni zadaniowej (kartezjańskiej), określając położenie stopy na podstawie aktualnych kątów obrotu napędów \cite{craig1993}. Z punktu widzenia sterowania ruchem kluczowe jest jednak zadanie odwrotne. 
+Kinematyka prosta (ang. \textit{forward kinematics}) definiuje odwzorowanie z przestrzeni konfiguracyjnej robota (przestrzeni współrzędnych złączowych) do przestrzeni zadaniowej (kartezjańskiej), określając położenie stopy na podstawie aktualnych kątów obrotu napędów~\cite{craig1993}. Z punktu widzenia sterowania ruchem kluczowe jest jednak zadanie odwrotne. 
 
-Kinematyka odwrotna (ang. \textit{inverse kinematics}) pozwala wyznaczyć wektor współrzędnych złączowych, realizujący zadaną trajektorię stopy w przestrzeni operacyjnej. Ze względu na zastosowanie mechanizmu o zamkniętym łańcuchu kinematycznym (struktura równoległa), rozwiązanie tego zadania wymaga dodatkowo spełnienia nieliniowych równań więzów  \cite{tchon2000}.
+Kinematyka odwrotna (ang. \textit{inverse kinematics}) pozwala wyznaczyć wektor współrzędnych złączowych realizujący zadaną trajektorię stopy w przestrzeni zadaniowej. Ze względu na zastosowanie mechanizmu o zamkniętym łańcuchu kinematycznym (struktura równoległa), rozwiązanie tego zadania wymaga dodatkowo spełnienia nieliniowych równań więzów~\cite{tchon2000}.
 
 \subsection{Założenia modelu i układy współrzędnych}
 Nogę opisano jako płaski mechanizm pięcioczłonowy napędzany przez dwa serwomechanizmy oraz obracany w przestrzeni przez trzeci napęd w stawie biodrowym. Założono, że wszystkie człony są idealnie sztywne, a przeguby bezluzowe. Rozwiązanie kinematyki odwrotnej rozdzielono na wyznaczenie obrotu płaszczyzny nogi i rozwiązanie zadania płaskiego w jej lokalnym układzie współrzędnych.
 
-Początek globalnego układu odniesienia $HXYZ$ umieszczono na osi  napędu biodrowego, a oś $X$ skierowano wzdłuż tej osi. Oś $Y$ jest skierowana w dół. Oś $Z$ dopełnia układ $HXYZ$ do układu prawoskrętnego. Położenie stopy w tym układzie oznaczono przez $P=(X,Y,Z)$. Lokalny układ $Oxy$ obraca się wraz z nogą; jego początek znajduje się w połowie rozstawu osi dwóch napędów. Oś $x$ jest równoległa do $X$, natomiast oś $y$ jest skierowana od podstawy w stronę dolnej części nogi.
+Początek globalnego układu odniesienia $HXYZ$ umieszczono na osi  napędu biodrowego, a oś $X$ skierowano wzdłuż tej osi. Oś $Y$ jest skierowana w dół. Oś $Z$ dopełnia układ $HXYZ$ do układu prawoskrętnego. Położenie stopy w tym układzie oznaczono przez $P=(X,Y,Z)$. Lokalny układ $Oxy$ obraca się wraz z nogą; jego początek znajduje się w połowie rozstawu osi dwóch napędów. Oś $x$ jest równoległa do $X$, natomiast oś $y$ jest skierowana od podstawy w stronę dolnej części nogi (rys.~\ref{fig:spatial}).
 
 W położeniu zerowym  napędu biodrowego osie $y$ i $Y$ są zgodne, a położenie początku lokalnego układu wynosi $O_0=(0,D,-E)$. Parametry $D$ i $E$ opisują przesunięcia wynikające z mocowania mechanizmu. Kąt $\gamma$ jest dodatni przy obrocie od dodatniej osi $Y$ w kierunku ujemnej osi $Z$. Zerowe kierunki ramion dwóch pozostałych napędów są skierowane poziomo na zewnątrz mechanizmu.
 
@@ -41,7 +41,7 @@ Kąty pomocnicze $\theta$ i $\delta$ wyznaczono zgodnie z rysunkiem~\ref{fig:yz}
  \theta=\atanTwo(-Z,Y),\qquad \delta=\atanTwo(E,s),\qquad
  \gamma=\theta-\delta.
 \end{equation}
-Funkcja $\atanTwo$ uwzględnia znaki obu argumentów, co pozwala na jednoznaczne określenie ćwiartki kąta i rozwiązuje typowy dla zadania kinematyki odwrotnej problem wielokrotnych rozwiązań trygonometrycznych \cite{craig1993}. Spośród wartości równoważnych $\gamma+2k\pi$, gdzie $k\in\mathbb{Z}$, należy wybrać wartość należącą do dopuszczalnego zakresu napędu i zachowującą ciągłość zadawanej trajektorii.
+Funkcja $\atanTwo$ uwzględnia znaki obu argumentów, co pozwala na jednoznaczne określenie ćwiartki kąta i rozwiązuje typowy dla zadania kinematyki odwrotnej problem wielokrotnych rozwiązań trygonometrycznych~\cite{craig1993}. Spośród wartości równoważnych $\gamma+2k\pi$, gdzie $k\in\mathbb{Z}$, należy wybrać wartość należącą do dopuszczalnego zakresu napędu i zachowującą ciągłość zadawanej trajektorii.
 
 \begin{figure}[htbp]
   \centering
@@ -53,7 +53,7 @@ Funkcja $\atanTwo$ uwzględnia znaki obu argumentów, co pozwala na jednoznaczne
 Warunek $y>0$, przy $D\geq0$, wymaga $Y^2+Z^2>D^2+E^2$. Po jego sprawdzeniu współrzędne $(x,y)$ wykorzystuje się w rozwiązaniu zadania płaskiego opisanym w kolejnym podrozdziale.
 
 \subsection{Kinematyka odwrotna mechanizmu płaskiego}
-W lokalnym układzie osie napędów znajdują się w punktach $O_L=(-C/2,0)$ oraz $O_R=(C/2,0)$. Długość członów napędzanych oznaczono przez $A$, a dolnych przez $B$. Punkty $E_L$ i $E_R$ oznaczają przeguby kolanowe. Indeksy $L$ i $R$ odnoszą się odpowiednio do lewej i prawej strony mechanizmu.
+W lokalnym układzie osie napędów znajdują się w punktach $O_L=(-C/2,0)$ oraz $O_R=(C/2,0)$. Długość członów napędzanych oznaczono przez $A$, a dolnych przez $B$. Punkty $E_L$ i $E_R$ oznaczają przeguby kolanowe (rys.~\ref{fig:schemat}). Indeksy $L$ i $R$ odnoszą się odpowiednio do lewej i prawej strony mechanizmu.
 
 \begin{figure}[htbp]
   \centering
@@ -106,7 +106,7 @@ Dla przyjętej orientacji osi $y$ wartość $h > 0$ oznacza położenie stopy po
 
 Warunek $h>h_{\min}$ wybiera konfiguracje, w których stopa znajduje się po dolnej stronie prostej kolan w odległości większej od przyjętego progu. Dla równych członów dolnych zachodzi $h^2=B^2-d^2/4$. Ponieważ $d\leq C+2A$, dla wymiarów z tabeli~\ref{tab:parametry} otrzymuje się $|h|\geq\sqrt{B^2-(C/2+A)^2}\approx 163\mm$. Na dolnej gałęzi rozwiązania próg $25\mm$ jest więc spełniony już z geometrii. W implementacji odrzuca się także przypadki, w których kierunek ,,poniżej'' jest nieokreślony.
 
-Położenie stopy sprawdzano dodatkowo pod kątem dopuszczalnego złożenia przegubów. Przez $\kappa_i=\angle O_iE_iP$ oznaczono kąt wewnętrzny w kolanie strony $i\in\{L,R\}$, a przez $\psi=\angle E_LPE_R$ kąt między członami dolnymi przy stopie. Z twierdzenia cosinusów dla trójkątów $O_iE_iP$ oraz $E_LPE_R$ otrzymano
+Położenie stopy sprawdzano dodatkowo pod kątem dopuszczalnego złożenia przegubów. Przez $\kappa_i=\angle O_iE_iP$ oznaczono kąt wewnętrzny w kolanie strony $i\in\{L,R\}$, a przez $\psi=\angle E_LPE_R$ kąt między członami dolnymi przy stopie. Z twierdzenia cosinusów dla trójkątów $O_iE_iP$ oraz $E_LPE_R$ otrzymano:
 \begin{equation}
  \kappa_i=\arccos\!\left(\frac{A^2+B^2-r_i^2}{2AB}\right),
  \qquad
@@ -176,7 +176,7 @@ Zakres kąta biodrowego przyjęto demonstracyjnie do symulacji przestrzennej. Ma
 Na podstawie powyższych rozważań algorytm wyznaczania kinematyki odwrotnej realizowany jest w następujących krokach:
 \begin{enumerate}
     \item Sprawdzenie warunku zasięgu przestrzennego (odległości od osi obrotu).
-    \item Wyznaczenie kąta napędu biodrowego $\gamma$ na podstawie rzutu na płaszczyznę $YZ$ (równanie \ref{eq:gamma}).
+    \item Wyznaczenie kąta napędu biodrowego $\gamma$ na podstawie rzutu na płaszczyznę $YZ$ (równanie~\eqref{eq:gamma}).
     \item Transformacja zadanych współrzędnych globalnych $(X,Y,Z)$ do lokalnego układu płaskiego $Oxy$.
     \item Wyznaczenie kątów $\alpha_L$ oraz $\alpha_R$ z wykorzystaniem twierdzenia cosinusów dla zadanego położenia $(x,y)$.
     \item Sprawdzenie zakresów napędów, minimalnych kątów w kolanach i przy stopie oraz warunku $h > h_{\min}$.

@@ -154,7 +154,7 @@
 \captionsetup{
 	labelsep=period,
 	figurename=Rys.,
-	tablename=Tabela.
+	tablename=Tabela
 }
 
 %% -------------------- Kod źródłowy (listings) ---------------
