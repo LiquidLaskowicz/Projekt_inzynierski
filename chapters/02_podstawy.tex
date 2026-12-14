@@ -135,6 +135,8 @@ W grupie napędów elektrycznych można wyróżnić następujące podgrupy:
     Ze względu na wynikającą z dużego przełożenia słabą odwracalność, ograniczoną prędkość kątową~\cite{semini2011, hutter2016} oraz wrażliwość na obciążenia udarowe~\cite{hutter2016} zintegrowane serwomechanizmy najlepiej nadają się do wolniejszych chodów statycznych. % [Wniosek własny: przeniesienie właściwości przekładni >1:100 z Seok 2012 na serwomechanizmy; chody statyczne przy dużych przełożeniach: Semini 2011, s. 1, Hutter rozdział III, A]
 \end{itemize}
 
+Zestawienie właściwości napędów przedstawiono w tabeli~\ref{tab:porownanie_napedow}.
+
 \begin{figure}[htbp]
   \centering
   \begin{subfigure}[b]{0.48\textwidth}
@@ -154,7 +156,18 @@ W grupie napędów elektrycznych można wyróżnić następujące podgrupy:
   \label{fig:elektryczne}
 \end{figure}
 
-Zestawienie właściwości napędów przedstawiono w tabeli~\ref{tab:porownanie_napedow}.
+
+\subsection{Czujniki i manipulatory}
+\label{subsec:manipulatory_i_czujniki}
+Roboty bez zdolności postrzegania lub oddziaływania na świat zewnętrzny mają ograniczoną pulę praktycznych zastosowań. Dlatego wyposaża się je we wszelkiego rodzaju czujniki oraz manipulatory.
+
+Platformy badawcze, służące do rozwijania mechanizmów lokomocji, takie jak Minitaur~\cite{kenneally2016} czy robot MIT Cheetah 3~\cite{bledt2018}, koncentrują się na propriocepcji, czyli zdolności robota do postrzegania własnego stanu wewnętrznego. Konstrukcje te są w stanie odczytywać swój stan dzięki właściwościom napędów bezpośrednich i quasi-bezpośrednich~\cite{kenneally2016, bledt2018}.
+
+Z kolei roboty przeznaczone do pracy w nieprzewidywalnym terenie doposaża się w czujniki eksteroceptywne. Przykładowo robot ANYmal posiada obrotowy skaner laserowy (LiDAR) umożliwiający trójwymiarowe postrzeganie otoczenia oraz wymienialną głowicę z różnymi zestawami czujników, m.in. kamerą termowizyjną, czujnikami gazu oraz mikrofonami do identyfikacji dźwięku~\cite{hutter2016}.
+
+ W bardziej złożonych konstrukcjach kroczących stosuje się również ramiona manipulacyjne, co pozwala robotowi nie tylko obserwować, ale również wpływać na otoczenie. 
+ 
+ Platforma ANYmal została wyposażona w ramię Kinova Jaco2 podczas testowania ALMA, frameworku do sterowania i planowania ruchu dla czworonożnych robotów z ramieniem sterowanych momentem~\cite{bellicoso2019}.
 
 \begin{table}[htbp]
   \centering
@@ -177,22 +190,6 @@ Zestawienie właściwości napędów przedstawiono w tabeli~\ref{tab:porownanie_
     \bottomrule
   \end{tabular}
 \end{table}
-
-
-
-\subsection{Czujniki i manipulatory}
-\label{subsec:manipulatory_i_czujniki}
-Roboty bez zdolności postrzegania lub oddziaływania na świat zewnętrzny mają ograniczoną pulę praktycznych zastosowań. Dlatego wyposaża się je we wszelkiego rodzaju czujniki oraz manipulatory.
-
-Platformy badawcze, służące do rozwijania mechanizmów lokomocji, takie jak Minitaur~\cite{kenneally2016} czy robot MIT Cheetah 3~\cite{bledt2018}, koncentrują się na propriocepcji, czyli zdolności robota do postrzegania własnego stanu wewnętrznego. Konstrukcje te są w stanie odczytywać swój stan dzięki właściwościom napędów bezpośrednich i quasi-bezpośrednich~\cite{kenneally2016, bledt2018}.
-
-Z kolei roboty przeznaczone do pracy w nieprzewidywalnym terenie doposaża się w czujniki eksteroceptywne. Przykładowo robot ANYmal posiada obrotowy skaner laserowy (LiDAR) umożliwiający trójwymiarowe postrzeganie otoczenia oraz wymienialną głowicę z różnymi zestawami czujników, m.in. kamerą termowizyjną, czujnikami gazu oraz mikrofonami do identyfikacji dźwięku~\cite{hutter2016}.
-
- W bardziej złożonych konstrukcjach kroczących stosuje się również ramiona manipulacyjne, co pozwala robotowi nie tylko obserwować, ale również wpływać na otoczenie. 
- 
- Platforma ANYmal została wyposażona w ramię Kinova Jaco2 podczas testowania ALMA, frameworku do sterowania i planowania ruchu dla czworonożnych robotów z ramieniem sterowanych momentem~\cite{bellicoso2019}.
-
-
 
 
 

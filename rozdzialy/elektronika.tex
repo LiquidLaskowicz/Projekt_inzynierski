@@ -1,4 +1,4 @@
-\chapter[Projekt układu zasilania i elektroniki sterującej (T.~Królikowski)]{Projekt układu zasilania i elektroniki sterującej}
+\chapter[Układ zasilania i elektroniki sterującej (T.~Królikowski)]{Układ zasilania i elektroniki sterującej}
 \label{chap:elektronika}
  Realizacja obliczonej konfiguracji nogi wymaga doprowadzenia do każdego serwomechanizmu sygnału sterującego oraz zasilania o wydajności dostosowanej do obciążenia przegubu. W rozdziale opisano drogę energii od akumulatora do napędów, projekt przetwornicy pojedynczego serwomechanizmu, obwody sterowania oraz uruchomienie wykonanych płytek.
 
@@ -48,7 +48,7 @@ P_{\mathrm{robot}} &= P_{\mathrm{4S}} + P_{\mathrm{PB}}.
 \end{align}
 Składnik $P_{\mathrm{pom,4S}}$ obejmuje obciążenie akumulatora przez skaner, koncentrator USB, oba Pico z enkoderami, obwody cewek oraz straty w ich torach zasilania. $P_{\mathrm{PB}}$ oznacza moc na wyjściu powerbanku zasilającego Raspberry Pi~5 wraz z przyłączonym IMU. Dla rozpatrywanego przypadku zablokowania wszystkich osi bilans wynosi zatem około $283{,}6~\mathrm{W}+P_{\mathrm{pom,4S}}+P_{\mathrm{PB}}$. Dla samej aktywnej płytki Raspberry Pi~5 producent podaje typowy pobór 0,8~A, co przy 5~V odpowiada około 4~W po stronie powerbanku~\cite{pi5}. Dla skanera D500 podano prąd roboczy 0,29~A przy 5~V, czyli około 1,45~W po stronie koncentratora~\cite{d500}. Do poboru skanera od strony akumulatora dochodzą straty przetwarzania i pobór adaptera USB. Dla pracującej płytki Pico~2~W~\cite{pico2w} przyjęto orientacyjnie 0,15--0,17~W. Dla dwóch płytek daje to około 0,30--0,34~W przed doliczeniem zewnętrznych czujników. W robocie moduły wykonują inny program, więc wartość ta określa jedynie rząd wielkości. Dlatego łączna moc elektroniki pozostaje w bilansie osobnym składnikiem. Wyniki prób kompletnego stanowiska podano w podrozdziale~\ref{sec:proby}.
 
-Na płytce nogi zastosowano szybkie wkładki topikowe: wspólną wkładkę wejściową o prądzie znamionowym 5~A oraz trzy wkładki wyjściowe po 4~A. Wkładka wejściowa znajduje się po stronie napięcia akumulatora, dlatego jej obciążenie odnosi się do prądu określonego równaniem~\eqref{eq:el-iwe}. Każda wkładka wyjściowa przewodzi prąd jednego serwomechanizmu.
+Na płytce nogi zastosowano szybkie wkładki topikowe: wspólną wkładkę wejściową o prądzie znamionowym 5~A oraz trzy wkładki wyjściowe po 3~A. Wkładka wejściowa znajduje się po stronie napięcia akumulatora, dlatego jej obciążenie odnosi się do prądu określonego równaniem~\eqref{eq:el-iwe}. Każda wkładka wyjściowa przewodzi prąd jednego serwomechanizmu.
 Przy nominalnym napięciu akumulatora oszacowany prąd samych napędów w stanie zablokowania pozostawia około 0,84~A do wartości znamionowej zabezpieczenia głównego. Dodatkowy pobór elektroniki oraz spadek napięcia akumulatora zmniejszają ten zapas.
 
 \section{Projekt układu zasilania pojedynczej nogi}
@@ -110,7 +110,7 @@ Napięcie akumulatora doprowadzono przez złącze XT60. Na płytce wydzielono za
 Podczas prób stanowiskowych robot był zasilany z zasilacza laboratoryjnego. Zmierzone napięcie na wyjściu działającego kanału wyniosło 6,08~V. Odchylenie od wartości projektowej 6,00~V wynosiło zatem 0,08~V, czyli około 1,3\,\%. W obserwacji oscyloskopowej nie stwierdzono wyraźnych tętnień.
 
 Podczas próby na drugiej płytce nogi napięcie wejściowe przetwornicy zmieniano za pomocą zasilacza laboratoryjnego w zakresie od 11 do 17~V. Do wyjścia podłączono wyłącznie multimetr ustawiony na pomiar napięcia stałego. W całym badanym zakresie odczyt napięcia wyjściowego wynosił 6,05~V. Był on o 0,05~V (około 0,83\,\%) wyższy od wartości projektowej. Różnica 30~mV między odczytami z obu płytek najprawdopodobnie wynika z tolerancji rezystorów dzielnika sprzężenia zwrotnego, jako że pomiary były wykonywane na innym torze. 
-Prąd odczytywano po stronie zasilacza, a więc dla wszystkich odbiorników zasilanych w danej próbie. W konfiguracji z jednym Pico zasilanym przez koncentrator USB i z elektroniką dwóch nóg, przy załączonym przekaźniku jednej nogi, odczyt wyniósł około 0,2~A przy 14~V (około 2,8~W). Skaner i Raspberry Pi~5 były podczas tej próby odłączone.
+Prąd odczytywano po stronie zasilacza. W konfiguracji z jednym Pico zasilanym przez koncentrator USB i z elektroniką dwóch nóg, przy załączonym przekaźniku jednej nogi, odczyt wyniósł około 0,2~A przy 14~V (około 2,8~W). Skaner i Raspberry Pi~5 były podczas tej próby odłączone.
 
 \begin{table}[htbp]\centering
 \caption{Prąd na wejściu badanego układu podczas prób mechanicznych.}\label{tab:proby}

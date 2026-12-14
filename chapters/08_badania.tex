@@ -31,7 +31,7 @@ Pomiar wykonano dla wszystkich 12 serwomechanizmów osobno, na nodze wiszącej s
   \end{tabular}
 \end{table}
 
-Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomechanizmów. Zarówno magnesy, jak i enkodery nie są zamontowane idealnie współosiowo z osiami obrotu, co powoduje nieliniowość odczytu. W biodrze magnes jest przyklejony bezpośrednio do wałka serwomechanizmu, a więc z pewnym błędem współosiowości. Do osi ud nie ma natomiast dostępu, ponieważ bezpośrednio na nich zamocowano nogę, dlatego oś przedłużono drukowanymi wypustkami walcowymi, co wprowadza dodatkowy błąd. Potwierdzają to uzyskane wyniki. Błędy położenia dla ud są większe niż dla biodra, a największe wartości sięgają kilkunastu stopni. Z tego powodu enkodery nie są używane w podstawowej wersji programu sterującego. Przeprowadzone badanie pokazuje, że w tego typu mechanizmach enkodery są niezbędne, a ich dokładność zależy przede wszystkim od jakości i sztywności mocowania. Pewniejsze, sztywniejsze i dokładniej współosiowe mocowanie czujników, aby móc wykorzystać je w pętli sterowania, stanowi kierunek dalszego rozwoju.
+Uzyskanych wartości nie można przypisać wyłącznie niedokładności serwomechanizmów. Zarówno magnesy, jak i enkodery nie są zamontowane idealnie współosiowo z osiami obrotu, co powoduje nieliniowość odczytu. W biodrze magnes jest przymocowany bezpośrednio do wałka serwomechanizmu, a więc z pewnym błędem współosiowości. Do osi ud nie ma natomiast dostępu, ponieważ bezpośrednio na nich zamocowano nogę, dlatego oś przedłużono drukowanymi wypustkami walcowymi, co wprowadza dodatkowy błąd. Potwierdzają to uzyskane wyniki. Błędy położenia dla ud są większe niż dla biodra, a największe wartości sięgają kilkunastu stopni. Z tego powodu enkodery nie są używane w podstawowej wersji programu sterującego. Pewniejsze, sztywniejsze i dokładniej współosiowe mocowanie czujników, aby móc wykorzystać je w pętli sterowania, stanowi kierunek dalszego rozwoju.
 
 %% -----------------------------------------------------------------------------------------------
 
@@ -84,7 +84,7 @@ Kierując się ręcznymi poprawkami z poprzedniego etapu, do pętli sterowania d
   \item \textbf{wychylenie po skosie i pochylenie}: przed pochyleniem korpus był dodatkowo wychylany po skosie w stronę nogi leżącej na przekątnej, a kąt pochylenia dobierano z pomiarów opisanych poniżej.
 \end{itemize}
 
-Kąt pochylenia potrzebny do oderwania nogi wyznaczono doświadczalnie. Korpus przesuwano wzdłuż przekątnej o $t \in \{0, 20, 40, 60\}\,\mathrm{mm}$, a następnie skracano wybraną nogę o $5\,\mathrm{mm}$ na krok. W każdym kroku próbowano unieść nogę leżącą naprzeciw po przekątnej, a seria kończyła się, gdy robot uniósł nogę. Wyniki przedstawiono na rysunku~\ref{rys:pochylenie_cog}.
+Kąt pochylenia potrzebny do oderwania nogi wyznaczono eksperymentalnie, korzystając z opracowanego w ramach pracy programu testowego. Test polegał na przesuwaniu korpusu wzdłuż przekątnej o $t \in \{0, 20, 40, 60\}\,\mathrm{mm}$, a następnie skracaniu wybranej nogi o $5\,\mathrm{mm}$ na krok. W każdym kroku próbowano unieść nogę leżącą naprzeciw po przekątnej, a seria kończyła się, gdy robot uniósł nogę. Wyniki przedstawiono na rysunku~\ref{rys:pochylenie_cog}.
 
 \begin{figure}[htbp]
   \centering
